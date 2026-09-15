@@ -42,6 +42,7 @@ Guides deploy a framework, a static site, or ready-to-use software, set up tools
   {{< card link="/developers/guides/frameworks/django" title="Django" subtitle="Deploy a Django application" icon="simple:django" >}}
   {{< card link="/developers/guides/frameworks/hono" title="Hono" subtitle="Deploy a Hono application with Node.js" icon="simple:hono" >}}
   {{< card link="/developers/guides/frameworks/laravel" title="Laravel" subtitle="Deploy a Laravel application" icon="simple:laravel" >}}
+  {{< card link="/developers/guides/frameworks/nodejs-documentdb" title="Node.js & DocumentDB" subtitle="Deploy a Node.js application with DocumentDB on PostgreSQL" icon="simple:nodedotjs" >}}
   {{< card link="/developers/guides/frameworks/nodejs-mongodb" title="Node.js & MongoDB" subtitle="Deploy a Node.js application with MongoDB" icon="simple:nodedotjs" >}}
   {{< card link="/developers/guides/frameworks/nuxt" title="Nuxt" subtitle="Deploy a Nuxt application as a static site or with Node.js" icon="simple:nuxt" >}}
   {{< card link="/developers/guides/frameworks/otree" title="oTree" subtitle="Deploy an oTree application" icon="simple:django" >}}

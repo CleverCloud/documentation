@@ -44,6 +44,8 @@ Datadog
 Deno
 [Dd]eprovision(ed|ing|s)?
 Dockerfile
+documentdb
+DocumentDB
 Docusaurus
 dotenv
 Ecto
@@ -111,6 +113,7 @@ Metabot
 Micronaut
 middleware
 misconfiguration
+mongosh
 Monolog
 monorepo
 Moodle
@@ -180,6 +183,7 @@ serverless
 Servlet
 servlets
 SFTPGo
+sharding
 shortcode
 shortcodes
 Sidekiq

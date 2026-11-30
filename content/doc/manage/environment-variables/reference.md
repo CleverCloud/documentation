@@ -625,6 +625,18 @@ When your Python application doesn't use uv nor one of the supported backends, w
 | `REDIS_PORT`     |             | Generated upon creation | ✓         |
 | `REDIS_PASSWORD` |             | Generated upon creation | ✓         |
 
+### Secret & Keys (KMS)
+
+[Secret & Keys (KMS) Documentation](/doc/security/kms)
+
+| Name                | Description                                                       | Default value           | Read Only |
+| ------------------- | ----------------------------------------------------------------- | ----------------------- | --------- |
+| `VAULT_ADDR`        | Full URL of the Vault-compatible KMS endpoint                     | Generated upon creation | ✓         |
+| `VAULT_ADMIN_TOKEN` | Token with the `admin` grant, to seal and unseal your tenant      | Generated upon creation | ✓         |
+| `VAULT_HOST`        | Hostname of the KMS endpoint                                      | Generated upon creation | ✓         |
+| `VAULT_PORT`        | Port of the KMS endpoint                                          | Generated upon creation | ✓         |
+| `VAULT_TOKEN`       | Token with the `tenant` grant, for every secret and key operation | Generated upon creation | ✓         |
+
 ### VPN
 
 The VPN add-on provides a fixed-ip outgoing node. This can be used to work with services protected by ip address filtering. `CC_VPN_*` variables will be provided by Clever Cloud upon setup, the only configuration you have to provide is a list of CIDRs (eg. 1.2.3.0/24) for which you want the traffic to be routed through the exit node.

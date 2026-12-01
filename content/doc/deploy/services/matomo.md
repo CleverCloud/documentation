@@ -142,9 +142,9 @@ The `CC_MATOMO_VERSION` environment variable of the PHP application sets the ver
 clever addon providers show addon-matomo
 ```
 
-`clever matomo get myMatomo` shows the version of the add-on with the version of PHP, as does the dashboard of the add-on in the Console. The Console and the `clever matomo` commands don't change the version of an existing add-on. Use the Clever Cloud API with `clever curl` instead, and the ID of the add-on that `clever matomo get` shows, which starts with `matomo_`.
+`clever matomo get myMatomo` shows the version of the add-on with the version of PHP, as does the dashboard of the add-on in the Console. When the add-on runs a release and a newer one exists, click `Update available` on the dashboard, choose the version, then click `Update and rebuild`. An add-on set to `latest` doesn't show this button.
 
-Check the version of the add-on and the versions on offer, then move the add-on to another version:
+With the `matomo_` ID that `clever matomo get` shows, check the versions of the add-on, then move it to another version:
 
 ```bash
 clever curl https://api.clever-cloud.com/v4/addon-providers/addon-matomo/addons/matomo_xxx/version/check

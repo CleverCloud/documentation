@@ -61,6 +61,7 @@ exceptions:
   - PDF
   - PHP
   - POST
+  - PROXY
   - PUT
   - RAM
   - RBX

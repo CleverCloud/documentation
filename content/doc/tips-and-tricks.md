@@ -41,10 +41,11 @@ The filter at the top of the sidebar matches the names and IDs of your resources
 | `is:[product]`   | Add-ons or applications of a product, such as `is:postgresql` or `is:node` |
 | `is:[status]`    | Resources in a given state, such as `is:running` or `is:stopped`           |
 | `project:[name]` | Resources of a project, such as `project:billing`                          |
+| `tag:[tag]`      | Applications and add-ons with this exact tag, such as `tag:env:prod`       |
 
 ### Jump anywhere with search and links
 
-Press `/` to open the search bar, wherever you are, as long as you're not typing in a field. It finds applications, add-ons, organisations, and Console pages by name or ID, and understands the same `is:` keywords as the sidebar filter.
+Press `/` to open the search bar, wherever you are, as long as you're not typing in a field. It finds applications, add-ons, organisations, and Console pages by name or ID, and understands the same keywords as the sidebar filter.
 
 Know the ID of an application or an add-on, but not the organisation it lives in? Open the `goto` link with it, the Console takes you there:
 

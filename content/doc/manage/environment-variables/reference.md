@@ -69,7 +69,7 @@ You can set some tools' version in any runtime (except Docker):
 
 | Name              | Description                                                 |
 | ----------------- | ----------------------------------------------------------- |
-| `CC_HUGO_VERSION` | Set the Hugo version, for example `0.161`                   |
+| `CC_HUGO_VERSION` | Set the Hugo version, for example `0.169`                   |
 | `CC_NODE_VERSION` | Set Node.js version, for example `24`, `23.11` or `22.15.1` |
 
 #### Control build and dependencies cache
@@ -399,7 +399,7 @@ When your Python application doesn't use uv nor one of the supported backends, w
 
 | Name                         | Description                                                                                                                                                               | Default value                       |
 | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
-| `CC_HUGO_VERSION`            | Set the Hugo version, for example `0.161`                                                                                                                                 |                                     |
+| `CC_HUGO_VERSION`            | Set the Hugo version, for example `0.169`                                                                                                                                 |                                     |
 | `CC_BUILD_COMMAND`           | The command to run during the build phase                                                                                                                                 |                                     |
 | `CC_OVERRIDE_BUILDCACHE`     | Files and path to put in the build cache, separated by a `:`                                                                                                              |                                     |
 | `CC_STATIC_AUTOBUILD_OUTDIR` | The output folder of the static site generator (SSG) auto-build, from the build folder (`CC_APP_FOLDER`, or the repository root). It doesn't change the served folder     | `/cc_static_autobuilt`              |

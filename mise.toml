@@ -1,6 +1,6 @@
 [tools]
 go = "1.27"
-hugo-extended = "0.167"
+hugo-extended = "0.169"
 markdownlint-cli2 = "latest"
 node = "lts"
 "npm:@commitlint/cli" = "latest"

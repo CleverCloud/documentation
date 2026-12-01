@@ -1,0 +1,6 @@
+{{- /* One link of llms.txt. Swagger UI pages have no Markdown body: point to the OpenAPI specification instead */ -}}
+{{- if eq .Type "openapi" -}}
+- [{{ .Title }}]({{ .Params.swagger.url }}){{ with .Description }}: {{ . }}{{ end }}
+{{- else -}}
+- [{{ .Title }}]({{ with .OutputFormats.Get "markdown" }}{{ .Permalink }}{{ end }}){{ with .Description }}: {{ . }}{{ end }}
+{{- end -}}

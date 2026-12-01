@@ -4,50 +4,40 @@
 > {{ .Site.Params.description }}
 
 {{- $mainSections := where .Site.Sections "Type" "docs" -}}
-{{- $sortedSections := sort $mainSections "Title" }}
-{{- range $sortedSections }}
-{{- if and (not .Params.llmsTxtOptional) (gt (len .Pages) 0) }}
-{{- $allSections := slice . -}}
-{{- range .Sections -}}
-{{- if not .Params.llmsTxtOptional -}}
-{{- $allSections = $allSections | append . -}}
+{{- $allSectionPages := where .Site.Pages "Kind" "section" -}}
+{{- range sort $mainSections "Title" }}
+{{- if and (not .Params.llmsTxtOptional) (gt (len .Pages) 0) (not (strings.Contains .Title "Postmortem")) }}
+{{- /* Sections of the documentation keep their own title as heading; those of other main sections start with its title */}}
+{{- partial "llms-txt/section" (dict "section" . "trail" .Title "bare" (eq .Section "doc")) }}
+{{- end }}
+{{- end }}
+
+{{- /* Optional part: every page of each section with llmsTxtOptional, at any depth, unless a parent section already has it */}}
+{{- $optional := slice -}}
+{{- range $mainSections -}}
+{{- $mainSection := . -}}
+{{- range $allSectionPages -}}
+{{- if and .Params.llmsTxtOptional (or (.Eq $mainSection) (.IsDescendant $mainSection)) -}}
+{{- $inOptionalParent := false -}}
+{{- range .Ancestors -}}
+{{- if .Params.llmsTxtOptional }}{{ $inOptionalParent = true }}{{ end -}}
+{{- end -}}
+{{- if not $inOptionalParent -}}
+{{- $optionalSection := . -}}
+{{- $optional = $optional | append . -}}
+{{- range .RegularPagesRecursive }}{{ $optional = $optional | append . }}{{ end -}}
+{{- range $allSectionPages -}}
+{{- if and (.IsDescendant $optionalSection) (not (.Eq $optionalSection)) }}{{ $optional = $optional | append . }}{{ end -}}
 {{- end -}}
 {{- end -}}
-{{- $sortedAllSections := sort $allSections "Title" -}}
-{{- range $sortedAllSections }}
-
-{{- if and (gt (len .Pages) 0) (not (strings.Contains .Title "Postmortem" )) }}
-
-## {{ .Title }}
-{{- $pages := sort (where .Pages "Params.sidebar.separator" "!=" true) "Title" "asc" }}
-{{- range $pages }}
-{{- if eq .Type "openapi" }}
-{{- /* Swagger UI pages have no Markdown body: point to the OpenAPI specification instead */}}
-- [{{ .Title }}]({{ .Params.swagger.url }}){{ with .Description }}: {{ . }}{{ end }}
-{{- else }}
-- [{{ .Title }}]({{ with .OutputFormats.Get "markdown" }}{{ .Permalink }}{{ end }}){{ with .Description }}: {{ . }}{{ end }}
+{{- end -}}
+{{- end -}}
 {{- end }}
-{{- end }}
-{{- end }}
-{{- end }}
-{{- end }}
-{{- end }}
+{{- with where $optional "Params.sidebar.separator" "!=" true }}
 
 ## Optional
-{{- range $mainSections }}
-{{- if .Params.llmsTxtOptional }}
-{{- $pages := sort (where .RegularPagesRecursive "Params.sidebar.separator" "!=" true) "Title" "asc" }}
-{{- range $pages }}
-- [{{ .Title }}]({{ with .OutputFormats.Get "markdown" }}{{ .Permalink }}{{ end }}){{ with .Description }}: {{ . }}{{ end }}
-{{- end }}
-{{- end }}
-{{- range .Sections }}
-{{- if .Params.llmsTxtOptional }}
-{{- $pages := sort (where .Pages "Params.sidebar.separator" "!=" true) "Title" "asc" }}
-{{- range $pages }}
-- [{{ .Title }}]({{ with .OutputFormats.Get "markdown" }}{{ .Permalink }}{{ end }}){{ with .Description }}: {{ . }}{{ end }}
-{{- end }}
-{{- end }}
+{{- range sort . "Title" "asc" }}
+{{ partial "llms-txt/entry" . }}
 {{- end }}
 {{- end }}
 {{- else -}}

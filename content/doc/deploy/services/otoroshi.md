@@ -94,7 +94,7 @@ An Otoroshi Gateway add-on runs on resources of your organisation, which you see
 - A [Redis](/doc/deploy/databases/redis/) add-on of size `S`, which stores the configuration and the state of Otoroshi
 - The add-ons of the `cellar` and `exporter` options, if you set them: Cellar `S`, Pulsar, Elastic Stack `XS`, or PostgreSQL `XXS Small Space`
 
-You can change these sizes afterwards, as for any application or add-on.
+You can change these sizes afterwards, as for any application or add-on. The `Resources` section of the add-on dashboard links to each of them.
 
 When you create routes in Otoroshi, they use the routes domain, set at creation or the `cleverapps.io` domain of the Java application. You can add other domains to the Java application, then use them in your routes.
 

@@ -257,10 +257,10 @@ clever --zsh-autocomplete-script $(which clever) | sudo tee /usr/share/zsh/site-
 
 ## Use Clever Tools from an AI assistant
 
-Clever Tools ships a skill that teaches AI coding assistants such as Claude Code, Cursor, Codex or GitHub Copilot its commands and options. Each action runs on your machine, so connect your account with `clever login` before adding the skill:
+The `clever-tools` skill teaches AI coding assistants such as Claude Code, Cursor, Codex, or GitHub Copilot its commands and options. Each action runs on your machine, so connect your account with `clever login` before adding the skill:
 
 ```bash
-npx skills add CleverCloud/clever-tools
+npx skills add https://www.clever.cloud --skill clever-tools
 ```
 
 For the project or global choice, updates and other ways an agent can drive the platform, see [Drive Clever Cloud from an AI agent](/doc/ai-llms/#teach-your-assistant-clever-tools).

@@ -318,10 +318,10 @@ Clever Tools is an [open-source project](https://github.com/CleverCloud/clever-t
 
 ### Give the docs and the CLI to your AI assistant
 
-Every documentation page has a `Copy Page` menu. Copy the page as Markdown, view its Markdown source, or open it in ChatGPT, Claude, Le Chat, or Perplexity, ready to ask your questions. To teach your coding assistant the Clever Tools commands, add the Clever Tools skill:
+Every documentation page has a `Copy Page` menu. Copy the page as Markdown, view its Markdown source, or open it in ChatGPT, Claude, Le Chat, or Perplexity, ready to ask your questions. To teach your coding assistant how to use the platform and its CLI, add the Clever Cloud skills:
 
 ```bash
-npx skills add CleverCloud/clever-tools
+npx skills add https://www.clever.cloud
 ```
 
 - [Learn more about driving Clever Cloud from an AI agent](/doc/ai-llms/)

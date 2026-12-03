@@ -1,0 +1,21 @@
+{{- /* Index of the Agent Skills: https://github.com/cloudflare/agent-skills-discovery-rfc */ -}}
+{{- $skills := slice -}}
+{{- range sort (resources.Match "skills/*/SKILL.md") "Name" -}}
+  {{- $frontMatter := index (split .Content "\n---\n") 0 | strings.TrimPrefix "---\n" | transform.Unmarshal (dict "format" "yaml") -}}
+  {{- if ne $frontMatter.name (path.Base (path.Dir .Name)) -}}
+    {{- errorf "%s: the name of a skill must be the name of its folder" .Name -}}
+  {{- end -}}
+  {{- if or (not $frontMatter.description) (gt (strings.RuneCount $frontMatter.description) 1024) -}}
+    {{- errorf "%s: a skill needs a description of 1,024 characters at most" .Name -}}
+  {{- end -}}
+  {{- $digest := sha256 .Content -}}
+  {{- /* The digest in the URL keeps a cached copy from failing the integrity check of a new index */ -}}
+  {{- $skills = $skills | append (dict
+    "name" $frontMatter.name
+    "type" "skill-md"
+    "description" $frontMatter.description
+    "url" (printf "%s?v=%s" .RelPermalink (substr $digest 0 8))
+    "digest" (printf "sha256:%s" $digest)
+  ) -}}
+{{- end -}}
+{{- dict "$schema" "https://schemas.agentskills.io/discovery/0.2.0/schema.json" "skills" $skills | jsonify (dict "indent" "  " "noHTMLEscape" true) }}

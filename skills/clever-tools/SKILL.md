@@ -1,6 +1,6 @@
 ---
 name: clever-tools
-description: CLI to deploy and manage applications, add-ons, and configurations on Clever Cloud PaaS. Use when the user needs to deploy apps, view logs, manage environment variables, configure domains, or interact with Clever Cloud services.
+description: Deploy and operate applications and add-ons on Clever Cloud, a Platform-as-a-Service (PaaS), with its CLI. Use for a first deployment, a deployment that fails, logs, environment variables, domains, databases and other add-ons, scaling, or SSH access. For a first deployment, or to adapt the code of an application, also use the clever-cloud skill.
 license: Apache-2.0
 metadata:
   author: CleverCloud
@@ -12,7 +12,7 @@ Clever Tools is the official CLI for Clever Cloud, a Platform-as-a-Service (PaaS
 
 Use this skill when the user wants to deploy code to Clever Cloud, manage their hosted applications, or interact with Clever Cloud services.
 
-Use the latest version of Clever Tools, older ones have bugs fixed since. Compare `clever version` with the latest release (for example `npm view clever-tools version`) and update it with the package manager it was installed with, see [How to update Clever Tools](https://github.com/CleverCloud/clever-tools/blob/master/docs/update.md). The update notice is not shown when the output is not a terminal, as in most agent shells.
+Use the latest version of Clever Tools, older ones have bugs fixed since. Compare `clever version` with the latest release (for example `npm view clever-tools version`) and offer to update it with the package manager it was installed with, see [How to update Clever Tools](https://www.clever.cloud/developers/doc/tools/cli/install/update/index.html.md). The update notice is not shown when the output is not a terminal, as in most agent shells.
 
 This skill shows the most common commands only. Before using a command, run it with `--help` (for example `clever env set --help`) to get its arguments and options.
 
@@ -37,12 +37,28 @@ export CLEVER_SECRET="your-secret"
 # Link an existing application to current directory
 clever link <app-id>
 
-# Or create a new application
+# Or create a new application (see the types below)
 clever create --type node myapp
 
 # Deploy current directory
 clever deploy
 ```
+
+The type depends on the files of the project. Ask the user when several types fit:
+
+| Files of the project                                    | Type                           |
+| ------------------------------------------------------- | ------------------------------ |
+| `package.json` with a server to start                   | `node`                         |
+| `package.json` that only builds static files, HTML site | `static`                       |
+| `requirements.txt`, `uv.lock`                           | `python`                       |
+| `composer.json`, PHP files                              | `php`, or `frankenphp`         |
+| `pom.xml`, `build.gradle`, `build.sbt`                  | `maven`, `gradle`, `sbt`       |
+| `Gemfile`, `go.mod`, `Cargo.toml`, `mix.exs`            | `ruby`, `go`, `rust`, `elixir` |
+| `*.csproj`, `*.fsproj`                                  | `dotnet`                       |
+| `Dockerfile`, and no type above fits                    | `docker`                       |
+| `mise.toml` or `Makefile`, in another language          | `linux`                        |
+
+Most types need a few variables before the first deployment, such as `CC_WEBROOT` or `CC_PYTHON_MODULE`: read the page of the runtime from the [list of runtimes](https://www.clever.cloud/developers/doc/deploy/applications/index.html.md).
 
 ## Essential Commands
 
@@ -95,8 +111,8 @@ clever logs --before 2024-01-15T10:00:00
 clever logs --deployment-id <id>
 
 # Access logs (HTTP requests)
-clever accesslogs
-clever accesslogs --since 1h
+clever accesslogs  # Live, until interrupted
+clever accesslogs --since 1h --until now
 ```
 
 ### Environment Variables
@@ -126,8 +142,11 @@ clever restart
 # variable (build command, variables embedded in front-end assets…)
 clever rebuild    # same as clever restart --without-cache
 
-# Export for shell
-clever env --format shell > .env
+# Save the variables to a .env file, for example to run a development application locally.
+# It holds the credentials of the linked add-ons: keep it out of Git, and never run tests or
+# migrations with the one of a production application. Don't import it back: the add-on
+# variables would become fixed values of the application
+clever env > .env
 ```
 
 ### Domains
@@ -142,8 +161,8 @@ clever domain add myapp.example.com
 # Remove a domain
 clever domain rm myapp.example.com
 
-# Favorite domain (used in logs, URLs)
-clever domain favorite set myapp.example.com
+# Favourite domain (the one `clever open` and the Console use)
+clever domain favourite set myapp.example.com
 ```
 
 ### Add-ons (Databases, Storage, etc.)
@@ -155,14 +174,16 @@ clever addon
 # List available add-on providers
 clever addon providers
 
-# Create a PostgreSQL database
-clever addon create postgresql-addon mydb --plan dev
+# Create a PostgreSQL database and link it to the application with the alias `myapp`,
+# which gets its credentials at its next start
+clever addon create postgresql-addon mydb --plan dev --link myapp
+clever restart --alias myapp
 
 # Create Redis
 clever addon create redis-addon myredis --plan s_mono
 
-# Create S3-compatible storage (Cellar)
-clever addon create cellar-addon mybucket
+# Create S3-compatible storage (Cellar): it has no bucket yet, create one with an S3 client
+clever addon create cellar-addon mystorage
 
 # Delete an add-on
 clever addon delete <addon-id>
@@ -171,21 +192,29 @@ clever addon delete <addon-id>
 clever addon env <addon-id>
 ```
 
-### Services (Managed services like Keycloak, Matomo)
+### Service Dependencies
+
+Linking an add-on gives its variables to the current application. Linking an application only gives those it exposes with `clever published-config`. Both apply from the next start.
 
 ```bash
+# List the linked add-ons and applications
+clever service
+
 # Link add-on to application
 clever service link-addon <addon-id>
 
 # Unlink add-on
 clever service unlink-addon <addon-id>
+
+# Apply the change
+clever restart
 ```
 
 ### Scaling
 
 ```bash
 # View current scaling
-clever scale
+clever status
 
 # Set instance size (flavor)
 clever scale --flavor M
@@ -203,11 +232,11 @@ clever scale --min-instances 1 --max-instances 4
 # SSH into running instance
 clever ssh
 
-# Run a command
-clever ssh --command "ls -la"
+# Run a command (`--instance any` avoids a question when several instances run)
+clever ssh --instance any --command "ls -la"
 
 # Run a command from the application folder ($APP_HOME), not available for Docker applications
-clever ssh --app-home --command "mise run db:migrate"
+clever ssh --instance any --app-home --command "mise run db:migrate"
 ```
 
 ### Applications Management
@@ -221,7 +250,7 @@ clever applications
 
 # Create new application
 clever create --type <type> <name>
-# Types: node, python, ruby, php, java, go, rust, docker, static...
+# Types: see the table in Quick Start
 
 # Delete application
 clever delete
@@ -234,41 +263,44 @@ clever delete
 clever orgs list
 clever orgs get <org-id|org-name> --format json
 
-# Update the details of an organisation: only the given options change, "" clears a field.
+# Update the details of an organisation: only the given options change, "" clears a billing field.
 clever orgs update <org-id|org-name> --billing-email billing@example.com --country FR
 
-# List the members, invite someone (role: admin, manager, developer, accounting)
+# List the members, or only those without two-factor authentication
+clever members list <org-id|org-name>
 clever members list <org-id|org-name> --without-2fa
+
+# Invite someone (role: admin, manager, developer, accounting)
 clever members invite <org-id|org-name> <email> --role developer
 
 # Change the role of a member, remove a member (yourself to leave the organisation)
 clever members update <org-id|org-name> <member-id|email> --role manager
-clever members remove <org-id|org-name> <member-id|email> --yes
+clever members remove <org-id|org-name> <member-id|email>
 ```
 
 ## Using from an Agent or a Script
 
 Some commands open a browser, ask for a confirmation or print secrets. From an agent or a script:
 
-- **Confirmations**: add `--yes` to `clever addon create` (paid plans), `clever addon delete`, `clever delete` and `clever members remove`, once the user has agreed.
-- **Secrets**: `clever env`, `clever addon env`, `clever profile` and `clever profile list` can print secrets (passwords, API keys, an OAuth consumer secret set with `clever login --oauth-consumer-secret`). Run them only when needed, and never copy their output into an issue, a pull request or a commit.
+- **Confirmations**: add `--yes` to `clever addon delete`, `clever delete` and `clever members remove`, once the user has agreed. `clever create`, `clever addon create` and `clever scale` ask for nothing, even when they cost money: get the agreement of the user on the plan or size first.
+- **Secrets**: `clever env`, `clever addon env`, `clever addon create --format json`, `clever profile` and `clever profile list` can print secrets (passwords, API keys, an OAuth consumer secret set with `clever login --oauth-consumer-secret`). Run them only when needed, and never copy their output into an issue, a pull request or a commit.
 - **Check the result**: `clever open` and `clever console` open a browser, on the application and on its Console page. Get the URL with `clever domain` instead, then query it, for example with `curl -i https://<domain>/`.
 
 ## Runtime Contract and Troubleshooting
 
-- If the application starts its own HTTP server, it must listen on `0.0.0.0`, not on `localhost`, and on port `8080`, given by the `PORT` environment variable. Behind a [Request Flow](https://www.clever.cloud/developers/doc/develop/request-flow/#port-management) middleware (Varnish, Redirection.io…), it must listen on `9000` instead: set `PORT=9000`. Runtimes that run the web server for you (PHP, static, Java WAR…) handle this, and Docker uses `CC_DOCKER_EXPOSED_HTTP_PORT`.
-- Linked add-ons inject their own variables, such as `POSTGRESQL_ADDON_URI`, `MYSQL_ADDON_URI` or `REDIS_URL`: check them with `clever env`. If the code expects another name, don't copy the value into a new variable, it would not follow changes on the add-on side. Read the add-on variable when the application starts, in the code or the start command (in Node.js, for example, `process.env.DATABASE_URL || process.env.POSTGRESQL_ADDON_URI`). If Mise launches the application, through a Mise task, `mise exec --` in `CC_RUN_COMMAND`, or a tool called through its shim on `PATH` (such as `node` installed through `[tools]`), the `[env]` section of a `mise.toml` file can map it: `DATABASE_URL = "{{ env.POSTGRESQL_ADDON_URI }}"` (see [Mise](https://www.clever.cloud/developers/doc/develop/mise/#shape-the-environment)).
+- If the application starts its own HTTP server, it must listen on `0.0.0.0`, not on `localhost`, and on port `8080`, given by the `PORT` environment variable. Behind a [Request Flow](https://www.clever.cloud/developers/doc/manage/request-flow/index.html.md) middleware (Varnish, Redirection.io…), it must listen on `9000` instead: set `PORT=9000`. A Python application without uv also needs `PORT=9000` when `CC_RUN_COMMAND` starts its server. Runtimes that run the web server for you (PHP, static, Java WAR…) handle this, and Docker containers listen on `8080`, or on `CC_DOCKER_EXPOSED_HTTP_PORT`: then set `PORT` to the same value.
+- Linked add-ons inject their own variables, such as `POSTGRESQL_ADDON_URI`, `MYSQL_ADDON_URI` or `REDIS_URL`: check them with `clever env`. If the code expects another name, don't copy the value into a new variable, it would not follow changes on the add-on side. Read the add-on variable when the application starts, in the code or the start command (in Node.js, for example, `process.env.DATABASE_URL || process.env.POSTGRESQL_ADDON_URI`). If Mise launches the application, through a Mise task, `mise exec --` in `CC_RUN_COMMAND`, or a tool called through its shim on `PATH` (such as `node` installed through `[tools]`), the `[env]` section of a `mise.toml` file can map it: `DATABASE_URL = "{{ env.POSTGRESQL_ADDON_URI }}"` (see [Mise](https://www.clever.cloud/developers/doc/manage/mise/index.html.md)).
 
 When a deployment fails, `clever activity` shows it, and `clever logs --deployment-id <id> --until now` gives its logs. Look for the error above `Deploy failed in … Please review the lines above to find out why`. A health check error is a symptom: the cause is in the lines above it. Common cases, to confirm before changing anything:
 
-| What the logs show                                                                           | Possible cause                                                               | Check, then fix                                                                                                   |
-| -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `Your application is not listening on 8080`, with `Killed` above and no stack trace          | The instance ran out of memory                                               | Memory used at startup, then `clever scale --flavor <bigger>` if needed                                           |
-| `Your application is not listening on 8080`, the application says it listens on another port | Wrong port                                                                   | Listen on `PORT` (see above)                                                                                      |
-| `Your application is not listening on 8080`, with a stack trace above                        | Crash at startup, such as a missing environment variable                     | `clever env`, then `clever env set <NAME> <value>` and `clever restart`                                           |
-| `Your application is listening on localhost instead of publicly`                             | Wrong host                                                                   | Listen on `0.0.0.0`                                                                                               |
-| `Some software are not listening as expected: 9000`                                          | Request Flow middleware enabled, application not listening on `9000`         | Startup logs and expected port; for a server the application starts itself, set `PORT=9000` if needed (see above) |
-| `Response from GET / is 500` or `Failed to connect to …`, then `Error while checking /`      | The HTTP health check gets an error response (500 or more) or cannot connect | The stack trace in the logs                                                                                       |
+| What the logs show                                                                           | Possible cause                                                                                                                         | Check, then fix                                                                                                   |
+| -------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `your application is not listening on 8080`, with `Killed` above and no stack trace          | The instance ran out of memory                                                                                                         | Memory used at startup, then `clever scale --flavor <bigger>` if needed                                           |
+| `your application is not listening on 8080`, the application says it listens on another port | Wrong port                                                                                                                             | Listen on `PORT` (see above)                                                                                      |
+| `your application is not listening on 8080`, with a stack trace above                        | Crash at startup, such as a missing environment variable                                                                               | `clever env`, then `clever env set <NAME> <value>` and `clever restart`                                           |
+| `your application is listening on localhost instead of publicly`                             | Wrong host                                                                                                                             | Listen on `0.0.0.0`                                                                                               |
+| `Some software are not listening as expected: your application not listening on 9000`        | Request Flow middleware, or Python without uv: the application crashed or isn't listening on `9000`                                    | Startup logs and expected port; for a server the application starts itself, set `PORT=9000` if needed (see above) |
+| `Response from GET / is 500` or `Failed to connect to …`, then `Error while checking /`      | The HTTP health check cannot connect or gets an error: 500 or more on `/`, anything but a `2xx` on the paths of `CC_HEALTH_CHECK_PATH` | The stack trace in the logs, and the response of the path                                                         |
 
 If the logs are not enough, set `CC_TROUBLESHOOT` to `true` and redeploy: after a failure, the instance stays up so you can inspect it with `clever ssh`, unless the logs say the failure came too early for it. Some runtimes also print more build details. Remove the variable once done.
 
@@ -287,7 +319,7 @@ These options work with most commands:
 JSON output is useful for scripting:
 
 ```bash
-clever env --format json | jq '.MY_VAR'
+clever env --format json | jq -r '.env[] | select(.name == "MY_VAR").value'
 clever applications list --format json
 ```
 

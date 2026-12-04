@@ -79,11 +79,12 @@ The same keys protect archives that must stay confidential for many years, such 
 
 ## Validate configuration in CI
 
-A token with the wrong rights, or one pointing to an old add-on, only fails when the first request reaches production. Add a step to your [CI pipeline](/doc/tools/ci-cd/) that calls `lookup-self` and checks both the add-on and the rights your application needs:
+A token with the wrong rights, or one pointing to an old add-on, only fails when the first request reaches production. Store the ID of the expected add-on in your CI configuration, such as `KMS_EXPECTED_ADDON_ID=kms_5e6f7a8b`, then add a step to your [CI pipeline](/doc/tools/ci-cd/) that calls `lookup-self`. It checks both the add-on the token addresses and the rights your application needs:
 
 ```bash
 curl -sS -f -H "X-Vault-Token: $VAULT_TOKEN" "$VAULT_ADDR/v1/auth/token/lookup-self" \
-  | jq -e '.data.policies | index("transit.encrypt") and index("kv.read_latest")'
+  | jq -e --arg addon "$KMS_EXPECTED_ADDON_ID" \
+    '.data.clever_kms.addon_id == $addon and (.data.policies | index("transit.encrypt") and index("kv.read_latest"))'
 ```
 
-The command exits with an error if the token is invalid or lacks one of the rights, which stops the deployment before it ships.
+The command exits with an error if the token is invalid, addresses another add-on, or lacks one of the rights, which stops the deployment before it ships. The add-on ID starts with `kms_`: read it from the `clever_kms.addon_id` field of a known-good token, as the [reference](/doc/security/kms/reference/#check-your-token) shows.

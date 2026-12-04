@@ -13,17 +13,24 @@ keywords:
 - compare-and-set
 ---
 
-Secrets management answers a simple question: where do your applications read the credentials they need? Database passwords, third-party API tokens, signing certificates or webhook secrets don't belong in your code, your repositories or your CI logs. Secret & Keys (KMS) stores them in a versioned key-value engine compatible with Vault KV v2, mounted at `secret/`.
+Secrets management answers a simple question: where do your applications read the credentials they need? Database passwords, third-party API tokens, signing certificates or webhook secrets don't belong in your code, your repositories or your CI logs. Secret & Keys (KMS) stores them in a versioned key-value engine compatible with Vault [KV v2](/doc/security/kms/#key-concepts), mounted at `secret/`.
 
 Unlike [key management](/doc/security/kms/keys/), this engine returns the value you stored: your application needs the actual password to open its database connection. Each secret is a JSON object stored under a path, such as `app/db`, and every write creates a new numbered version. You keep the full history, recover a previous value or destroy it for good.
+
+The examples use the `VAULT_ADDR` and `VAULT_TOKEN` variables of your add-on. Requests with a body must send the `Content-Type: application/json` header.
 
 ## Write and read a secret
 
 The write body wraps your fields in a `data` object. A read without a version returns the newest version ever written:
 
+{{< tabs >}}
+
+{{< tab name="curl" >}}
+
 ```bash
 # Write a secret
-curl -sS -H "X-Vault-Token: $VAULT_TOKEN" -X POST "$VAULT_ADDR/v1/secret/data/app/db" \
+curl -sS -H "X-Vault-Token: $VAULT_TOKEN" -H "Content-Type: application/json" \
+  -X POST "$VAULT_ADDR/v1/secret/data/app/db" \
   -d '{"data":{"user":"app","password":"alpha"}}'
 
 # Read the latest version
@@ -32,6 +39,25 @@ curl -sS -H "X-Vault-Token: $VAULT_TOKEN" "$VAULT_ADDR/v1/secret/data/app/db"
 # Read a specific version
 curl -sS -H "X-Vault-Token: $VAULT_TOKEN" "$VAULT_ADDR/v1/secret/data/app/db?version=1"
 ```
+
+{{< /tab >}}
+
+{{< tab name="Vault CLI" >}}
+
+```bash
+# Write a secret
+vault kv put -mount=secret app/db user=app password=alpha
+
+# Read the latest version
+vault kv get -mount=secret app/db
+
+# Read a specific version
+vault kv get -mount=secret -version=1 app/db
+```
+
+{{< /tab >}}
+
+{{< /tabs >}}
 
 The response keeps the Vault envelope, with your fields under `data.data` and the version information under `data.metadata`:
 
@@ -46,25 +72,86 @@ The response keeps the Vault envelope, with your fields under `data.data` and th
 }
 ```
 
-The same operations work with the Vault CLI, once `VAULT_ADDR` and `VAULT_TOKEN` point to your add-on:
+## Update some fields
+
+To change some fields of a secret without rewriting the others, send a `PATCH` with the `Content-Type: application/merge-patch+json` header. The service merges the fields into the latest version and stores the result as a new version:
+
+{{< tabs >}}
+
+{{< tab name="curl" >}}
 
 ```bash
-vault kv put -mount=secret app/db user=app password="$(openssl rand -base64 32)"
-vault kv get -mount=secret app/db
-vault kv get -mount=secret -version=1 app/db
-vault kv get -mount=secret -field=password app/db
+curl -sS -H "X-Vault-Token: $VAULT_TOKEN" -H "Content-Type: application/merge-patch+json" \
+  -X PATCH "$VAULT_ADDR/v1/secret/data/app/db" \
+  -d '{"data":{"password":"bravo"}}'
 ```
+
+{{< /tab >}}
+
+{{< tab name="Vault CLI" >}}
+
+```bash
+vault kv patch -mount=secret app/db password=bravo
+```
+
+{{< /tab >}}
+
+{{< /tabs >}}
 
 ## Avoid concurrent overwrites
 
-When several processes may update the same secret, pass the version you last read in `options.cas`. The service refuses the write if the current version differs, so a concurrent rotation is never silently overwritten:
+When several processes may update the same secret, pass the version you last read in `options.cas`. The service refuses the write if the current version differs, so a concurrent rotation is never silently overwritten. These writes only succeed if the current version is `2`:
+
+{{< tabs >}}
+
+{{< tab name="curl" >}}
 
 ```bash
-curl -sS -H "X-Vault-Token: $VAULT_TOKEN" -X POST "$VAULT_ADDR/v1/secret/data/app/db" \
-  -d '{"data":{"user":"app","password":"bravo"},"options":{"cas":1}}'
+curl -sS -H "X-Vault-Token: $VAULT_TOKEN" -H "Content-Type: application/json" \
+  -X POST "$VAULT_ADDR/v1/secret/data/app/db" \
+  -d '{"data":{"user":"app","password":"charlie"},"options":{"cas":2}}'
 ```
 
-This write only succeeds if the current version is `1`. With the Vault CLI, use `vault kv put -mount=secret -cas=1 app/db user=app password=bravo`.
+{{< /tab >}}
+
+{{< tab name="Vault CLI" >}}
+
+```bash
+vault kv put -mount=secret -cas=2 app/db user=app password=charlie
+```
+
+{{< /tab >}}
+
+{{< /tabs >}}
+
+## Add custom metadata
+
+Attach key-value metadata to a secret, such as its owner or the service that consumes it, through the metadata route. The service stores it for the secret as a whole, not per version, and returns it when you read the metadata. A `custom_metadata` field sent in a `data` write body is ignored, as in Vault:
+
+{{< tabs >}}
+
+{{< tab name="curl" >}}
+
+```bash
+curl -sS -H "X-Vault-Token: $VAULT_TOKEN" -H "Content-Type: application/json" \
+  -X POST "$VAULT_ADDR/v1/secret/metadata/app/db" \
+  -d '{"custom_metadata":{"owner":"billing-team"}}'
+
+curl -sS -H "X-Vault-Token: $VAULT_TOKEN" "$VAULT_ADDR/v1/secret/metadata/app/db" | jq .data.custom_metadata
+```
+
+{{< /tab >}}
+
+{{< tab name="Vault CLI" >}}
+
+```bash
+vault kv metadata put -mount=secret -custom-metadata=owner=billing-team app/db
+vault kv metadata get -mount=secret app/db
+```
+
+{{< /tab >}}
+
+{{< /tabs >}}
 
 ## List, delete, recover and destroy
 
@@ -94,28 +181,6 @@ vault kv metadata delete -mount=secret app/db
 > [!IMPORTANT] Deleting doesn't fall back to the previous version
 > After writing versions 1, 2 and 3 then deleting, a plain read answers `404` instead of serving version 2. If deleting a compromised credential revealed the one it replaced, you would serve the credential you just rotated away. To get a value back, undelete its version, or read an old version explicitly and write it forward as a new one.
 
-## Manage secrets with Clever Tools
+## Limitations
 
-Clever Tools includes `clever kms` commands for everyday operations on your secrets, without installing a Vault client:
-
-```bash
-# List your secrets
-clever kms
-
-# Create a secret
-clever kms put smtp-password "$(openssl rand -base64 24)"
-
-# Update a secret, which creates a new version
-clever kms patch smtp-password "$(openssl rand -base64 24)"
-
-# Destroy a secret
-clever kms destroy smtp-password
-```
-
-Use the Vault CLI or the API for versions, compare-and-set and soft deletes.
-
-## Current limitations
-
-Per-secret settings such as `max_versions`, `cas_required`, `delete_version_after` and `custom_metadata` aren't stored. A write that carries `custom_metadata` is accepted and the field is dropped, while writing these settings to the metadata route answers `400` with the parameter name. The engine doesn't support `PATCH` nor the `subkeys` route: read the secret, update the fields and write a new version instead. The `created_by` fields reflect the calling token, not the original writer.
-
-The engine is always mounted at `secret/`. You can't create another KV mount or move this one, so tools configured for a custom mount path must target `secret/`.
+The engine is always mounted at `secret/`, and some per-secret settings of Vault, such as `max_versions`, aren't stored. The [reference](/doc/security/kms/reference/#secrets-kv-v2) lists these differences with HashiCorp Vault.

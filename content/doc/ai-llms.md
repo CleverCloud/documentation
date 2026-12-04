@@ -50,6 +50,23 @@ If your assistant stumbles on a command, open an issue or a pull request on [the
 
 The skills and this documentation work together. The skills stay short, and link to the Markdown pages for what they don't describe, such as the [environment variables](/doc/manage/environment-variables/reference/) each runtime reads.
 
+## Tools for the agent of your browser {#webmcp}
+
+Some AI agents work in the browser, next to the page you read. With [WebMCP](https://webmachinelearning.github.io/webmcp/), a proposed web standard, this documentation and the [Clever Cloud website](https://www.clever.cloud) give them tools, so they don't have to guess where to click:
+
+| Tool                 | What it does                                                        |
+| -------------------- | ------------------------------------------------------------------- |
+| `open_creation_form` | Opens the creation form of an application or an add-on, filled in   |
+| `open_page`          | Shows you a page of the documentation                               |
+| `open_resource`      | Shows you an application, an add-on, or an organisation             |
+| `read_page`          | Reads a page, or one of its sections, as Markdown                   |
+| `read_skill`         | Reads one of the [skills](#teach-your-assistant-clever-tools)       |
+| `search_docs`        | Searches the documentation and the guides                           |
+
+None of them changes anything in your account. `open_resource` and `open_creation_form` only open a page of the [Console](https://console.clever-cloud.com), where you log in, check the form, and confirm the creation yourself.
+
+Few browsers and agents support WebMCP, as [its implementation status](https://github.com/webmachinelearning/webmcp/blob/main/implementation-status.md) shows. In the others, both sites work as before.
+
 ## Ways to drive the platform
 
 Pick the interface that fits the agent: they all reach the same API.

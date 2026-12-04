@@ -1,0 +1,389 @@
+# Resources of /developers/ard.json, which AI agents find through Agentic Resource Discovery (ARD) registries.
+# The queries are 2 to 5 requests the resource answers, in the words of someone who may not know Clever Cloud.
+# Only write a query the page itself answers. The URL and the description come from the skill or the page.
+# Don't change an id once published: registries rely on it. Leave out products in private access.
+
+skills:
+  clever-cloud:
+    - prepare my application for a deployment on Clever Cloud
+    - write a Dockerfile that works on Clever Cloud
+    - connect my code to a Clever Cloud database
+    - make my application ready for a PaaS
+    - store uploaded files when the disk of the server doesn't persist
+  clever-tools:
+    - deploy my application to a European cloud from the command line
+    - find why my Clever Cloud deployment fails
+    - read the logs of my Clever Cloud application
+    - create a database and link it to my application
+    - restart or roll back a deployment from the terminal
+
+api:
+  - manage cloud applications and databases through a REST API
+  - create a Clever Cloud application from my own tool
+  - list the resources of my Clever Cloud organisation
+
+pages:
+  # Platform
+  - id: platform
+    name: Clever Cloud, a European Platform as a Service (PaaS)
+    page: /doc/how-it-works
+    queries:
+      - find a European PaaS to host my application and its database
+      - alternative to Heroku or Vercel hosted in Europe
+      - deploy an application without managing servers or Kubernetes
+      - cloud hosting without lock-in or fees on the traffic of my application
+  - id: ai-agents
+    name: Deployments by AI agents
+    page: /doc/ai-llms
+    queries:
+      - let my coding agent deploy an application
+      - give an AI agent a temporary environment with a database
+      - MCP server to manage cloud applications and databases
+
+  # Applications
+  - id: nodejs
+    name: Node.js hosting
+    page: /doc/deploy/applications/nodejs
+    queries:
+      - deploy a Node.js application in Europe
+      - host an Express or NestJS API without managing servers
+      - run a TypeScript API in production
+  - id: bun
+    name: Bun hosting
+    page: /doc/deploy/applications/nodejs/bun
+    queries:
+      - deploy a Bun application
+      - run a TypeScript server with Bun in production
+  - id: python
+    name: Python hosting
+    page: /doc/deploy/applications/python
+    queries:
+      - deploy a Django application with Celery
+      - host a FastAPI or Flask API
+      - run a Python project managed with uv in production
+  - id: php
+    name: PHP hosting
+    page: /doc/deploy/applications/php
+    queries:
+      - host a Laravel or Symfony application
+      - deploy a PHP application from Git
+  - id: frankenphp
+    name: FrankenPHP hosting
+    page: /doc/deploy/applications/frankenphp
+    queries:
+      - run Laravel Octane or Symfony in worker mode
+      - host a PHP application with FrankenPHP
+  - id: wordpress
+    name: WordPress hosting
+    page: /guides/self-hosted/wordpress
+    queries:
+      - host a WordPress site with its database and media files
+      - deploy WordPress from a Git repository
+  - id: java
+    name: Java hosting
+    page: /doc/deploy/applications/java
+    queries:
+      - deploy a Spring Boot application
+      - run a JAR or WAR file in the cloud
+      - host a Maven or Gradle project without managing servers
+  - id: ruby
+    name: Ruby hosting
+    page: /doc/deploy/applications/ruby
+    queries:
+      - deploy a Ruby on Rails application with Sidekiq
+      - host a Rails or Sinatra application without managing servers
+  - id: go
+    name: Go hosting
+    page: /doc/deploy/applications/golang
+    queries:
+      - deploy a Go web server
+      - host a Go API without writing a Dockerfile
+  - id: rust
+    name: Rust hosting
+    page: /doc/deploy/applications/rust
+    queries:
+      - deploy a Rust web application built with Cargo
+      - host an Axum or Actix API
+  - id: dotnet
+    name: .NET hosting
+    page: /doc/deploy/applications/dotnet
+    queries:
+      - deploy an ASP.NET Core API outside Azure
+      - host a .NET application on Linux
+  - id: elixir
+    name: Elixir hosting
+    page: /doc/deploy/applications/elixir
+    queries:
+      - deploy a Phoenix application
+      - host an Elixir application and run its Ecto migrations
+  - id: docker
+    name: Docker hosting
+    page: /doc/deploy/applications/docker
+    queries:
+      - deploy an application from a Dockerfile
+      - run a container in production without Kubernetes
+      - host a container with its own virtual machine
+  - id: static
+    name: Static site hosting
+    page: /doc/deploy/applications/static
+    queries:
+      - host a static website in Europe
+      - build and deploy an Astro, Hugo, or Docusaurus site from Git
+  - id: linux
+    name: Hosting for any language or tool
+    page: /doc/deploy/applications/linux
+    queries:
+      - deploy an application written in Zig, Gleam, or Deno
+      - run a self-hosted tool with my own build and start commands
+
+  # Databases
+  - id: postgresql
+    name: Managed PostgreSQL
+    page: /doc/deploy/databases/postgresql
+    queries:
+      - managed PostgreSQL database hosted in Europe
+      - create a PostgreSQL database with daily backups
+      - PostgreSQL hosting with PostGIS
+      - store vector embeddings in PostgreSQL with pgvector
+  - id: mysql
+    name: Managed MySQL
+    page: /doc/deploy/databases/mysql
+    queries:
+      - managed MySQL database hosted in Europe
+      - create a MySQL database for my application
+  - id: mongodb
+    name: Managed MongoDB
+    page: /doc/deploy/databases/mongodb
+    queries:
+      - managed MongoDB database hosted in Europe
+      - create a MongoDB database with daily backups
+  - id: redis
+    name: Managed Redis
+    page: /doc/deploy/databases/redis
+    queries:
+      - managed Redis hosted in Europe
+      - add a cache or a session store to my application
+  - id: materia-kv
+    name: Materia KV serverless key-value store
+    page: /doc/deploy/databases/materia-kv
+    queries:
+      - serverless key-value store compatible with Redis clients
+      - key-value database replicated across several data centers
+  - id: elasticsearch
+    name: Managed Elasticsearch and Kibana
+    page: /doc/deploy/databases/elastic
+    queries:
+      - managed Elasticsearch with Kibana
+      - add full-text search to my application
+
+  # Storage
+  - id: cellar
+    name: Cellar S3-compatible object storage
+    page: /doc/deploy/storage/cellar
+    queries:
+      - S3-compatible object storage hosted in Europe
+      - store the files my users upload
+      - find an alternative to Amazon S3
+  - id: fs-bucket
+    name: FS Bucket persistent file system
+    page: /doc/deploy/storage/fs-bucket
+    queries:
+      - keep the files of my application between deployments
+      - share a folder between several instances of an application
+
+  # Services
+  - id: keycloak
+    name: Managed Keycloak
+    page: /doc/deploy/services/keycloak
+    queries:
+      - managed Keycloak hosted in Europe
+      - add single sign-on (SSO) to my applications
+      - OpenID Connect or SAML identity provider
+      - open source alternative to Auth0 or Okta
+  - id: otoroshi
+    name: Managed Otoroshi API and LLM gateway
+    page: /doc/deploy/services/otoroshi
+    queries:
+      - managed API gateway with API keys and quotas
+      - limit how many calls each client makes to my API
+      - put a gateway in front of several language models
+      - protect an API with a web application firewall
+  - id: matomo
+    name: Managed Matomo
+    page: /doc/deploy/services/matomo
+    queries:
+      - managed Matomo hosted in Europe
+      - alternative to Google Analytics that keeps my data
+  - id: metabase
+    name: Managed Metabase
+    page: /doc/deploy/services/metabase
+    queries:
+      - managed Metabase hosting
+      - build dashboards from my PostgreSQL database
+      - open source business intelligence (BI) tool for my databases
+  - id: mailpace
+    name: Transactional emails with MailPace
+    page: /doc/deploy/services/mailpace
+    queries:
+      - send password reset emails from my application
+      - send transactional emails over SMTP or HTTP from my own domain
+  - id: jenkins
+    name: Jenkins
+    page: /doc/deploy/services/jenkins
+    queries:
+      - create a Jenkins server hosted in Europe
+      - run Jenkins jobs on runners that start on demand
+  - id: heptapod
+    name: Heptapod Git and Mercurial forge
+    page: /doc/deploy/services/heptapod
+    queries:
+      - hosted GitLab-like forge with Mercurial support
+      - managed CI runners for a source code forge in Europe
+
+  # Clusters, messaging, and jobs
+  - id: kubernetes
+    name: Managed Kubernetes
+    page: /doc/deploy/kubernetes
+    queries:
+      - managed Kubernetes cluster hosted in Europe
+      - create a Kubernetes cluster from the command line
+  - id: kubernetes-operator
+    name: Kubernetes operator for Clever Cloud services
+    page: /doc/deploy/kubernetes/operator
+    queries:
+      - create managed databases from Kubernetes custom resources
+      - connect my Kubernetes cluster to managed European databases
+  - id: pulsar
+    name: Managed Apache Pulsar
+    page: /doc/deploy/pulsar
+    queries:
+      - managed Apache Pulsar hosted in Europe
+      - add a message queue between my services
+      - stream events and replay their history
+  - id: tasks
+    name: One-off jobs with Clever Tasks
+    page: /doc/deploy/tasks
+    queries:
+      - run a script in the cloud and pay only while it runs
+      - run a batch job on a virtual machine that stops when it ends
+      - start a one-off job from my application
+  - id: cron
+    name: Scheduled jobs
+    page: /doc/manage/cron
+    queries:
+      - run a command every night on my application
+      - schedule recurring jobs without another service
+  - id: workers
+    name: Background workers
+    page: /doc/manage/workers
+    queries:
+      - run a queue consumer next to my web application
+      - keep a background process running and restart it when it fails
+
+  # Traffic and network
+  - id: request-flow
+    name: Middleware chains with Request Flow
+    page: /doc/manage/request-flow
+    queries:
+      - run my own reverse proxy in front of my application
+      - chain a cache, redirections, and authentication before my application
+  - id: oauth2-proxy
+    name: Authentication in front of an application
+    page: /doc/manage/request-flow/oauth2-proxy
+    queries:
+      - protect an internal application with a login page without changing its code
+      - restrict a staging site to my company accounts
+  - id: varnish
+    name: HTTP cache with Varnish
+    page: /doc/manage/request-flow/varnish
+    queries:
+      - add an HTTP cache in front of my website
+      - host a website behind Varnish
+  - id: domains
+    name: Custom domains and TLS certificates
+    page: /doc/manage/domain-names
+    queries:
+      - host an application on my own domain with a free HTTPS certificate
+      - serve several applications under different paths of one domain
+  - id: scaling
+    name: Autoscaling
+    page: /doc/manage/scaling
+    queries:
+      - scale my application automatically when traffic grows
+      - host an application that handles traffic peaks
+  - id: tcp-redirections
+    name: Raw TCP ports
+    page: /doc/manage/tcp-redirections
+    queries:
+      - expose an MQTT broker or a game server on a public TCP port
+      - host an application that doesn't use HTTP
+  - id: network-groups
+    name: Private networks with Network Groups
+    page: /doc/network/network-groups
+    queries:
+      - connect my applications and databases through a private network
+      - link my own server to cloud applications with WireGuard
+  - id: private-databases
+    name: Private databases
+    page: /doc/network/private-databases
+    queries:
+      - managed PostgreSQL without any public access
+      - isolate a PostgreSQL database from the internet
+  - id: tailscale
+    name: Tailscale in applications
+    page: /doc/manage/tailscale
+    queries:
+      - deploy an application that joins my Tailscale network
+      - reach an on-premises service from a cloud application
+  - id: unique-ip
+    name: Fixed outbound IP address
+    page: /doc/network/unique-ip
+    queries:
+      - give my application a fixed outbound IP address
+      - call a partner API that only allows known IP addresses
+
+  # Operations
+  - id: metrics
+    name: Application metrics and Grafana
+    page: /doc/observability/metrics
+    queries:
+      - monitor my application with Grafana dashboards
+      - get an alert when my application or database runs out of resources
+      - collect Prometheus or StatsD metrics without running a server
+  - id: log-drains
+    name: Log drains
+    page: /doc/observability/drains
+    queries:
+      - send the logs of my application to Datadog, Splunk, or Elasticsearch
+      - keep my application logs in my own SIEM
+  - id: regions
+    name: Regions and health data hosting
+    page: /doc/manage/regions
+    queries:
+      - host an application in France or in Europe
+      - find certified hosting for health data (HDS)
+      - choose where a cloud provider stores my data
+  - id: terraform
+    name: Terraform and OpenTofu provider
+    page: /doc/tools/terraform
+    queries:
+      - declare applications and databases of a European cloud with Terraform
+      - manage Clever Cloud resources with OpenTofu
+  - id: github
+    name: Deployments from GitHub
+    page: /doc/tools/github
+    queries:
+      - deploy each push to a GitHub branch
+      - create a review app or preview environment for each pull request
+  - id: gitlab
+    name: Deployments from GitLab
+    page: /doc/tools/gitlab
+    queries:
+      - deploy to a European cloud from GitLab CI/CD
+      - deploy from a self-managed GitLab instance
+  - id: ci-cd
+    name: Deployments from any CI/CD pipeline
+    page: /doc/tools/ci-cd
+    queries:
+      - deploy from GitHub Actions once my tests pass
+      - deploy to a PaaS from my own CI/CD pipeline

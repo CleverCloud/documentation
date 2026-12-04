@@ -244,6 +244,14 @@ The `description` of the front matter is the only part an agent reads before it 
 
 When you change a page, check whether a skill states the same fact. When you update the CLI reference, check the commands and options of `clever-tools` against it.
 
+## List a product for AI agents
+
+Hugo generates `/developers/ard.json` from [`data/ard.yaml`](../data/ard.yaml), in the [Agentic Resource Discovery](https://agenticresourcediscovery.org) (ARD) format. Registries read it. An AI agent can then find Clever Cloud when its user looks for a managed database, scheduled jobs, or a private network.
+
+When you document a new product or a capability people look for, add its page to this file, with two to five requests it answers. Write them in the words of someone who doesn't know the name of the product, such as "run a script in the cloud and pay only while it runs" for Clever Tasks. Only write a request the page itself answers, and leave out products in private access.
+
+The address and the description come from the page. Registries index both the requests and the description. Name the product, its protocols, and its limits in the description, such as a beta or an access on request. A new skill needs its requests too, or the build fails.
+
 ## Update generated content
 
 Don't edit the body of [`content/doc/cli-reference.md`](../content/doc/cli-reference.md) by hand. It comes from the documentation of a Clever Tools release, and this repository maintains only its front matter. Regenerate it from the latest release, or from the version you pass as argument, with:

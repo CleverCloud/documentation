@@ -125,7 +125,7 @@ menu:
       weight: 5
 
 outputs:
-  home: [HTML, AgentSkills, LLMS]
+  home: [HTML, AgentSkills, ARD, LLMS]
   page: [HTML, Markdown]
   section: [HTML, Markdown, RSS]
 
@@ -135,6 +135,13 @@ outputFormats:
     mediaType: application/json
     path: skills
     baseName: index
+    isPlainText: true
+    notAlternative: true
+
+  # Resources AI agents can find through a registry, for https://www.clever.cloud/.well-known/ard.json
+  ARD:
+    mediaType: application/json
+    baseName: ard
     isPlainText: true
     notAlternative: true
 

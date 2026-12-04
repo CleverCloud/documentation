@@ -2,6 +2,7 @@ ACLs
 Actix
 Aerospike
 Akka
+Akka Http Client
 allowlist
 allowlists
 APCu
@@ -75,6 +76,7 @@ hardcoding
 Headscale
 Heptapod
 Heroicons
+Hetzner
 Hextra
 Hono
 hostname
@@ -180,6 +182,7 @@ serverless
 Servlet
 servlets
 SFTPGo
+SGLang
 shortcode
 shortcodes
 Sidekiq

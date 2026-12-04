@@ -23,6 +23,7 @@ The documentation is also available in the [llms.txt format](https://www.clever.
 ## Repository structure
 
 - [`archetypes/`](./archetypes/): templates for new guides, documentation pages, and application runtime pages
+- [`assets/`](./assets/): styles, scripts, such as the WebMCP tools of the site, and third-party libraries
 - [`content/`](./content/): the site content
   - `api/`: API reference
   - `changelog/`: platform updates, one folder per year

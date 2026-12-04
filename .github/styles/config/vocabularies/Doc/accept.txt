@@ -49,6 +49,7 @@ dotenv
 Ecto
 emSign
 eMudhra
+encryptor
 Entra
 ESLint
 etcd
@@ -78,6 +79,7 @@ Heroicons
 Hextra
 Hono
 hostname
+IBANs
 Infinispan
 IPs
 IPsec
@@ -98,6 +100,7 @@ libyaml
 LLMs
 Lua
 Lume
+MACs
 Magnetar
 Mailparse
 Makefile
@@ -152,6 +155,7 @@ prerendering
 presigned
 profiler
 Protobuf
+[Pp]seudonymis(e|ation)
 Pspell
 psql
 Quarkus
@@ -162,6 +166,7 @@ Rebar
 reconnections
 Redict
 redirections
+[Rr]ewrap(ped|ping|s)?
 ripgrep
 rollout
 runc
@@ -203,6 +208,7 @@ toolchain
 toolchains
 tooltip
 tooltips
+[Uu]ndelete
 unencrypted
 unversioned
 uopz

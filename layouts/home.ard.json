@@ -1,0 +1,66 @@
+{{- /* Agentic Resource Discovery manifest: https://github.com/ards-project/ard-spec/blob/main/spec/ard.md
+       specVersion and host are for the tools that read it as an AI Catalog: https://github.com/Agent-Card/ai-catalog */ -}}
+{{- $source := hugo.Data.ard -}}
+{{- $entries := slice -}}
+
+{{- $skills := slice -}}
+{{- range sort (resources.Match "skills/*/SKILL.md") "Name" -}}
+  {{- $frontMatter := index (split .Content "\n---\n") 0 | strings.TrimPrefix "---\n" | transform.Unmarshal (dict "format" "yaml") -}}
+  {{- $skills = $skills | append $frontMatter.name -}}
+  {{- $entries = $entries | append (dict
+    "identifier" (printf "urn:air:clever.cloud:%s:skill" $frontMatter.name)
+    "displayName" (printf "%s skill for coding agents" (title (replace $frontMatter.name "-" " ")))
+    "type" "application/agent-skills+md"
+    "url" .Permalink
+    "description" $frontMatter.description
+    "representativeQueries" (index $source.skills $frontMatter.name)
+  ) -}}
+{{- end -}}
+{{- range $name, $_ := $source.skills -}}
+  {{- if not (in $skills $name) }}{{ errorf "data/ard.yaml: no skill is named %s" $name }}{{ end -}}
+{{- end -}}
+
+{{- $entries = $entries | append (dict
+  "identifier" "urn:air:clever.cloud:api"
+  "displayName" "Clever Cloud API"
+  "type" "application/vnd.oai.openapi+json"
+  "url" "https://api.clever-cloud.com/openapi.json"
+  "description" "REST API of Clever Cloud, a European Platform as a Service (PaaS), to deploy applications, create databases and other add-ons, set domains and environment variables, read logs, and manage organisations."
+  "representativeQueries" $source.api
+) -}}
+
+{{- range $source.pages -}}
+  {{- $page := site.GetPage .page -}}
+  {{- if not $page }}{{ errorf "data/ard.yaml: no page has the path %s" .page }}{{ continue }}{{ end -}}
+  {{- $markdown := $page.OutputFormats.Get "markdown" -}}
+  {{- if not $markdown }}{{ errorf "data/ard.yaml: %s has no Markdown version" .page }}{{ continue }}{{ end -}}
+  {{- $entries = $entries | append (dict
+    "identifier" (printf "urn:air:clever.cloud:%v:doc" .id)
+    "displayName" (cond (in .name "Clever Cloud") .name (printf "%s on Clever Cloud" .name))
+    "type" "text/markdown"
+    "url" $markdown.Permalink
+    "description" $page.Description
+    "representativeQueries" .queries
+  ) -}}
+{{- end -}}
+
+{{- $identifiers := slice -}}
+{{- $queries := slice -}}
+{{- range $entries -}}
+  {{- if not (findRE `^urn:air:clever\.cloud(:[a-z0-9-]+)+$` .identifier) }}{{ errorf "data/ard.yaml: %s isn't a valid identifier" .identifier }}{{ end -}}
+  {{- if in $identifiers .identifier }}{{ errorf "data/ard.yaml: %s is there twice" .identifier }}{{ end -}}
+  {{- $identifiers = $identifiers | append .identifier -}}
+  {{- $count := len (.representativeQueries | default slice) -}}
+  {{- if or (lt $count 2) (gt $count 5) }}{{ errorf "data/ard.yaml: %s needs 2 to 5 queries" .identifier }}{{ end -}}
+  {{- range .representativeQueries -}}
+    {{- if ne (printf "%T" .) "string" }}{{ errorf "data/ard.yaml: put quotes around the query %v" . }}{{ end -}}
+    {{- if in $queries . }}{{ errorf "data/ard.yaml: the query %q is there twice" . }}{{ end -}}
+    {{- $queries = $queries | append . -}}
+  {{- end -}}
+  {{- if not .description }}{{ errorf "data/ard.yaml: %s has no description" .identifier }}{{ end -}}
+{{- end -}}
+{{- dict
+  "specVersion" "0.9"
+  "host" (dict "displayName" "Clever Cloud" "identifier" "https://www.clever.cloud" "documentationUrl" site.Home.Permalink)
+  "entries" $entries
+  | jsonify (dict "indent" "  " "noHTMLEscape" true) }}

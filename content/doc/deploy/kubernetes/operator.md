@@ -2,7 +2,7 @@
 type: docs
 linkTitle: Operator
 title: Clever Kubernetes Operator
-description: Manage your Clever Cloud databases and add-ons seamlessly from Kubernetes with the Clever Kubernetes Operator
+description: Create and manage Clever Cloud databases, storage, and services, such as PostgreSQL, Redis, Pulsar, or Keycloak, from any Kubernetes cluster with custom resources
 keywords:
 - kubernetes
 - operator

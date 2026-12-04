@@ -3,7 +3,7 @@ type: docs
 weight: 12
 linkTitle: AI & LLMs
 title: Drive Clever Cloud from an AI agent
-description: Deploy and operate Clever Cloud from any AI coding tool, through an API-first platform with machine-readable documentation
+description: Let an AI agent such as Claude Code, Codex, or Cursor deploy and operate applications and databases on Clever Cloud, with skills, a CLI, an MCP server, and documentation in Markdown
 keywords:
 - ai
 - llm

@@ -2,7 +2,7 @@
 type: docs
 linkTitle: PostgreSQL
 title: PostgreSQL
-description: Deploy PostgreSQL database add-on service on Clever Cloud with automated backups, scaling for enterprise applications
+description: Create a managed PostgreSQL database on Clever Cloud, for free to run tests, or on a dedicated plan with daily backups, extensions such as PostGIS and pgvector, and optional encryption at rest
 keywords:
 - postgresql
 - postgres database

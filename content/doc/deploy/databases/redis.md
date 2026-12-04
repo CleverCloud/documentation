@@ -2,7 +2,7 @@
 type: docs
 linkTitle: Redis
 title: Redis
-description: Deploy Redis in-memory data store add-on service for caching, session management, and message brokering on Clever Cloud platform
+description: Create a managed Redis database on Clever Cloud, for a cache, sessions, or a message queue, with daily backups and leader and follower replication
 keywords:
 - redis
 - in-memory database

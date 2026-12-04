@@ -2,7 +2,7 @@
 type: docs
 linkTitle: MongoDB
 title: MongoDB
-description: Deploy MongoDB database add-on service on Clever Cloud with automatic scaling, backups for robust NoSQL applications
+description: Create a managed MongoDB 4.0 database on Clever Cloud, the last version under an open source license, with daily backups, monitoring, and optional encryption at rest on dedicated plans
 keywords:
 - mongodb
 - nosql database

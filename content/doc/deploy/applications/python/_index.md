@@ -55,7 +55,7 @@ Clever Cloud deploys a Python application in one of two modes, from the files of
 - **uv**: with a `uv.lock` file and `CC_PYTHON_UV_RUN_COMMAND`, your application starts its own web server
 - **pip**: otherwise, pip installs `requirements.txt`, and Clever Cloud starts a server behind NGINX
 
-Prefer [uv](/doc/deploy/applications/python/uv/): your project sets its dependencies, its Python version, and its server. The [pip mode](/doc/deploy/applications/python/pip/) suits projects with a `requirements.txt` file and an application module, served by uWSGI, Gunicorn, Uvicorn, or Daphne.
+Prefer [uv](/doc/deploy/applications/python/uv/): your project sets its dependencies, its Python version, and its server. The [pip mode](/doc/deploy/applications/python/pip/) suits projects with a `requirements.txt` file and an application module, served by uWSGI, Gunicorn, Uvicorn, or Daphne. It can also start a [Celery](/doc/deploy/applications/python/pip/#celery) worker next to your application, once you set its module.
 
 For instance, a minimal [FastAPI](https://fastapi.tiangolo.com) application, which listens on `0.0.0.0` and on [the port in `PORT`](/doc/manage/#listen-on-the-right-port):
 

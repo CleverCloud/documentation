@@ -2,7 +2,7 @@
 type: docs
 linkTitle: MySQL
 title: MySQL
-description: Deploy MySQL relational database add-on service on Clever Cloud with automated backups, scaling for enterprise applications
+description: Create a managed MySQL database on Clever Cloud, based on Percona Server, for free to run tests, or on a dedicated plan with daily backups and optional encryption at rest
 keywords:
 - mysql
 - relational database

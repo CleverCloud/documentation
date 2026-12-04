@@ -2,7 +2,7 @@
 type: docs
 linkTitle: Keycloak
 title: Keycloak
-description: Deploy Keycloak identity and access management solution add-on service on Clever Cloud with one-click installation and enterprise-grade security
+description: Run a managed Keycloak identity provider on Clever Cloud, for single sign-on with OpenID Connect, SAML, and LDAP, with its PostgreSQL database, themes, and plugins
 keywords:
 - keycloak
 - identity access management

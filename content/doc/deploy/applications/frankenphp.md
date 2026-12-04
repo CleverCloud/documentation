@@ -2,7 +2,7 @@
 type: docs
 linkTitle: FrankenPHP
 title: FrankenPHP application runtime
-description: Deploy PHP applications with FrankenPHP modern server based on Caddy, written in Go for enhanced performance on Clever Cloud
+description: Run PHP applications with FrankenPHP on Clever Cloud, with worker mode for Laravel Octane and Symfony, and real-time updates with Mercure
 keywords:
 - caddy
 - framework

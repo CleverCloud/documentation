@@ -84,7 +84,7 @@ spec:
       targetPort: 80
 ```
 
-The controller reads the flavor only when it creates the load balancer: changing the annotation afterward doesn't resize it. To change the size, delete and recreate the Service, which also changes its public addresses. The load balancers of an organisation share its [quota](/doc/deploy/kubernetes/#quotas-and-limits), so a large flavor reduces what the other Services can get.
+The controller reads the flavor only when it creates the load balancer: changing the annotation afterward doesn't resize it. To change the size, delete and recreate the Service, which also changes its public addresses. Each load balancer uses two public IP addresses from the [quota](/doc/deploy/kubernetes/#quotas-and-limits) of the organisation, whatever its flavor.
 
 ## How the load balancer checks the nodes
 
@@ -196,7 +196,7 @@ server {
 
 On a Service mixing TCP and UDP, use `tcp` or `udp` to send the header only to the ports whose application reads it. Many media servers, for example, don't read it on their UDP ports.
 
-Pods that connect to the public address of the Service also go through the load balancer, and get the header too, on every port. The status of the Service sets `ipMode: Proxy` for this purpose while the header is on. The health checks that the load balancer sends to the nodes never carry the header.
+Pods that connect to the public address of the Service also go through the load balancer. They get the header on the same ports as external clients. The status of the Service sets `ipMode: Proxy` for this purpose while the header is on. The health checks that the load balancer sends to the nodes never carry the header.
 
 ## Send the traffic of your pods through a load balancer
 

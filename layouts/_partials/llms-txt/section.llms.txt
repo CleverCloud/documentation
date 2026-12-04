@@ -1,0 +1,31 @@
+{{- /* One llms.txt heading per section that holds pages, then one per nested section, at any depth.
+A heading carries the titles of its parents, so that sections with the same title stay apart, except below the documentation section.
+A section without pages is listed as a link in its parent, and a section with llmsTxtOptional goes to the Optional part.
+Context: dict "section" (the section page), "trail" (its heading), "bare" (true when its sections get headings without trail) */ -}}
+{{- $section := .section -}}
+{{- $trail := .trail -}}
+{{- $bare := .bare -}}
+{{- $entries := slice -}}
+{{- $nested := slice -}}
+{{- range where $section.Pages "Params.sidebar.separator" "!=" true -}}
+{{- if not .IsSection -}}
+{{- $entries = $entries | append . -}}
+{{- else if and (not .Params.llmsTxtOptional) (not (strings.Contains .Title "Postmortem")) -}}
+{{- if gt (len .Pages) 0 -}}
+{{- $nested = $nested | append . -}}
+{{- else -}}
+{{- $entries = $entries | append . -}}
+{{- end -}}
+{{- end -}}
+{{- end }}
+
+## {{ $trail }}
+{{ partial "llms-txt/entry" $section }}
+{{- range sort $entries "Title" "asc" }}
+{{ partial "llms-txt/entry" . }}
+{{- end }}
+{{- range sort $nested "Title" "asc" }}
+{{- $childTrail := .Title -}}
+{{- if not $bare }}{{ $childTrail = printf "%s › %s" $trail .Title }}{{ end -}}
+{{- partial "llms-txt/section" (dict "section" . "trail" $childTrail "bare" false) }}
+{{- end -}}

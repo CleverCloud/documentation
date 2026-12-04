@@ -2,7 +2,7 @@
 type: docs
 linkTitle: Private databases
 title: Private databases
-description: Isolate a dedicated PostgreSQL add-on from the internet on Clever Cloud, behind a dedicated load balancer and a Network Group, so that only your own resources reach it
+description: Create a PostgreSQL database without any public address on Clever Cloud, available on request, with a dedicated plan, a dedicated load balancer, and a Network Group
 keywords:
 - private database
 - isolated database

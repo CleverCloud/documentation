@@ -3,8 +3,8 @@ dev_message: "**Important**: Dev plans are free and **solely for testing purpose
 elastic:
   dedicated:
     - v7.17.29
-    - v8.19.9
-    - v9.2.3
+    - v8.19.25
+    - v9.5.6
 
 mongo:
   dedicated:
@@ -16,8 +16,8 @@ mysql:
   dedicated:
     - 5.7 (EOL)
     - 8.0.46 (EOL)
-    - 8.4.10
-    - 9.7.1
+    - 8.4.11
+    - 9.7.2
   dev:
     - 8.0.46 (EOL)
 
@@ -28,9 +28,10 @@ pg:
     - v16.16
     - v17.12
     - v18.7
+    - v19.0
   dev:
     - v18.7
 
 redis:
   dedicated:
-    - v8.10.3
+    - v8.12.0

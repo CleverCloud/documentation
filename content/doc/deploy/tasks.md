@@ -2,7 +2,7 @@
 type: docs
 linkTitle: Clever Tasks
 title: Clever Tasks
-description: How to set up and run single-job scalers on Clever Cloud with complete setup and configuration, configuration options, and deployment guide
+description: Run a command or a script on Clever Cloud in a virtual machine that starts for it and stops when it ends, from a one-off job to a task another application triggers
 keywords:
 - tasks
 - jobs
@@ -18,7 +18,9 @@ aliases:
 
 ## Overview
 
-This will guide you in the process of creating a Clever Task: an application that will just run scalers for the duration of a given command and shutdown these scalers once the task is done. This type of application is not expected to listen to incoming requests. As such, no HTTP or TCP traffic from outside is routed towards the scalers.
+A Clever Task starts a virtual machine, runs a command, then stops the machine. You only pay for the seconds it runs. Use it for a one-off job, such as a data import or a report. Start it yourself, from your application, or [from a CRON job](#running-from-a-cron).
+
+A task is an application with its own code, runtime, and environment variables, but it doesn't receive any HTTP or TCP traffic.
 
 ## Create a "task" application
 

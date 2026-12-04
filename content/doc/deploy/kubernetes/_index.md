@@ -2,7 +2,7 @@
 type: docs
 linkTitle: Kubernetes
 title: Clever Kubernetes Engine (CKE)
-description: Create and manage Kubernetes clusters on Clever Cloud, with managed control plane, Materia etcd and vanilla Kubernetes experience
+description: Create managed Kubernetes clusters in Paris, in public beta on Clever Cloud, with a control plane operated for you, node autoscaling, and persistent storage
 keywords:
 - kubernetes
 - cke

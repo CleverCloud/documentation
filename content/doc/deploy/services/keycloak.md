@@ -2,7 +2,7 @@
 type: docs
 linkTitle: Keycloak
 title: Keycloak
-description: Deploy Keycloak identity and access management solution add-on service on Clever Cloud with one-click installation and enterprise-grade security
+description: Run a managed Keycloak identity provider on Clever Cloud, for single sign-on with OpenID Connect, SAML, and LDAP, with its PostgreSQL database, themes, and plugins
 keywords:
 - keycloak
 - identity access management
@@ -68,6 +68,8 @@ They are dimensioned to suit a majority of needs. Even if this Keycloak add-on m
 - 70 refresh tokens by second
 
 You can however manage and adjust them directly in the Console to fit your needs. You can for example change their settings, migrate to a larger storage database, etc. Vertical auto-scalability is available for this service. To run several instances, use [Secured Multi Instances](#secured-multi-instances). [Different plans for Java and PostgreSQL](https://www.clever.cloud/pricing/) are available on Clever Cloud.
+
+Beyond its resources, the price of a Keycloak add-on depends on its monthly active users. An active user is one with session activity, such as a login or a token refresh, since midnight UTC on the first of the month. The dashboard of the add-on in the Console shows their number.
 
 ## Create a Keycloak add-on
 

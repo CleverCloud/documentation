@@ -5,6 +5,11 @@ publishDir: public/developers
 module:
   imports:
   - path: github.com/imfing/hextra
+  mounts:
+  - source: assets
+    target: assets
+  - source: skills
+    target: assets/skills
   hugoVersion:
     extended: true
     min: 0.154.5
@@ -120,11 +125,26 @@ menu:
       weight: 5
 
 outputs:
-  home: [HTML, LLMS]
+  home: [HTML, AgentSkills, ARD, LLMS]
   page: [HTML, Markdown]
   section: [HTML, Markdown, RSS]
 
 outputFormats:
+  # Index of the skills in skills/, for https://www.clever.cloud/.well-known/agent-skills/index.json
+  AgentSkills:
+    mediaType: application/json
+    path: skills
+    baseName: index
+    isPlainText: true
+    notAlternative: true
+
+  # Resources AI agents can find through a registry, for https://www.clever.cloud/.well-known/ard.json
+  ARD:
+    mediaType: application/json
+    baseName: ard
+    isPlainText: true
+    notAlternative: true
+
   LLMS:
     mediaType: text/plain
     baseName: llms

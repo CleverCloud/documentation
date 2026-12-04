@@ -19,3 +19,12 @@
     });
   });
 </script>
+
+{{- /* Tools for the AI agent of the browser, which do nothing without WebMCP. The website loads the same file:
+       its name must stay fixed, and the digest in the URL renews the cached copies. */ -}}
+{{- $webmcp := resources.Get "js/webmcp.js" -}}
+{{- if hugo.IsProduction -}}
+  {{- $webmcp = $webmcp | minify -}}
+{{- end -}}
+{{- $webmcp = $webmcp | resources.ExecuteAsTemplate "webmcp.js" site.Home }}
+<script defer src="{{ $webmcp.RelPermalink }}?v={{ substr (sha256 $webmcp.Content) 0 8 }}"></script>

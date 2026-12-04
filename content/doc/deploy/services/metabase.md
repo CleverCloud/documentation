@@ -2,7 +2,7 @@
 type: docs
 linkTitle: Metabase
 title: Metabase
-description: Deploy Metabase business intelligence add-on service for data visualization, dashboards, and analytics reporting on Clever Cloud
+description: Run a managed Metabase on Clever Cloud, to build dashboards and reports from PostgreSQL, MySQL, MongoDB, and other databases
 keywords:
 - metabase
 - business intelligence

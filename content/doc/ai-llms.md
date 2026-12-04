@@ -3,7 +3,7 @@ type: docs
 weight: 12
 linkTitle: AI & LLMs
 title: Drive Clever Cloud from an AI agent
-description: Deploy and operate Clever Cloud from any AI coding tool, through an API-first platform with machine-readable documentation
+description: Let an AI agent such as Claude Code, Codex, or Cursor deploy and operate applications and databases on Clever Cloud, with skills, a CLI, an MCP server, and documentation in Markdown
 keywords:
 - ai
 - llm
@@ -29,21 +29,43 @@ or by appending `index.html.md` to any page URL. Both return the content of the 
 
 An [`llms.txt`](https://www.clever.cloud/developers/llms.txt) index lists the documentation with a one-line description per page, so an agent picks what it needs instead of crawling. The [Clever Tools reference](/doc/cli-reference/) documents every command, option, and accepted value in a single page, where an agent looks up the arguments and options of each command. The whole documentation is [open source](https://github.com/CleverCloud/documentation).
 
-## Teach your assistant Clever Tools
+## Teach your assistant Clever Cloud {#teach-your-assistant-clever-tools}
 
-Clever Tools ships a [skill](https://github.com/CleverCloud/clever-tools/tree/master/skills/clever-tools), a package of instructions in the open [Agent Skills](https://agentskills.io) format. Claude Code, Cursor, Codex, GitHub Copilot, and other assistants support it. It holds a cheat sheet of the essentials and a reference of every command, option, runtime, add-on, and region. The assistant reads only its name and description at startup, and loads the rest when a task involves Clever Cloud.
+Clever Cloud publishes two skills, packages of instructions in the open [Agent Skills](https://agentskills.io) format, for Claude Code, Codex, Cursor, and others:
 
-Your local [Clever Tools](/doc/tools/cli/install/) carries out every action, so set it up and connect your account with `clever login` first. Then add the skill:
+- [`clever-cloud`](/skills/clever-cloud/SKILL.md) helps write code that suits the platform, from its port to its files and scheduled jobs
+- [`clever-tools`](/skills/clever-tools/SKILL.md) helps run the CLI, to deploy, read logs, or find why a deployment fails
+
+The assistant reads only their name and description at startup, and loads the rest when a task needs it. To add them:
 
 ```bash
-npx skills add CleverCloud/clever-tools
+npx skills add https://www.clever.cloud
 ```
 
-The command asks which assistants get the skill, and installs it in the current project: commit it with the code to give the whole team the same skill. Add `--global` to use it in all your projects, when you deploy from several of them.
+The command asks which skills to add and which assistants get them, and installs them in the current project: commit them with the code to give the whole team the same skills. Add `--global` to use them in all your projects, when you deploy from several of them.
 
-The skill lives in the Clever Tools repository and follows its default branch, so it can describe options your version of the CLI doesn't support yet. Keep both current: list your skills with `npx skills list`, refresh this one with `npx skills update clever-tools`, and [update Clever Tools](/doc/tools/cli/install/update/). If your assistant stumbles on a command, open an issue or a pull request on [`SKILL.md`](https://github.com/CleverCloud/clever-tools/blob/master/skills/clever-tools/SKILL.md).
+With `clever-tools`, your local [Clever Tools](/doc/tools/cli/install/) carries out every action: set it up, and connect your account with `clever login` first. This skill describes its latest release. Keep both current: list your skills with `npx skills list`, refresh them with `npx skills update`, and [update Clever Tools](/doc/tools/cli/install/update/). If you added `clever-tools` from the `CleverCloud/clever-tools` repository, run the preceding command again to replace it.
 
-The skill and this documentation work together. The skill gives the assistant the right command and options, and the Markdown pages give it what the CLI doesn't describe, such as the [environment variables](/doc/manage/environment-variables/reference/) each runtime reads.
+If your assistant stumbles on a command, open an issue or a pull request on [the documentation repository](https://github.com/CleverCloud/documentation).
+
+The skills and this documentation work together. The skills stay short, and link to the Markdown pages for what they don't describe, such as the [environment variables](/doc/manage/environment-variables/reference/) each runtime reads.
+
+## Tools for the agent of your browser {#webmcp}
+
+Some AI agents work in the browser, next to the page you read. With [WebMCP](https://webmachinelearning.github.io/webmcp/), a proposed web standard, this documentation and the [Clever Cloud website](https://www.clever.cloud) give them tools, so they don't have to guess where to click:
+
+| Tool                 | What it does                                                        |
+| -------------------- | ------------------------------------------------------------------- |
+| `open_creation_form` | Opens the creation form of an application or an add-on, filled in   |
+| `open_page`          | Shows you a page of the documentation                               |
+| `open_resource`      | Shows you an application, an add-on, or an organisation             |
+| `read_page`          | Reads a page, or one of its sections, as Markdown                   |
+| `read_skill`         | Reads one of the [skills](#teach-your-assistant-clever-tools)       |
+| `search_docs`        | Searches the documentation and the guides                           |
+
+None of them changes anything in your account. `open_resource` and `open_creation_form` only open a page of the [Console](https://console.clever-cloud.com), where you log in, check the form, and confirm the creation yourself.
+
+Few browsers and agents support WebMCP, as [its implementation status](https://github.com/webmachinelearning/webmcp/blob/main/implementation-status.md) shows. In the others, both sites work as before.
 
 ## Ways to drive the platform
 
@@ -52,7 +74,7 @@ Pick the interface that fits the agent: they all reach the same API.
 | Interface                                                                | Best for                                   |
 | ------------------------------------------------------------------------ | ------------------------------------------ |
 | [Clever Tools](/doc/tools/cli/)                                          | Any agent that can run a shell command     |
-| [Clever Tools skill](#teach-your-assistant-clever-tools)                 | Assistants that load Agent Skills          |
+| [Clever Cloud skills](#teach-your-assistant-clever-tools)                | Assistants that load Agent Skills          |
 | [`mcp-simple-server`](https://github.com/CleverCloud/mcp-simple-server)  | Agents speaking the Model Context Protocol |
 | [`@clevercloud/client`](https://github.com/CleverCloud/clever-client.js) | Generating code that talks to the API      |
 | [The REST API](/api/)                                                    | Anything else, including raw HTTP calls    |
@@ -137,7 +159,7 @@ Clever Cloud publishes its tooling openly, so an agent can read the source of wh
 | [`awesome-clever-cloud`](https://github.com/CleverCloud/awesome-clever-cloud)                     | Curated index of tools, libraries, and community resources |
 | [`clever-components`](https://github.com/CleverCloud/clever-components)                           | The web components the Console is built from               |
 | [`clever-kubernetes-operator`](https://github.com/CleverCloud/clever-kubernetes-operator)         | Add-ons as Kubernetes custom resources                     |
-| [`clever-tools`](https://github.com/CleverCloud/clever-tools)                                     | The CLI, and the skill describing it                       |
+| [`clever-tools`](https://github.com/CleverCloud/clever-tools)                                     | The command-line interface                                 |
 | [`examples-and-demos`](https://github.com/CleverCloud/examples-and-demos)                         | Runnable example applications across runtimes              |
 | [`mcp-simple-server`](https://github.com/CleverCloud/mcp-simple-server)                           | The MCP server, its catalog generator, and its tools       |
 | [`terraform-provider-clevercloud`](https://github.com/CleverCloud/terraform-provider-clevercloud) | The Terraform and OpenTofu provider                        |

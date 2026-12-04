@@ -23,6 +23,7 @@ The documentation is also available in the [llms.txt format](https://www.clever.
 ## Repository structure
 
 - [`archetypes/`](./archetypes/): templates for new guides, documentation pages, and application runtime pages
+- [`assets/`](./assets/): styles, scripts, such as the WebMCP tools of the site, and third-party libraries
 - [`content/`](./content/): the site content
   - `api/`: API reference
   - `changelog/`: platform updates, one folder per year
@@ -34,6 +35,7 @@ The documentation is also available in the [llms.txt format](https://www.clever.
 - [`data/`](./data/): structured data, such as runtime versions, Kubernetes versions, and glossary terms
 - [`layouts/`](./layouts/): Hugo templates and shortcodes, including the Markdown and `llms.txt` outputs
 - [`scripts/`](./scripts/): maintenance scripts, such as the CLI reference generator and the offline internal link checker
+- [`skills/`](./skills/): instructions for AI agents, which the site publishes in `/developers/skills/`
 - [`static/`](./static/): images, fonts, and the favicon
 
 ## Local development
@@ -74,7 +76,7 @@ SERVER_ERROR_PAGE_404="developers/404.html"
 `CC_DISABLE_MISE` stops Clever Cloud from installing the development tools because the static runtime manages its deployment tools. Configure the route so its path ends in `/developers`, which matches the base URL and output directory of the site.
 
 > [!TIP]
-> Set `CC_HUGO_VERSION` to a supported version such as `0.167` to select the Hugo version used for deployment
+> Set `CC_HUGO_VERSION` to a supported version such as `0.169` to select the Hugo version used for deployment
 
 ## Contribute
 

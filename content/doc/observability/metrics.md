@@ -2,7 +2,7 @@
 type: docs
 linkTitle: Metrics
 title: Metrics
-description: Learn to monitor application performance and resource usage on Clever Cloud with built-in metrics, dashboards, alerting, and analytics
+description: Follow the CPU, memory, requests, and custom metrics of your applications and add-ons on Clever Cloud, with Grafana dashboards and alerts, and your own Prometheus or StatsD metrics
 keywords:
 - metrics
 - monitoring

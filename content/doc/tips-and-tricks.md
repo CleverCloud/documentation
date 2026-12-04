@@ -41,10 +41,11 @@ The filter at the top of the sidebar matches the names and IDs of your resources
 | `is:[product]`   | Add-ons or applications of a product, such as `is:postgresql` or `is:node` |
 | `is:[status]`    | Resources in a given state, such as `is:running` or `is:stopped`           |
 | `project:[name]` | Resources of a project, such as `project:billing`                          |
+| `tag:[tag]`      | Applications and add-ons with this exact tag, such as `tag:env:prod`       |
 
 ### Jump anywhere with search and links
 
-Press `/` to open the search bar, wherever you are, as long as you're not typing in a field. It finds applications, add-ons, organisations, and Console pages by name or ID, and understands the same `is:` keywords as the sidebar filter.
+Press `/` to open the search bar, wherever you are, as long as you're not typing in a field. It finds applications, add-ons, organisations, and Console pages by name or ID, and understands the same keywords as the sidebar filter.
 
 Know the ID of an application or an add-on, but not the organisation it lives in? Open the `goto` link with it, the Console takes you there:
 
@@ -119,7 +120,7 @@ clever kv my-cache GET session-status
 ```
 
 - [Learn more about the KV Explorer](/doc/deploy/databases/redis/#clever-cloud-kv-explorer)
-- [Learn more about the Cellar Explorer](/doc/deploy/storage/cellar/)
+- [Learn more about the Cellar Explorer](/doc/deploy/storage/cellar/#manage-your-files-in-the-console)
 
 ### Run an application as a one-time task
 
@@ -317,10 +318,10 @@ Clever Tools is an [open-source project](https://github.com/CleverCloud/clever-t
 
 ### Give the docs and the CLI to your AI assistant
 
-Every documentation page has a `Copy Page` menu. Copy the page as Markdown, view its Markdown source, or open it in ChatGPT, Claude, Le Chat, or Perplexity, ready to ask your questions. To teach your coding assistant the Clever Tools commands, add the Clever Tools skill:
+Every documentation page has a `Copy Page` menu. Copy the page as Markdown, view its Markdown source, or open it in ChatGPT, Claude, Le Chat, or Perplexity, ready to ask your questions. To teach your coding assistant how to use the platform and its CLI, add the Clever Cloud skills:
 
 ```bash
-npx skills add CleverCloud/clever-tools
+npx skills add https://www.clever.cloud
 ```
 
 - [Learn more about driving Clever Cloud from an AI agent](/doc/ai-llms/)

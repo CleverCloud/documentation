@@ -2,7 +2,7 @@
 type: docs
 linkTitle: Elastic Stack
 title: Elastic Stack
-description: Deploy Elasticsearch Platinum service add-on on Clever Cloud for powerful search, analytics, and data processing capabilities
+description: Create a managed Elasticsearch on Clever Cloud, with its Platinum features, for full-text search and log analysis, with Kibana and an APM server as options
 keywords:
 - elasticsearch
 - elastic stack

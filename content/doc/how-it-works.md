@@ -3,7 +3,7 @@ type: docs
 linkTitle: How it works
 weight: 11
 title: How Clever Cloud Works
-description: What a Platform as a Service does for you, what its price includes, why it doesn't lock you in, what happens between a push and a running application, why Clever Cloud runs each instance in its own virtual machine, from runtime images it builds, and which add-ons run next to it
+description: Deploy your code on Clever Cloud, a European Platform as a Service (PaaS) that builds, runs, scales, and monitors your applications, next to managed databases, without lock-in or fees on their network traffic
 keywords:
 - paas
 - platform as a service
@@ -37,7 +37,7 @@ This ease of use saves you operational work, and billing follows the same idea. 
 
 - The storage of your [logs, access logs](/doc/observability/logs/), and [metrics](/doc/observability/metrics/)
 - The storage of the Git repository of your application and of its build cache
-- The daily backups of your PostgreSQL, MySQL, MongoDB, and Redis databases, kept for 7 days
+- The daily backups of your PostgreSQL, MySQL, MongoDB, and Redis databases, kept for 7 days, except on the free DEV plans
 - The other resources tied to your application, such as its load balancers, its TLS certificates, and `cleverapps.io` domains to test it
 
 Unlike other providers, Clever Cloud doesn't bill the network traffic of your applications and databases. Traffic is only billed on products where it's a unit of consumption, such as [Cellar](/doc/deploy/storage/cellar/) or [Pulsar](/doc/deploy/pulsar/). You only pay extra to go beyond these defaults. When you need more or custom services, contact your sales representative or [Clever Cloud support](https://console.clever-cloud.com/ticket-center-choice). They're here to help.

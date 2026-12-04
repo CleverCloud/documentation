@@ -1,4 +1,6 @@
+ACLs
 Actix
+Aerospike
 Akka
 allowlist
 allowlists
@@ -34,6 +36,7 @@ Corepack
 CRDs
 cron
 crontab
+cryptsetup
 CVE
 CVEs
 Cyberduck
@@ -59,6 +62,7 @@ FileZilla
 Fluentd
 FSBucket
 Gemfile
+glibc
 Gradle
 Grafana
 Gravelines
@@ -88,7 +92,11 @@ kubeconfig
 kubectl
 Laravel
 Let's Encrypt
+libffi
+libseccomp
+libyaml
 LLMs
+Lua
 Lume
 Magnetar
 Mailparse
@@ -127,6 +135,7 @@ OVHcloud
 Packagist
 Pagefind
 Payara
+PDFio
 PDFlib
 Pekko
 Percona
@@ -140,6 +149,7 @@ precompiled
 precompiles
 Prerender
 prerendering
+presigned
 profiler
 Protobuf
 Pspell
@@ -154,6 +164,7 @@ Redict
 redirections
 ripgrep
 rollout
+runc
 runtime's
 runtimes
 rustup
@@ -163,6 +174,7 @@ scalers
 Scaleway
 SCMs
 Scotty
+SDKs
 SELinux
 serverless
 Servlet
@@ -180,15 +192,19 @@ Symfony
 syslog
 tailnet
 Tailscale
+Tcl
 Telegraf
 Temurin
 Tesseract
+Tk
+Tokio
 tolerations
 toolchain
 toolchains
 tooltip
 tooltips
 unencrypted
+unversioned
 uopz
 Uploadprogress
 URIs
@@ -203,3 +219,4 @@ Xdebug
 Yesod
 Zabbix
 Zellij
+Zstandard

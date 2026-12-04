@@ -2,7 +2,7 @@
 type: docs
 linkTitle: Jenkins
 title: Jenkins
-description: Set up Jenkins CI/CD automation server on Clever Cloud for continuous integration and deployment workflows with scalable infrastructure
+description: Create a Jenkins LTS server on Clever Cloud, with daily backups, sign-in through your Clever Cloud account, and runners that start for each job and are billed by the second
 keywords:
 - jenkins
 - ci/cd

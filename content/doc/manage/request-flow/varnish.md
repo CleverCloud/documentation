@@ -2,7 +2,7 @@
 type: docs
 linkTitle: Varnish as HTTP Cache
 title: Varnish as HTTP Cache
-description: Configure Varnish HTTP accelerator on Clever Cloud for performance optimization, content delivery, and traffic management
+description: Put a Varnish cache in front of a Clever Cloud application with a VCL file in its repository, to serve its pages faster and reduce its load
 keywords:
 - varnish cache
 - http accelerator

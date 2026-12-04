@@ -2,7 +2,7 @@
 type: docs
 linkTitle: Materia KV
 title: Materia KV
-description: Deploy Materia key-value store distributed across 3 datacenters, storage-based, resilient and compatible with existing Redis ecosystems
+description: Store key-value data in Materia KV, a serverless database in beta on Clever Cloud, not yet for sensitive or production data, replicated over three data centers in Paris, with the Redis protocol for strings, hashes, and sets
 keywords:
 - materia kv
 - key-value store

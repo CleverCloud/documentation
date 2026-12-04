@@ -2,7 +2,7 @@
 type: docs
 linkTitle: Unique IP
 title: Unique IP service
-description: Give your applications a fixed and unique outbound IP address so external services can allowlist them
+description: Give your applications on Clever Cloud a fixed and unique outbound IP address, which the support team sets up on request, so that external services can allowlist it
 keywords:
 - unique ip
 - outbound ip

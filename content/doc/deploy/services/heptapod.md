@@ -2,7 +2,7 @@
 type: docs
 linkTitle: Heptapod
 title: Heptapod
-description: Deploy Heptapod source code management platform add-on service on Clever Cloud for Git and Mercurial repository hosting with integrated CI/CD
+description: Host Git and Mercurial repositories on Heptapod Cloud, a GitLab-based forge managed by Clever Cloud, with issues, merge requests, CI/CD runners, and billing per active user
 keywords:
 - heptapod
 - git hosting

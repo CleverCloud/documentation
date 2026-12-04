@@ -2,7 +2,7 @@
 type: docs
 linkTitle: Domain Names
 title: Domain Names
-description: Serve your application on cleverapps.io or on your own domains, point their DNS records to its region, and share a domain between applications with path routing
+description: Serve your application on cleverapps.io or on your own domains, with TLS certificates generated and renewed for free, and share a domain between applications with path routing
 keywords:
 - domain names
 - dns configuration

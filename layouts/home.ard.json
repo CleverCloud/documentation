@@ -1,5 +1,6 @@
 {{- /* Agentic Resource Discovery manifest: https://github.com/ards-project/ard-spec/blob/main/spec/ard.md
-       specVersion and host are for the tools that read it as an AI Catalog: https://github.com/Agent-Card/ai-catalog */ -}}
+       specVersion and host are for the tools that read it as an AI Catalog: https://github.com/Agent-Card/ai-catalog
+       Keep specVersion at 1.0: the AI Catalog draft asks for 0.9, but the schema in the ARD repository and Lighthouse 13.5 only accept 1.0 */ -}}
 {{- $source := hugo.Data.ard -}}
 {{- $entries := slice -}}
 
@@ -60,7 +61,7 @@
   {{- if not .description }}{{ errorf "data/ard.yaml: %s has no description" .identifier }}{{ end -}}
 {{- end -}}
 {{- dict
-  "specVersion" "0.9"
+  "specVersion" "1.0"
   "host" (dict "displayName" "Clever Cloud" "identifier" "https://www.clever.cloud" "documentationUrl" site.Home.Permalink)
   "entries" $entries
   | jsonify (dict "indent" "  " "noHTMLEscape" true) }}

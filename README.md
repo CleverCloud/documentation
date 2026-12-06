@@ -75,6 +75,8 @@ SERVER_ERROR_PAGE_404="developers/404.html"
 
 `CC_DISABLE_MISE` stops Clever Cloud from installing the development tools because the static runtime manages its deployment tools. Configure the route so its path ends in `/developers`, which matches the base URL and output directory of the site.
 
+The server returns the Markdown version of a page to clients that request `text/markdown`. [`sws.toml`](./sws.toml) adds `Accept` to the `Vary` header of HTML and Markdown files, so caches keep each version apart.
+
 > [!TIP]
 > Set `CC_HUGO_VERSION` to a supported version such as `0.169` to select the Hugo version used for deployment
 

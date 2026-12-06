@@ -1,0 +1,10 @@
+# Static Web Server configuration, read from ./sws.toml by the Clever Cloud static runtime.
+
+[advanced]
+
+# A page URL serves the HTML or the Markdown version of the page, depending on the
+# Accept header of the request: caches must store one response per value of Accept.
+# These headers replace the Vary header set by compression, so keep Accept-Encoding.
+[[advanced.headers]]
+source = "**/*.{html,md}"
+headers = { Vary = "Accept-Encoding, Accept" }

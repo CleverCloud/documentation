@@ -28,3 +28,12 @@
 {{- end -}}
 {{- $webmcp = $webmcp | resources.ExecuteAsTemplate "webmcp.js" site.Home }}
 <script defer src="{{ $webmcp.RelPermalink }}?v={{ substr (sha256 $webmcp.Content) 0 8 }}"></script>
+
+{{- /* Declare the other versions of the page, so clients that read the HTML find them: the Markdown
+       version of pages and sections, the RSS feed of the changelog, and llms.txt on the home page.
+       Formats marked `notAlternative` in hugo.yaml, such as the skills index, stay out. The media type
+       is written as is: the template would otherwise escape the `+` of `application/rss+xml`. */ -}}
+{{- $titles := dict "markdown" "Markdown" "rss" (printf "%s RSS feed" .Title) "llms" "llms.txt" -}}
+{{- range .AlternativeOutputFormats }}
+<link rel="{{ .Rel }}" {{ printf "type=%q" .MediaType.Type | safeHTMLAttr }} href="{{ .Permalink }}" title="{{ index $titles (lower .Name) | default .Name }}">
+{{- end }}

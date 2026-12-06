@@ -4,7 +4,10 @@
 
 # A page URL serves the HTML or the Markdown version of the page, depending on the
 # Accept header of the request: caches must store one response per value of Accept.
-# These headers replace the Vary header set by compression, so keep Accept-Encoding.
+# These headers replace the Vary header set by compression, so keep Accept-Encoding,
+# and add Origin if you enable CORS. The pattern matches URLs without a trailing slash
+# only because SERVER_REDIRECT_TRAILING_SLASH is false: the server then appends to them
+# the name of the file it serves.
 [[advanced.headers]]
 source = "**/*.{html,md}"
 headers = { Vary = "Accept-Encoding, Accept" }

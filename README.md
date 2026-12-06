@@ -70,12 +70,16 @@ The site uses the Clever Cloud `static` runtime with the following environment v
 CC_DISABLE_MISE="true"
 CC_WEBROOT="public"
 CC_STATIC_AUTOBUILD_OUTDIR="public/developers"
+SERVER_ACCEPT_MARKDOWN="true"
 SERVER_ERROR_PAGE_404="developers/404.html"
+SERVER_REDIRECT_TRAILING_SLASH="false"
 ```
 
 `CC_DISABLE_MISE` stops Clever Cloud from installing the development tools because the static runtime manages its deployment tools. Configure the route so its path ends in `/developers`, which matches the base URL and output directory of the site.
 
-The server returns the Markdown version of a page to clients that request `text/markdown`. [`sws.toml`](./sws.toml) adds `Accept` to the `Vary` header of HTML and Markdown files, so caches keep each version apart.
+`SERVER_ACCEPT_MARKDOWN` makes Static Web Server return the Markdown version of a page to clients that request `text/markdown`. [`sws.toml`](./sws.toml) adds `Accept` to the `Vary` header of HTML and Markdown files, so caches keep each version apart.
+
+With `SERVER_REDIRECT_TRAILING_SLASH` set to `false`, the server answers a page URL without a trailing slash instead of redirecting it. It then adds the name of the file it serves to the URL before it applies the patterns of `sws.toml`, which sets the `Vary` header there too.
 
 > [!TIP]
 > Set `CC_HUGO_VERSION` to a supported version such as `0.169` to select the Hugo version used for deployment

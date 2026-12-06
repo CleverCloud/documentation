@@ -127,7 +127,8 @@ menu:
 outputs:
   home: [HTML, AgentSkills, ARD, LLMS]
   page: [HTML, Markdown]
-  section: [HTML, Markdown, RSS]
+  # Only the changelog has dated pages, so only it has an RSS feed: see content/changelog/_index.md
+  section: [HTML, Markdown]
 
 outputFormats:
   # Index of the skills in skills/, for https://www.clever.cloud/.well-known/agent-skills/index.json

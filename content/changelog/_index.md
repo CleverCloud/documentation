@@ -2,6 +2,7 @@
 title: Changelog
 width: normal
 description: Additions and changes to the Clever Cloud platform
+outputs: [HTML, Markdown, RSS]
 aliases:
 - /changelog/2026
 - /changelog/2025

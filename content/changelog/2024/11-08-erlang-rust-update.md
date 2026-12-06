@@ -29,4 +29,4 @@ We’ve updated Elixir and Rust images. They were deployed without any impact fo
   - Rust 1.82.0
   - libassuan fix
 
-We also started to add [Redirection.io](https://redirection.io) agent in our images with this update, as part of our [Enthusiast Tools initiative](../10-01-python-image-changes/), and plan to ease its native support in coming releases.
+We also started to add [Redirection.io](https://redirection.io) agent in our images with this update, as part of our [Enthusiast Tools initiative](/changelog/2024/10-01-python-image-changes/), and plan to ease its native support in coming releases.

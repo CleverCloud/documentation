@@ -29,4 +29,4 @@ We've updated all our images and deployed them without any impact for our users.
 
 We had to delay the release of PHP image with 8.3 version support, to better support some extensions and include latest security fixes. It will start to deploy next week and include an informative message when a deprecated version of PHP is used.
 
-- Learn more about the [message for deprecated PHP versions](../04-24-php-deprecate-warning/).
+- Learn more about the [message for deprecated PHP versions](/changelog/2024/04-24-php-deprecate-warning/).

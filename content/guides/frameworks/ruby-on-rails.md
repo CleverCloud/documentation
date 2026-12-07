@@ -83,6 +83,8 @@ clever env set STATIC_FILES_PATH public
 
 `CC_RAKEGOALS` runs the comma-separated Rake tasks during each new build. `STATIC_FILES_PATH` lets NGINX serve the files generated under `public` while other requests are forwarded to Puma.
 
+With Varnish first in your [Request Flow](/doc/manage/request-flow/) chain, [declare the load balancers as trusted proxies](/doc/deploy/applications/ruby/#client-address-with-rails): Rails 8.1.4.1 and later reject requests otherwise.
+
 ## Deploy
 
 Commit the application and deploy it:

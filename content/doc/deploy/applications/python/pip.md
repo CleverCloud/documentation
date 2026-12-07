@@ -156,6 +156,24 @@ In `clevercloud/http.json`, `aliases` serve a path with another one, without a r
 
 To redirect the browser instead, such as from an old path to a new one, use [Redirection.io](/doc/manage/request-flow/redirectionio/) through [Request Flow](/doc/manage/request-flow/).
 
+### Client address
+
+Uvicorn reads the address of the client from `X-Forwarded-For` when the request comes from `127.0.0.1`, the address of NGINX. When Varnish comes first in your [Request Flow](/doc/manage/request-flow/) chain, this header holds the address of a [load balancer](/doc/network/load-balancers/#get-the-address-of-the-client) after the client. Uvicorn then returns this address as the client. To trust the load balancers too, wrap the object that `CC_PYTHON_MODULE` names, here `app`, at the end of its module:
+
+```python {filename="app.py"}
+import os
+
+from uvicorn.middleware.proxy_headers import ProxyHeadersMiddleware
+
+proxies = os.environ.get("CC_REVERSE_PROXY_IPS", "").split(",")
+trusted = ["127.0.0.1", *(address.strip() for address in proxies if address.strip())]
+app = ProxyHeadersMiddleware(app, trusted_hosts=trusted)
+```
+
+With FastAPI or Starlette, replace the last line with `app.add_middleware(ProxyHeadersMiddleware, trusted_hosts=trusted)`, which keeps your `app` object. Don't set `FORWARDED_ALLOW_IPS` to `*`: Uvicorn then returns the first address of `X-Forwarded-For`, which the client chooses.
+
+With Daphne, Gunicorn, or uWSGI, `REMOTE_ADDR` holds the address of NGINX or of a load balancer, and Django or Flask don't read `X-Forwarded-For` by default. To find the client, read this header from its end, as [Get the address of the client](/doc/network/load-balancers/#get-the-address-of-the-client) explains.
+
 ## Celery
 
 To run a [Celery](https://docs.celeryq.dev) worker next to your application, whatever its server, set its module in `CC_PYTHON_CELERY_MODULE`, the value of `celery -A`. Add Celery to `requirements.txt`, with the client of its broker, such as `celery[redis]` for a [Redis](/doc/deploy/databases/redis/) add-on:

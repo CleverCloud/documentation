@@ -35,7 +35,7 @@ The `cleverapps.io` domains have their own load balancers, apart from those of y
 
 Clients can use HTTP/2 on `cleverapps.io` domains and on custom domains pointed to the [HTTP/2 load balancers](/doc/manage/domain-names/#http2-in-the-paris-region) of the Paris region.
 
-A [Request Flow](/doc/manage/request-flow/) middleware, such as Varnish, sits between the load balancer and your application: the connection then comes from `127.0.0.1`. A request that runs for more than 180 seconds fails on the [backend timeout](/doc/find-help/troubleshooting/#network) of the load balancers.
+A [Request Flow](/doc/manage/request-flow/) middleware, such as Varnish, sits between the load balancer and your application: the connection then comes from `127.0.0.1`. NGINX does the same in front of Puma, or of a Python HTTP server such as Gunicorn. A request that runs for more than 180 seconds fails on the [backend timeout](/doc/find-help/troubleshooting/#network) of the load balancers.
 
 ## Request headers
 
@@ -76,9 +76,13 @@ A client can send its own `X-Forwarded-For` and `Forwarded` headers: the load ba
 - Without Request Flow, the address of the client is the last one of `X-Forwarded-For`
 - With Varnish alone in your Request Flow, it's the second to last: Varnish adds the address of the load balancer after it
 
+Behind Varnish, this position changes when NGINX runs in front of Puma in Ruby, or of Daphne, Gunicorn, Uvicorn, or a `CC_RUN_COMMAND` with pip in Python. NGINX then adds `127.0.0.1` at the end of `X-Forwarded-For`: the client is the third to last. NGINX also sets `X-Real-IP` to the address it receives the request from, a load balancer or `127.0.0.1`, never the client.
+
 With other middleware, start from the end of the list. Skip the addresses of the proxies you trust: the next one is the address of the client. The `for` parameter of the last element of `Forwarded` also holds the address of the client, with its port, and Varnish doesn't change this header.
 
-Frameworks read these headers for you, from the proxies you declare as trusted. The `CC_REVERSE_PROXY_IPS` [environment variable](/doc/manage/environment-variables/reference/) lists the addresses of the load balancers, separated by commas: declare them, and add `127.0.0.1` if you use Request Flow. With Symfony, for instance, build the list in your `.env` file. On your computer, where the variable doesn't exist, it holds only `127.0.0.1`:
+Many frameworks, such as [Rails](/doc/deploy/applications/ruby/#client-address-with-rails) or Symfony, read these headers from the proxies you declare as trusted. The `CC_REVERSE_PROXY_IPS` [environment variable](/doc/manage/environment-variables/reference/) lists the addresses of the load balancers: declare them, and add `127.0.0.1` for NGINX and Request Flow middleware.
+
+With Symfony, build the list in your `.env` file. On your computer, where the variable doesn't exist, it holds only `127.0.0.1`:
 
 ```bash {filename=".env"}
 TRUSTED_PROXIES=127.0.0.1,${CC_REVERSE_PROXY_IPS}

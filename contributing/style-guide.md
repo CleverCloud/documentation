@@ -8,6 +8,8 @@ This guide describes how to write the Clever Cloud documentation: who you write 
 
 Don't assume prior knowledge: explain prerequisites and non-obvious behavior without burying the main task path. At its first use, explain in a few words each tool, file, or concept of an ecosystem, such as a build tool, a lock file, or a framework. Introduce a framework before an example uses it, and skip unrelated language features.
 
+State the conditions of each behavior, such as a version, a configuration, or the order of services. Don't generalize from the case you tested. When you warn about a failure, tell when it happens, the message readers see, and how to avoid it.
+
 Address readers directly, in the second person, and keep it simple: avoid jargon, complex sentences, and jokes. Don't use first-person pronouns, such as *I*, *me*, *my*, *we*, *us*, *our*, or *let's*. Changelog entries are the only exception to this rule: they can use *we*, *us*, and *our* to speak for Clever Cloud, never *I*, *me*, or *my*.
 
 Prefer active voice when it tells who acts: you, Clever Cloud, the CLI. A passive voice can make it harder for readers to figure out who's supposed to do something. It remains fine to describe a state, such as *is enabled*, or when the actor doesn't matter.
@@ -28,7 +30,9 @@ Prefer plain words: write *click*, *to*, *if*, *because*, *can*, *use*, and *bef
 
 Use the project terminology: *add-on*, *email*, *feedback*, *Kubernetes* rather than *k8s*, *plugin*, *URL*, and *WebSocket*. Write *region*, not *zone*, for the location of an application or an add-on, as the `--region` option of Clever Tools does. Use US spelling, such as *behavior* and *license*, everywhere except for the British *organisation*.
 
-The Vale vocabulary in [`.github/styles/config/vocabularies/Doc/`](../.github/styles/config/vocabularies/Doc/) lists the rejected forms in `reject.txt`, matched case-sensitively. Its `accept.txt` file lists the product names and terms the spell check accepts, whatever their case: check their capitalization yourself.
+Name components and modes as the documentation pages do, such as *load balancers* or *Python applications deployed with pip*. Don't use the names of the code or of internal tools.
+
+The Vale vocabulary in [`.github/styles/config/vocabularies/Doc/`](../.github/styles/config/vocabularies/Doc/) lists the rejected forms in `reject.txt`, matched case-sensitively. Its `accept.txt` file lists the product names and terms the spell check accepts, whatever their case: check their capitalization yourself. Add a missing term in a `chore(vale)` commit, before the commit that uses it.
 
 At its first use on a page, write the full term followed by its acronym in parentheses, such as *multi-factor authentication (MFA)*, then use the acronym alone. Skip this step for the acronyms that most readers already know, such as API, CLI, DNS, or HTTP.
 

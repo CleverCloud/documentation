@@ -146,10 +146,13 @@ outputFormats:
     isPlainText: true
     notAlternative: true
 
+  # Index of the documentation and guide pages for AI agents, declared from every page with
+  # rel="index" rather than as an alternate version of the home page
   LLMS:
     mediaType: text/plain
     baseName: llms
     isPlainText: true
+    notAlternative: true
 
   Markdown:
     baseName: index.html

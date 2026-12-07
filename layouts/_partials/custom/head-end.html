@@ -30,10 +30,17 @@
 <script defer src="{{ $webmcp.RelPermalink }}?v={{ substr (sha256 $webmcp.Content) 0 8 }}"></script>
 
 {{- /* Declare the other versions of the page, so clients that read the HTML find them: the Markdown
-       version of pages and sections, the RSS feed of the changelog, and llms.txt on the home page.
-       Formats marked `notAlternative` in hugo.yaml, such as the skills index, stay out. The media type
-       is written as is: the template would otherwise escape the `+` of `application/rss+xml`. */ -}}
-{{- $titles := dict "markdown" "Markdown" "rss" (printf "%s RSS feed" .Title) "llms" "llms.txt" -}}
+       version of pages and sections, and the RSS feed of the changelog. Formats marked `notAlternative`
+       in hugo.yaml, such as the skills index, stay out. The media type is written as is: the template
+       would otherwise escape the `+` of `application/rss+xml`. */ -}}
+{{- $titles := dict "markdown" "Markdown" "rss" (printf "%s RSS feed" .Title) -}}
 {{- range .AlternativeOutputFormats }}
 <link rel="{{ .Rel }}" {{ printf "type=%q" .MediaType.Type | safeHTMLAttr }} href="{{ .Permalink }}" title="{{ index $titles (lower .Name) | default .Name }}">
+{{- end }}
+
+{{- /* llms.txt lists the documentation and guide pages: declare it from each page as the index of
+       the site. HTML5 doesn't define the `index` relation, which comes from HTML 4.01, but it stays
+       valid: HTML accepts the extensions listed on the microformats wiki, which include it. */ -}}
+{{- with site.Home.OutputFormats.Get "LLMS" }}
+<link rel="index" type="text/plain" href="{{ .Permalink }}" title="llms.txt">
 {{- end }}

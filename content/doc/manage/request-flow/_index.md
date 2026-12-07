@@ -56,7 +56,7 @@ Request Flow allocates middleware ports in a chain from port `8080` (public) dow
 - With two middleware services: the first listens on `8080`, forwards to the second on `8081`, which forwards to the application on `9000`
 
 > [!NOTE]
-> FrankenPHP, Java, PHP, Python with its supported backends, Ruby, and Static applications need no additional configuration, as Clever Cloud manages their web server or port transparently. Python applications using native uv support manage their own HTTP server and follow the port rule above. If `CC_RUN_COMMAND` replaces the managed server, your command follows this rule too.
+> FrankenPHP, Java, PHP, Python with its supported backends, Ruby, and Static applications need no additional configuration, as Clever Cloud manages their web server or port transparently. Python applications using native uv support manage their own HTTP server and follow the port rule above. If `CC_RUN_COMMAND` replaces the managed server, your command follows this rule too, except in Python applications deployed with pip, where it listens on port `9000` behind NGINX.
 
 In every runtime where your application manages its own HTTP server, have it listen on `0.0.0.0:$PORT` and set `PORT` to `9000` when a middleware is active:
 
@@ -66,9 +66,11 @@ PORT="9000"
 
 ## Client IP headers
 
-Platform proxies provide the original client address through `Forwarded`, `X-Forwarded-For`, or both. Managed Ruby and legacy Python HTTP servers preserve `Forwarded` when it comes directly from a platform proxy. They also preserve the accompanying `X-Forwarded-For` chain when present. Legacy requests with only `X-Forwarded-For` keep standard proxy behavior. The server adds the immediate peer to that chain.
+The [load balancers](/doc/network/load-balancers/) add the address of the client to the `Forwarded` and `X-Forwarded-For` headers of each request. Ruby applications, and Python applications deployed with [pip](/doc/deploy/applications/python/pip/), receive requests through NGINX, which never changes `Forwarded`. In front of Puma, Daphne, Gunicorn, Uvicorn, or a `CC_RUN_COMMAND`, NGINX adds the address of the previous proxy to `X-Forwarded-For`, except a load balancer. In front of uWSGI, the default Python server, it passes both headers unchanged.
 
-A Request Flow middleware becomes another proxy in this chain. It must keep both headers consistent when it forwards a request. A middleware that appends an address to only one header can make applications reject a valid request. Rails can report this mismatch as `ActionDispatch::RemoteIp::IpSpoofAttackError`.
+Each middleware of the chain is another proxy. Varnish adds the address it receives the request from to `X-Forwarded-For`, a load balancer when it comes first in the chain, and leaves `Forwarded` unchanged. The two headers then no longer name the same client. Rails 8.1.4.1 and later reject each request with `ActionDispatch::RemoteIp::IpSpoofAttackError`, unless you [declare the load balancers as trusted proxies](/doc/deploy/applications/ruby/#client-address-with-rails).
+
+First in the chain, a [custom middleware](#custom-middleware) avoids this error if it adds the address of the load balancer to both headers, or to neither. With Rails, declare the load balancers as trusted proxies in any case, so that it returns the client, not a load balancer.
 
 ## Explicit configuration with CC_REQUEST_FLOW
 

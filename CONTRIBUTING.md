@@ -127,6 +127,8 @@ Keep content and structural changes in separate commits when possible, so each f
 
 Describe a pull request or an issue briefly. Give the main lines of the change, and what reviewers need to understand and check it, such as its reason and how you verified it. Don't repeat the changes, which speak for themselves. Stay concise and factual, and verify each claim.
 
+Open a pull request that waits for a platform release as a draft, and say which release it waits for. To update your branch, run `git rebase origin/main` instead of merging `main` into it: the pull request then shows only your commits.
+
 Accept the feedback. If reviewers ask you to make changes, make them. If you disagree, explain why, and if you aren't sure, ask for clarification. Don't nitpick on the feedback, and don't take it personally.
 
 ## Review a pull request

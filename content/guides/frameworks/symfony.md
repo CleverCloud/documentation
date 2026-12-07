@@ -88,11 +88,15 @@ Generate a different `APP_SECRET` for each application environment and do not ch
 
 ### Trust Clever Cloud proxies
 
-To use the original client address and request scheme, configure Symfony with the reverse proxy addresses injected by Clever Cloud:
+To use the original client address, have Symfony trust the [load balancers](/doc/network/load-balancers/#get-the-address-of-the-client), listed in `CC_REVERSE_PROXY_IPS`, and `127.0.0.1` for Varnish and other [Request Flow](/doc/manage/request-flow/) middleware. On your computer, without this variable, the list holds only `127.0.0.1`:
+
+```bash {filename=".env"}
+TRUSTED_PROXIES=127.0.0.1,${CC_REVERSE_PROXY_IPS}
+```
 
 ```yaml {filename="config/packages/framework.yaml"}
 framework:
-  trusted_proxies: '%env(CC_REVERSE_PROXY_IPS)%'
+  trusted_proxies: '%env(TRUSTED_PROXIES)%'
 ```
 
 See Symfony's [reverse proxy documentation](https://symfony.com/doc/current/deployment/proxies.html) before changing the trusted headers or adding other proxies.

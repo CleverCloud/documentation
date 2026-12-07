@@ -4,9 +4,9 @@
     class="hx:w-full hx:break-words hx:flex hx:min-h-[calc(100vh-var(--hextra-navbar-height))] hx:min-w-0 hx:justify-center pr-[calc(env(safe-area-inset-right)-1.5rem)]">
     <main id="content"
       class="hx:w-full hx:min-w-0 hextra-max-content-width hx:flex hx:flex-col hx:items-center hx:justify-center">
-      <div class="hx:flex hx:flex-col hx:items-center hx:justify-center animate__headShake">
-        <img src="/developers/images/404.png" alt="Clever Cloud 404 Logo" id="error-heading" width="200" height="200">
-        <h1 id="error-heading"
+      <div class="hx:flex hx:flex-col hx:items-center hx:justify-center">
+        <img src="/developers/images/404.png" alt="Clever Cloud 404 Logo" id="error-logo" width="200" height="200">
+        <h1
           class="not-prose hx:text-4xl font-bold leading-none tracking-tighter md:text-5xl py-2 bg-clip-text text-transparent bg-gradient-to-r from-gray-900 to-gray-600 dark:from-gray-100 dark:to-gray-400">
           404
         </h1>
@@ -26,7 +26,7 @@
 </div>
 <script>
   document.addEventListener('DOMContentLoaded', (event) => {
-    var element = document.querySelector('#error-heading');
+    var element = document.querySelector('#error-logo');
     if (element) {
       element.classList.add('animate__animated', 'animate__headShake');
     }

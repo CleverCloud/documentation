@@ -52,6 +52,10 @@ When a page moves to another URL, or when you merge its content into another pag
 
 Updating the links matters most in the shared blocks of `content/shared/`, which many pages include.
 
+## Update every page a behavior affects
+
+A platform behavior often appears on several pages, such as a runtime page, a guide, and the FAQ. For a change, search `content/` for its environment variables, headers, and messages, and update every page that describes them: no page should contradict another.
+
 ## Use shortcodes and shared content
 
 This documentation uses the [Hextra theme](https://imfing.github.io/hextra/), whose [shortcodes](https://imfing.github.io/hextra/docs/guide/shortcodes/) improve readability:
@@ -157,6 +161,8 @@ Keep each paragraph on one line. A single line break inside a paragraph renders 
 ## Write commands and examples
 
 Provide complete examples that run, with real commands and configurations. Add setup context and expected output when they help. Use realistic names instead of `foo`, `bar`, or `example`, and exact environment variable names, such as `CC_WEBROOT`.
+
+When an example uses a name from the project of readers, such as the object of their application, say which one to adapt. Test the examples of a security setting, such as trusted proxies, with forged requests too: a client can send its own headers.
 
 Keep commands literally copyable. Don't use shell-invalid placeholders or bracketed optional arguments in executable code blocks: show optional variants separately, or explain where to add the flag. Archetypes are the exception: replace their placeholders, such as `<runtime>` or `RUNTIME`, before you publish the page.
 

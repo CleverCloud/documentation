@@ -211,7 +211,7 @@ PHP receives them in `$_SERVER['PHP_AUTH_USER']` and `$_SERVER['PHP_AUTH_PW']`, 
 
 {{% details title="How to get the user's IP address?" closed="true" %}}
 
-The connection to your application comes from a load balancer: `REMOTE_ADDR` holds its address, not the one of the client. The load balancers add the address of the client at the end of the `X-Forwarded-For` header: see [Get the address of the client](/doc/network/load-balancers/#get-the-address-of-the-client).
+The connection to your application comes from a load balancer, or from `127.0.0.1` behind a Request Flow middleware. NGINX in front of Puma or a Python HTTP server also connects from `127.0.0.1`. `REMOTE_ADDR` holds the address of the connection, not the one of the client. The load balancers add the address of the client at the end of the `X-Forwarded-For` header: see [Get the address of the client](/doc/network/load-balancers/#get-the-address-of-the-client).
 {{% /details %}}
 
 {{% details title="How to setup a firewall on Clever Cloud?" closed="true" %}}

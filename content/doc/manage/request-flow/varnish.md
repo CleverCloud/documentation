@@ -45,6 +45,10 @@ The `vcl 4.1;` declaration and backend section are not necessary as they are alr
 
 Varnish is managed through [Request Flow](/doc/manage/request-flow/), which places it, and any other configured middleware, between the public port (`8080`) and your application. Once Varnish is enabled, an application running its own HTTP server must listen on port `9000`: set `PORT=9000`. In runtimes where Clever Cloud manages the web server (FrankenPHP, Java, PHP, Python with its supported backends, Ruby, Static), this is handled transparently. [Learn more about the port of your application](/doc/manage/#listen-on-the-right-port).
 
+## Client address
+
+Varnish adds the address it receives the request from at the end of `X-Forwarded-For`, and leaves `Forwarded` unchanged. This address is a load balancer when Varnish comes first in the chain. Your application then receives requests from `127.0.0.1`: trust it with the load balancers to [read the address of the client](/doc/network/load-balancers/#get-the-address-of-the-client). When Varnish comes first, Rails 8.1.4.1 and later reject requests until you [declare the load balancers](/doc/deploy/applications/ruby/#client-address-with-rails).
+
 ## Configure the cache size
 
 Set the `CC_VARNISH_STORAGE_SIZE` environment variable to configure the Varnish cache size (default: `1G`).

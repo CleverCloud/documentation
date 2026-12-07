@@ -187,6 +187,7 @@ shortcode
 shortcodes
 Sidekiq
 Splunk
+Starlette
 StatsD
 subcommand
 subcommands

@@ -248,6 +248,17 @@ Clever Cloud collects what your application writes to its standard output, and t
 
 The [Ruby on Rails guide](/guides/frameworks/ruby-on-rails/) deploys a complete application, from the database to the assets.
 
+#### Client address with Rails
+
+Rails reads the address of the client from the `Forwarded` and `X-Forwarded-For` headers, which the [load balancers](/doc/network/load-balancers/) set. When Varnish comes first in the [Request Flow](/doc/manage/request-flow/) chain, `X-Forwarded-For` also holds the address of a load balancer after the client, while `Forwarded` doesn't. Starting with version 8.1.4.1, Rails then rejects each request with `ActionDispatch::RemoteIp::IpSpoofAttackError`. To avoid it, declare the load balancers as trusted proxies, in the `Application` class of `config/application.rb`:
+
+```ruby {filename="config/application.rb"}
+config.action_dispatch.trusted_proxies = ActionDispatch::RemoteIp::TRUSTED_PROXIES +
+  ENV.fetch("CC_REVERSE_PROXY_IPS", "").split(",").map { |address| IPAddr.new(address.strip) }
+```
+
+`CC_REVERSE_PROXY_IPS` lists the addresses of the load balancers, and `TRUSTED_PROXIES` keeps the default list of Rails, with the local and private addresses, such as `127.0.0.1`. `request.remote_ip` then returns the address of the client.
+
 ### Caches
 
 After a successful build of an application, Clever Cloud keeps a build cache of the commit. Restarting the application without a code change reuses it and skips the build. To build again from scratch, restart without the cache (rebuild):

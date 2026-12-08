@@ -88,6 +88,8 @@ Use details for content only some readers need, such as a long log or a complete
 
 By default, tab blocks with the same names, in the same order, share their selection: choosing a tab in one selects it in the others. The browser remembers this choice. Name the tabs of similar blocks the same way, such as `npm`, `pnpm`, and `yarn`, in this order.
 
+When a page shows several tools, such as a CLI and SDKs, give a tab in each section to every tool that supports its operation, and say which ones don't, and why. Order the tabs consistently with the rest of the page and of the documentation.
+
 Hugo adds the `/developers` base path to Markdown links and images. A card's `link` and a figure's `src` keep their local paths as written: include the base path, such as `/developers/doc/deploy/applications/` in a card link.
 
 The project adds its own shortcodes in [`layouts/shortcodes/`](../layouts/shortcodes/), such as `runtimes_versions` for the tables of versions. It also adds a `list` parameter to the `youtube` shortcode of Hugo, to embed a playlist, such as `{{< youtube list="PLTC-ts2h37r4" >}}`. The [style guide](./style-guide.md#callouts) explains how to choose and write callouts.

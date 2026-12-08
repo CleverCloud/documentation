@@ -131,6 +131,8 @@ Open a pull request that waits for a platform release as a draft, and say which 
 
 Accept the feedback. If reviewers ask you to make changes, make them. If you disagree, explain why, and if you aren't sure, ask for clarification. Don't nitpick on the feedback, and don't take it personally.
 
+Check a suggestion against the code or with a test before you apply it, automated reviews included: a reviewer can reason from an outdated page. When a suggestion is wrong, reply with what you checked.
+
 ## Review a pull request
 
 Review pull requests in a timely manner. A long review latency disappoints authors, causes merge conflicts in their branch, and hurts productivity and morale on both sides.

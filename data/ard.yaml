@@ -247,6 +247,13 @@ pages:
     queries:
       - managed Kubernetes cluster hosted in Europe
       - create a Kubernetes cluster from the command line
+  - id: kubernetes-load-balancer
+    name: Load balancers of Kubernetes services
+    page: /doc/deploy/kubernetes/load-balancer
+    queries:
+      - expose a Kubernetes service over TCP and UDP on a public IP address
+      - get the client IP address behind a Kubernetes load balancer
+      - send the outgoing traffic of my Kubernetes pods from known public IP addresses
   - id: kubernetes-operator
     name: Kubernetes operator for Clever Cloud services
     page: /doc/deploy/kubernetes/operator

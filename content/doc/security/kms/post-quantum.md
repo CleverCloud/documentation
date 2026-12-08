@@ -1,7 +1,7 @@
 ---
 type: docs
 linkTitle: Post-quantum keys
-title: Post-quantum keys
+title: Post-quantum keys with ML-KEM
 description: Encrypt data with ML-KEM and hybrid post-quantum keys in Secret & Keys (KMS), let third parties encrypt for you, and protect long-term archives
 keywords:
 - kms
@@ -11,10 +11,18 @@ keywords:
 - x-wing
 ---
 
+Secret & Keys (KMS) extends the Vault key types with post-quantum encryption keys. They rely on the Module-Lattice-Based Key-Encapsulation Mechanism (ML-KEM), which the Federal Information Processing Standard (FIPS) 203 defines. Hybrid keys combine it with an elliptic curve.
+
+A party without KMS credentials can encrypt data for you with the public key only and standard primitives, while decryption stays in the KMS. These keys also protect stored ciphertexts against an attacker who records them now to decrypt them with a quantum computer later.
+
+Choosing these keys is a one-way decision: the Transit engines of HashiCorp Vault and OpenBao have no ML-KEM keys. If you move to one of them later, it can't read these keys, or any ciphertext made with them.
+
 > [!NOTE] Secret & Keys (KMS) is in private access
 > [Secret & Keys (KMS)](/doc/security/kms/) explains how to get access to it.
 
-Secret & Keys (KMS) adds [ML-KEM](/doc/security/kms/#key-concepts) and hybrid ML-KEM plus elliptic-curve keys for encryption. They serve two purposes. First, a party with no KMS credentials can encrypt data for you with the public key only and standard primitives, while decryption stays in the KMS. Second, they protect stored ciphertexts against an attacker who records them now to decrypt them with a quantum computer later.
+## Create a post-quantum key
+
+Encrypt never creates these keys automatically: first create a pure ML-KEM key, with a parameter set of 512, 768, or 1024, or a hybrid key:
 
 ```bash
 # Pure ML-KEM, parameter_set 512, 768, or 1024
@@ -28,15 +36,24 @@ curl -sS -H "X-Vault-Token: $VAULT_TOKEN" -H "Content-Type: application/json" \
   -d '{"type":"hybrid","hybrid_key_type_pqc":"ml-kem","parameter_set":"768","hybrid_key_type_ec":"x25519"}'
 ```
 
-The other hybrid combination is ML-KEM-1024 with P-384. Encrypt, decrypt, rewrap, data keys, and batches then work as with AES keys, while sign, verify, and HMAC answer `400`. Encrypt never creates these key types automatically: create the key first. Each message carries 0.8 to 1.7 KB of overhead, against 61 bytes for AES.
+For the other hybrid combination, ML-KEM-1024 with P-384, set `parameter_set` to `1024` and `hybrid_key_type_ec` to `p384`.
 
-The key read returns the public key: `public_key` in PEM for pure ML-KEM keys, `hybrid_public_key` in base64 for hybrid keys. To write an offline encryptor in any language, ask [Clever Cloud support](https://console.clever-cloud.com/ticket-center-choice) for the integration guide, which describes the ciphertext format.
+## Use the keys
 
-> [!NOTE] Post-quantum keys are a one-way choice
-> Vault has no ML-KEM support. A Vault instance you fall back to later can't read these keys, or any ciphertext made with them.
+Encrypt, decrypt, rewrap, data keys, and batches work as with [Advanced Encryption Standard (AES) keys](/doc/security/kms/keys/#encrypt-and-decrypt). Sign, verify, and hash-based message authentication codes (HMAC) answer `400`. Each message carries 0.8 to 1.7 KB of overhead, against 61 bytes for AES.
 
-## Collect data from third parties and protect long-term archives
+## Let third parties encrypt for you
 
-With a [post-quantum key](/doc/security/kms/post-quantum/), you give partners, devices, or a browser form only the public key, and the ciphertext format that [Clever Cloud support](https://console.clever-cloud.com/ticket-center-choice) provides. They encrypt data with standard primitives and need no KMS credential: only your KMS decrypts. Data in transit through intermediaries, queues, or email stays unreadable until it reaches you.
+The key read returns a public key for each version: `public_key` in Privacy-Enhanced Mail (PEM) format for pure ML-KEM keys, `hybrid_public_key` in base64 for hybrid keys. The other field stays empty:
 
-The same keys protect archives that must stay confidential for many years, such as medical records or legal documents. They resist an attacker who stores ciphertexts to decrypt them once a quantum computer exists. Hybrid keys combine a lattice-based algorithm with a classical elliptic curve, so the protection holds as long as either algorithm resists.
+```bash
+curl -sS -H "X-Vault-Token: $VAULT_TOKEN" "$VAULT_ADDR/v1/transit/keys/partner-inbox" | jq -r '.data.keys[(.data.latest_version|tostring)].public_key'
+```
+
+Give partners, devices, or a browser form only this public key, and the ciphertext format. After a [rotation](/doc/security/kms/keys/#rotate-keys-and-rewrap-data), give them the new public key. To write an offline encryptor in any language, ask [Clever Cloud support](https://console.clever-cloud.com/ticket-center-choice) for the integration guide that describes it.
+
+Partners encrypt data with standard primitives and need no KMS credential: only your KMS decrypts. Data in transit through intermediaries, queues, or email stays unreadable until it reaches you.
+
+## Protect long-term archives
+
+Some archives must stay confidential for many years, such as medical records or legal documents. An attacker can store their ciphertexts to decrypt them once a quantum computer exists: encrypt these archives with a post-quantum key. Hybrid keys combine ML-KEM with a classical elliptic curve, so the protection holds as long as either algorithm resists.

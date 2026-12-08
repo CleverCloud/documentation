@@ -13,7 +13,7 @@ keywords:
 - credential rotation
 ---
 
-Secrets management answers a simple question: where do your applications read the credentials they need? Database passwords, third-party API tokens, signing certificates, or webhook secrets don't belong in your code, your repositories, or your CI logs. Secret & Keys (KMS) stores them in a versioned key-value engine compatible with Vault [KV v2](/doc/security/kms/#key-concepts), mounted at `secret/`.
+Secrets management answers a simple question: where do your applications read the credentials they need? Database passwords, third-party API tokens, signing certificates, or webhook secrets don't belong in your code, your repositories, or your CI logs. Secret & Keys (KMS) stores them in a versioned key-value engine compatible with Vault KV v2, mounted at `secret/`.
 
 Unlike [key management](/doc/security/kms/keys/), this engine returns the value you stored: your application needs the actual password to open its database connection. Each secret is a JSON object stored under a path, such as `app/db`, and every write creates a new numbered version. You keep the full history, recover a previous value, or destroy it for good.
 
@@ -41,6 +41,21 @@ curl -sS -H "X-Vault-Token: $VAULT_TOKEN" "$VAULT_ADDR/v1/secret/data/app/db"
 
 # Read a specific version
 curl -sS -H "X-Vault-Token: $VAULT_TOKEN" "$VAULT_ADDR/v1/secret/data/app/db?version=1"
+```
+
+{{< /tab >}}
+
+{{< tab name="OpenBao CLI" >}}
+
+```bash
+# Write a secret
+bao kv put -mount=secret app/db user=app password=alpha
+
+# Read the latest version
+bao kv get -mount=secret app/db
+
+# Read a specific version
+bao kv get -mount=secret -version=1 app/db
 ```
 
 {{< /tab >}}
@@ -75,6 +90,21 @@ The response keeps the Vault envelope, abridged below, with your fields under `d
 }
 ```
 
+### Centralize application credentials
+
+Your applications need passwords and tokens to reach their dependencies: a payment provider API key, an SMTP password, or the credentials of an external database. Store them once, under a path per application such as `billing/stripe`, instead of copying them into each one. Each application then needs only `VAULT_ADDR` and `VAULT_TOKEN`, and reads the rest at startup. A `tenant` token reads every secret of its add-on, so use one add-on per environment, or per group of applications sharing secrets. Give each application its own [credential](/doc/security/kms/#manage-credentials), [restricted](/doc/security/kms/tokens/#restrict-a-token) to reading:
+
+```python
+import os
+import hvac
+
+client = hvac.Client(url=os.environ["VAULT_ADDR"], token=os.environ["VAULT_TOKEN"])
+secret = client.secrets.kv.v2.read_secret_version(path="billing/stripe", mount_point="secret", raise_on_deleted_version=True)
+stripe_api_key = secret["data"]["data"]["api_key"]
+```
+
+Every change creates a new version with a timestamp, so you know when a credential changed. Use [compare-and-set](#avoid-concurrent-overwrites) when an automated job rotates the value, so two jobs never overwrite each other.
+
 ## Update some fields
 
 To change some fields of a secret without rewriting the others, send a `PATCH` with the `Content-Type: application/merge-patch+json` header. The service merges the fields into the latest version and stores the result as a new version:
@@ -87,6 +117,14 @@ To change some fields of a secret without rewriting the others, send a `PATCH` w
 curl -sS -H "X-Vault-Token: $VAULT_TOKEN" -H "Content-Type: application/merge-patch+json" \
   -X PATCH "$VAULT_ADDR/v1/secret/data/app/db" \
   -d '{"data":{"password":"bravo"}}'
+```
+
+{{< /tab >}}
+
+{{< tab name="OpenBao CLI" >}}
+
+```bash
+bao kv patch -mount=secret app/db password=bravo
 ```
 
 {{< /tab >}}
@@ -113,6 +151,14 @@ When several processes may update the same secret, pass the version you last rea
 curl -sS -H "X-Vault-Token: $VAULT_TOKEN" -H "Content-Type: application/json" \
   -X POST "$VAULT_ADDR/v1/secret/data/app/db" \
   -d '{"data":{"user":"app","password":"charlie"},"options":{"cas":2}}'
+```
+
+{{< /tab >}}
+
+{{< tab name="OpenBao CLI" >}}
+
+```bash
+bao kv put -mount=secret -cas=2 app/db user=app password=charlie
 ```
 
 {{< /tab >}}
@@ -145,6 +191,15 @@ curl -sS -H "X-Vault-Token: $VAULT_TOKEN" "$VAULT_ADDR/v1/secret/metadata/app/db
 
 {{< /tab >}}
 
+{{< tab name="OpenBao CLI" >}}
+
+```bash
+bao kv metadata put -mount=secret -custom-metadata=owner=billing-team app/db
+bao kv metadata get -mount=secret app/db
+```
+
+{{< /tab >}}
+
 {{< tab name="Vault CLI" >}}
 
 ```bash
@@ -170,7 +225,24 @@ The engine separates reversible operations from permanent ones. A soft delete hi
 | Destroy              | `POST /v1/secret/destroy/app/db`    | Erases the payload of the versions in the body permanently. Not reversible.           |
 | Purge path           | `DELETE /v1/secret/metadata/app/db` | Removes every version and the path itself.                                            |
 
-The Vault CLI exposes the same lifecycle:
+The OpenBao CLI and the Vault CLI expose the same lifecycle:
+
+{{< tabs >}}
+
+{{< tab name="OpenBao CLI" >}}
+
+```bash
+bao kv list -mount=secret app
+bao kv metadata get -mount=secret app/db
+bao kv delete -mount=secret app/db
+bao kv undelete -mount=secret -versions=2 app/db
+bao kv destroy -mount=secret -versions=1 app/db
+bao kv metadata delete -mount=secret app/db
+```
+
+{{< /tab >}}
+
+{{< tab name="Vault CLI" >}}
 
 ```bash
 vault kv list -mount=secret app
@@ -181,28 +253,17 @@ vault kv destroy -mount=secret -versions=1 app/db
 vault kv metadata delete -mount=secret app/db
 ```
 
+{{< /tab >}}
+
+{{< /tabs >}}
+
 > [!NOTE] Deleting doesn't fall back to the previous version
-> After writing versions 1, 2, and 3, then deleting, a plain read answers `404` instead of serving version 2. If deleting a compromised credential revealed the one it replaced, you would serve the credential you rotated away. To get a value back, undelete its version, or read an old version explicitly and write it forward as a new one.
+> After you write versions 1, 2, and 3, then delete the latest one, a plain read answers `404`, not version 2. To serve a value again, undelete its version, or [read an older version](#write-and-read-a-secret) with `?version=2` and write it as a new version.
 
-## Centralize application credentials
+### Rotate a compromised credential
 
-Your applications need passwords and tokens to reach their dependencies: a payment provider API key, an SMTP password, or the credentials of an external database. Store them once, under a path per application such as `billing/stripe`, instead of copying them into each application. Each application then needs only `VAULT_ADDR` and `VAULT_TOKEN`, and reads the rest at startup. A `tenant` token reads every secret of its add-on, so use one add-on per environment, or per group of applications that may share secrets. Give each application a [read-only token](/doc/security/kms/tokens/#restrict-a-token):
-
-```python
-import os
-import hvac
-
-client = hvac.Client(url=os.environ["VAULT_ADDR"], token=os.environ["VAULT_TOKEN"])
-secret = client.secrets.kv.v2.read_secret_version(path="billing/stripe", mount_point="secret", raise_on_deleted_version=True)
-stripe_api_key = secret["data"]["data"]["api_key"]
-```
-
-Every change creates a new version with a timestamp, so you know when a credential changed. Use [compare-and-set](#avoid-concurrent-overwrites) when an automated job rotates the value, so two jobs never overwrite each other.
-
-## Rotate a compromised credential
-
-When a credential leaks, write the new value as a new version, then soft-delete the compromised version. Reads serve the new version. If you delete it later, reads answer `404` instead of falling back to an older one, so a compromised credential never comes back by accident. Once you close the incident, destroy the compromised version to erase its value from the history.
+When a credential leaks, first revoke or change it where it was issued, such as your database or API provider. Then write the new value as a new version, and soft-delete the compromised version. If you later delete the new version, reads answer `404`: they never fall back to an older version, so the compromised one can't come back. Once you close the incident, destroy the compromised version to erase it from the history.
 
 ## Limitations
 
-The engine is always mounted at `secret/`, and some per-secret settings of Vault, such as `max_versions`, aren't stored. [Differences with HashiCorp Vault](/doc/security/kms/#secrets-kv-v2) lists these differences with HashiCorp Vault.
+The engine is always mounted at `secret/`, and doesn't store settings such as `max_versions`. See the [differences with HashiCorp Vault](/doc/security/kms/#secrets-kv-v2).

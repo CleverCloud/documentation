@@ -26,7 +26,7 @@ aliases:
 
 Secret & Keys (KMS) answers two distinct security needs from a single add-on. Secrets management keeps the values your applications need out of your code and repositories: database passwords, API tokens, or certificates. Key management keeps cryptographic keys inside the service: your applications encrypt, decrypt, sign, and verify data through an API, without ever holding a key.
 
-The service speaks the [HashiCorp Vault](https://developer.hashicorp.com/vault/api-docs) HTTP API. Point any stock Vault client at your add-on, set a token, and work with the tools you already know: the `vault` CLI, [OpenBao](https://openbao.org/), Python `hvac`, Go `vault/api`, Rust `vaultrs`, or plain `curl`. Responses keep the Vault format, so your parsing code stays the same. The [key concepts](#key-concepts) below define the Vault vocabulary of these pages.
+The service speaks the [HashiCorp Vault](https://developer.hashicorp.com/vault/api-docs) HTTP API. Point any stock Vault client at your add-on, set a token, and work with the tools you already know: the `vault` CLI, [OpenBao](https://openbao.org/), Python `hvac`, Go `vault/api`, Rust `vaultrs`, or plain `curl`. Responses keep the Vault format, so your parsing code stays the same: the end of this page lists the few [differences](#differences-with-hashicorp-vault).
 
 > [!NOTE] Secret & Keys (KMS) is in private access
 > Clever Cloud activates it per organisation: ask your sales representative or [Clever Cloud support](https://console.clever-cloud.com/ticket-center-choice) to activate it for yours.
@@ -45,111 +45,25 @@ The two needs look alike because both involve sensitive data, but they don't pro
 | Lifecycle                      | Versions, soft delete, undelete, destroy           | Key versions, rotation, rewrap, minimum decryption version            |
 | Typical use                    | Database passwords, API tokens, certificates       | Field-level encryption, file encryption, signatures, pseudonymization |
 
-[Secrets management](/doc/security/kms/secrets/) and [key management](/doc/security/kms/keys/) detail each engine.
+[Secrets management](/doc/security/kms/secrets/) and [key management](/doc/security/kms/keys/) detail each engine. On top of the Vault key types, the service adds [post-quantum keys](/doc/security/kms/post-quantum/). They protect long-lived ciphertexts against future quantum computers, and let a third party encrypt data for you with a public key.
 
-## Key concepts
+## How it works
 
-The pages of this section use the vocabulary of HashiCorp Vault:
+Each add-on is a tenant of the service: an isolated space whose secrets and keys other add-ons never see. There is no login step: tokens come with the add-on, and the token, not the URL, selects the tenant. Two add-ons that use the same path see different data.
 
-| Term                | Meaning                                                                                                                                        |
-| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| Envelope encryption | Encrypting data locally with a random data key, then storing this data key, encrypted by a Transit key, next to the data                       |
-| Grant               | The set of rights a token carries. Add-on tokens come with the `tenant` or the `admin` grant.                                                  |
-| KV v2               | The versioned key-value engine that stores your secrets, mounted at `secret/`. Each write creates a new version of a secret.                   |
-| ML-KEM              | Module-Lattice-Based Key-Encapsulation Mechanism, a post-quantum algorithm that the Federal Information Processing Standard (FIPS) 203 defines |
-| Rewrap              | Re-encrypting a ciphertext with the latest version of its key, without exposing the plaintext                                                  |
-| Seal and unseal     | Sealing locks your tenant: every request answers `503` until an `admin` token unseals it, an emergency stop for a token leak.                  |
-| Tenant              | The isolated space of your add-on in the service. Two add-ons never see each other's secrets or keys.                                          |
-| Transit             | The cryptography engine, mounted at `transit/`. It encrypts, decrypts, signs, and verifies data with keys it keeps.                            |
+A secrets service must stay up when everything else depends on it. Clever Cloud operates it for you: there is no instance to size, patch, or back up. Your data lives in the `eu-fr-1` region, in Paris, replicated over three data centers by [FoundationDB](https://www.foundationdb.org/), the database behind [Materia KV](/doc/deploy/databases/materia-kv/). Requests travel over TLS, and the service encrypts stored data at rest.
 
-## Why Secret & Keys (KMS)
+As an emergency stop, an `admin` token can [seal your tenant](#seal-the-tenant-in-an-emergency): its secrets and keys then answer `503` until an `admin` token unseals it.
 
-### Vault API compatibility
+## Create a Secret & Keys (KMS) add-on
 
-Most of the API surface a client touches behaves like HashiCorp Vault 2.0.3. You keep your SDKs, your CLI habits, and your response parsing. The few differences, listed [below](#differences-with-hashicorp-vault), concern authentication, mounts, and some advanced parameters. You can read your secrets back at any time, but Transit keys never leave the service: to move away, decrypt your data first.
-
-### Key material never leaves the service
-
-The KMS creates, versions, and uses Transit keys without ever exporting them. Applications only hold ciphertexts and signatures, which are useless without the service. You can store them anywhere, including in a database that isn't encrypted itself.
-
-### A managed service
-
-A secrets service must stay up when everything else depends on it. Clever Cloud operates the service for you: there is no instance to size, patch, or back up. Requests travel over TLS, and the service encrypts stored data at rest.
-
-Your data lives in the `eu-fr-1` region, in Paris, replicated over three data centers by [FoundationDB](https://www.foundationdb.org/), the database behind [Materia KV](/doc/deploy/databases/materia-kv/).
-
-### Post-quantum encryption keys
-
-On top of the Vault key types, Secret & Keys (KMS) adds [post-quantum keys](/doc/security/kms/post-quantum/): ML-KEM keys, and hybrid keys that combine ML-KEM with an elliptic curve. They protect long-lived ciphertexts against future quantum computers, and let a third party encrypt data for you with the public key only. [Clever Cloud support](https://console.clever-cloud.com/ticket-center-choice) provides the ciphertext format it needs.
-
-## Prerequisites
-
-To use Secret & Keys (KMS), you need:
-
-- KMS access enabled for your organisation, on request to [Clever Cloud support](https://console.clever-cloud.com/ticket-center-choice)
-- [Clever Tools](/doc/tools/cli/install/) to create the add-on, or the [Console](https://console.clever-cloud.com)
-- `curl` and `jq`, or a Vault-compatible client such as the [Vault CLI](https://developer.hashicorp.com/vault/docs/commands), the [OpenBao CLI](https://openbao.org/docs/commands/), or an SDK
-
-## Quick start
-
-{{% steps %}}
-
-### Create the add-on
-
-Create the add-on from the Console or with Clever Tools, in the organisation where Clever Cloud enabled KMS access. Replace `orga_1a2b3c4d` with the ID or the name of your organisation:
+Create the add-on from the [Console](https://console.clever-cloud.com) or with [Clever Tools](/doc/tools/cli/install/), in the organisation where Clever Cloud enabled KMS access. Replace `orga_1a2b3c4d` with the ID or the name of your organisation:
 
 ```bash
 clever addon create kms my-secrets --org orga_1a2b3c4d
 ```
 
-Add `--link` and the name of an application to link the add-on to it at creation.
-
-The add-on is immediately available. The KMS never issues credentials itself: there is no login step, and the tokens arrive with the add-on.
-
-### Load its environment variables
-
-To work from your computer, load the [environment variables](#environment-variables) of the add-on in your shell. Use its ID, which starts with `kms_`: Clever Tools shows it as `Real ID` when it creates the add-on. Replace `kms_5e6f7a8b` with it:
-
-```bash
-eval "$(clever addon env kms_5e6f7a8b -F shell)"
-```
-
-### Write a secret and read it back
-
-The API only accepts JSON bodies, so send the `Content-Type: application/json` header with every request that has one:
-
-```bash
-curl -sS -H "X-Vault-Token: $VAULT_TOKEN" -H "Content-Type: application/json" \
-  -X POST "$VAULT_ADDR/v1/secret/data/app/db" \
-  -d '{"data":{"user":"app","password":"alpha"}}'
-
-curl -sS -H "X-Vault-Token: $VAULT_TOKEN" "$VAULT_ADDR/v1/secret/data/app/db" | jq .data.data
-```
-
-```json
-{
-  "password": "alpha",
-  "user": "app"
-}
-```
-
-### Create a key and encrypt data
-
-Create a Transit key, then send it the base64 encoding of the data to encrypt:
-
-```bash
-curl -sS -H "X-Vault-Token: $VAULT_TOKEN" -H "Content-Type: application/json" \
-  -X POST "$VAULT_ADDR/v1/transit/keys/customer-data" -d '{}'
-
-jq -n --arg p "$(printf 'hello world' | base64)" '{plaintext: $p}' \
-  | curl -sS -H "X-Vault-Token: $VAULT_TOKEN" -H "Content-Type: application/json" \
-    -X POST "$VAULT_ADDR/v1/transit/encrypt/customer-data" -d @- \
-  | jq -r .data.ciphertext
-```
-
-The answer is a ciphertext such as `vault:v1:AmKTTxd2jQtsbbvj…`, which you store in your own datastore. [Key management](/doc/security/kms/keys/) explains how to decrypt it, rotate the key, and sign data.
-
-{{% /steps %}}
+Add `--link` and the name of an application to link the add-on to it at creation. The add-on is immediately available, with its tokens.
 
 ## Environment variables
 
@@ -163,31 +77,29 @@ The add-on exposes its endpoint and tokens through environment variables named a
 | `VAULT_PORT`        | Port of the KMS endpoint                                                                          |
 | `VAULT_TOKEN`       | Token with the `tenant` grant, which your applications use for secrets and keys                   |
 
-Your applications only need `VAULT_TOKEN`. Keep `VAULT_ADMIN_TOKEN` for operator tooling and emergencies, as [Token rights](/doc/security/kms/tokens/#token-rights) explains.
+Your applications only need `VAULT_TOKEN`. Keep `VAULT_ADMIN_TOKEN` for operator tooling and emergencies, as [Tokens](/doc/security/kms/tokens/#token-rights) explains.
 
-## Manage credentials
+To work from your computer, load these variables in your shell. Use the ID of the add-on, which starts with `kms_`: Clever Tools shows it as `Real ID` when it creates the add-on, and `clever addon list --format json` returns it as `realId`. Replace `kms_5e6f7a8b` with it:
 
-The **Dashboard** tab of the add-on in the Console shows its endpoint and lists its credentials. The two default credentials never expire: **Default**, with the `tenant` scope, and **Administrative**, with the `admin` scope. The add-on exposes them as `VAULT_TOKEN` and `VAULT_ADMIN_TOKEN`.
-
-Create a credential to give an application or a CI runner its own token. Name it, choose a lifetime of 30, 90, or 365 days, then copy its value. It gets the `tenant` scope, and stops working at the end of its lifetime. Give it to the application as its `VAULT_TOKEN`, and [restrict it](/doc/security/kms/tokens/#restrict-a-token) to what it needs.
-
-Each credential of the list offers these actions:
-
-| Action               | Effect                                                                                           |
-| -------------------- | ------------------------------------------------------------------------------------------------ |
-| **Copy**, **Reveal** | Copy or show the value of the credential                                                         |
-| **Renew**            | Issue a new value: the current one stops working at once, so update the applications that use it |
-| **Revoke**           | Stop the credential at once, except the **Administrative** one, which you can only renew         |
-
-If a token leaks, renew its credential, or revoke it if nothing needs it. Check **show revoked / superseded** to list the values that no longer work.
+```bash
+eval "$(clever addon env kms_5e6f7a8b -F shell)"
+```
 
 ## Connect your application
 
 Link the add-on to your application with `clever service link-addon my-secrets`, or from the **Service dependencies** tab of the add-on in the Console. Your application gets the environment variables at its next deployment.
 
-Send the token in the `X-Vault-Token` header or as `Authorization: Bearer`. The service reads both, so use whichever your SDK already sets. There is no session to open and no token to renew. Each example below reads the secret written in the [quick start](#quick-start).
+You need `curl` and `jq`, or a Vault-compatible client such as the [Vault CLI](https://developer.hashicorp.com/vault/docs/commands), the [OpenBao CLI](https://openbao.org/docs/commands/), or an SDK. Send the token in the `X-Vault-Token` header or as `Authorization: Bearer`: the service reads both, so use whichever your SDK already sets.
 
-The token, not the URL, selects the tenant. Everything behind the endpoint belongs to the add-on your token addresses: two add-ons that use the same path see different data. The service ignores the `X-Vault-Namespace` header.
+The API only accepts JSON bodies: send `Content-Type: application/json` with each request body. To test the connection, write a secret:
+
+```bash
+curl -sS -H "X-Vault-Token: $VAULT_TOKEN" -H "Content-Type: application/json" \
+  -X POST "$VAULT_ADDR/v1/secret/data/app/db" \
+  -d '{"data":{"user":"app","password":"alpha"}}'
+```
+
+Each example below reads it back:
 
 {{< tabs >}}
 
@@ -195,6 +107,16 @@ The token, not the URL, selects the tenant. Everything behind the endpoint belon
 
 ```bash
 curl -sS -H "X-Vault-Token: $VAULT_TOKEN" "$VAULT_ADDR/v1/secret/data/app/db" | jq -r .data.data.password
+```
+
+{{< /tab >}}
+
+{{< tab name="OpenBao CLI" >}}
+
+The OpenBao CLI reads `VAULT_ADDR` and `VAULT_TOKEN` from the environment, so you don't need to log in. `bao login` only works with the token method, every other method answers `404`:
+
+```bash
+bao kv get -mount=secret -field=password app/db
 ```
 
 {{< /tab >}}
@@ -265,7 +187,68 @@ println!("{}", secret["password"]);
 
 {{< /tabs >}}
 
-Before you ship, check that the token addresses the right add-on and carries the rights you need, as [Tokens](/doc/security/kms/tokens/#check-your-token) explains.
+Before you ship, check that the token addresses the right add-on and carries the rights you need, as [Tokens](/doc/security/kms/tokens/#check-your-token) explains. Then [store and version secrets](/doc/security/kms/secrets/) or [encrypt and sign data with keys](/doc/security/kms/keys/), depending on your need.
+
+## Manage credentials
+
+The **Dashboard** tab of the add-on in the Console shows its endpoint and lists its credentials. The scope of a credential is the [grant](/doc/security/kms/tokens/#token-rights) of its token. The two default credentials never expire: **Default**, with the `tenant` scope, and **Administrative**, with the `admin` scope. The add-on exposes them as `VAULT_TOKEN` and `VAULT_ADMIN_TOKEN`.
+
+Create a credential to give an application or a CI runner its own token. Name it, choose a lifetime of 30, 90, or 365 days, then copy its value. It gets the `tenant` scope, and stops working at the end of its lifetime. Give it to the application as its `VAULT_TOKEN`, and [restrict it](/doc/security/kms/tokens/#restrict-a-token) to what it needs.
+
+A linked application receives every variable of the add-on, `VAULT_ADMIN_TOKEN` included. To give an application only a restricted credential, don't link the add-on: set `VAULT_ADDR` and `VAULT_TOKEN` in its environment variables instead.
+
+Each credential of the list offers these actions:
+
+| Action               | Effect                                                                                           |
+| -------------------- | ------------------------------------------------------------------------------------------------ |
+| **Copy**, **Reveal** | Copy or show the value of the credential                                                         |
+| **Renew**            | Issue a new value: the current one stops working at once, so update the applications that use it |
+| **Revoke**           | Stop the credential at once, except the **Administrative** one, which you can only renew         |
+
+If a token leaks, renew its credential, or revoke it if nothing needs it. Check **show revoked / superseded** to list the values that no longer work.
+
+### Seal the tenant in an emergency
+
+To stop every access at once, for example while you assess a leak, seal the tenant with the `admin` token. The secrets and keys routes then answer `503` to every token, the `admin` one included. `lookup-self` and `sys/seal-status` keep answering, and the latter reports `"sealed": true`. To unseal the tenant, the `admin` token is enough: the service needs no unseal key.
+
+{{< tabs >}}
+
+{{< tab name="curl" >}}
+
+```bash
+# Seal
+curl -sS -X PUT -H "X-Vault-Token: $VAULT_ADMIN_TOKEN" "$VAULT_ADDR/v1/sys/seal"
+
+# Unseal
+curl -sS -X PUT -H "X-Vault-Token: $VAULT_ADMIN_TOKEN" -H "Content-Type: application/json" \
+  "$VAULT_ADDR/v1/sys/unseal" -d '{}'
+```
+
+{{< /tab >}}
+
+{{< tab name="OpenBao CLI" >}}
+
+The `-reset` option skips the prompt for an unseal key, which the service doesn't need:
+
+```bash
+VAULT_TOKEN="$VAULT_ADMIN_TOKEN" bao operator seal
+VAULT_TOKEN="$VAULT_ADMIN_TOKEN" bao operator unseal -reset
+```
+
+{{< /tab >}}
+
+{{< tab name="Vault CLI" >}}
+
+The `-reset` option skips the prompt for an unseal key, which the service doesn't need:
+
+```bash
+VAULT_TOKEN="$VAULT_ADMIN_TOKEN" vault operator seal
+VAULT_TOKEN="$VAULT_ADMIN_TOKEN" vault operator unseal -reset
+```
+
+{{< /tab >}}
+
+{{< /tabs >}}
 
 ## Handle errors
 
@@ -279,7 +262,7 @@ Branch on the status code, never on the message text. The service never answers 
 | `404`                        | Authorization succeeded, but the path or version doesn't exist, or got deleted | Don't re-authenticate: a client that does loops forever           |
 | `503`                        | A sealed tenant, or an unavailable service                                     | Retry with backoff: a new token doesn't help                      |
 
-The two causes of a plain `403` look the same on purpose. To tell them apart, call `lookup-self`. If it answers `200` while your real call answers `403`, the token is valid and the right is missing. If it answers `403` too, the token itself is invalid:
+The two causes of a plain `403` look the same on purpose. To tell them apart, call [`lookup-self`](/doc/security/kms/tokens/#check-your-token). If it answers `200` while your call answers `403`, the token lacks the right. If it answers `403` too, the token is invalid, unless it was [restricted](/doc/security/kms/tokens/#limit-operations) without `auth.token_lookup_self`:
 
 ```bash
 curl -sS -o /dev/null -w '%{http_code}\n' -H "X-Vault-Token: $VAULT_TOKEN" "$VAULT_ADDR/v1/auth/token/lookup-self"
@@ -305,7 +288,7 @@ def call(fn, attempts=5):
             try:
                 client.auth.token.lookup_self()
             except hvac.exceptions.Forbidden:
-                raise RuntimeError("the token is invalid or revoked") from None
+                raise RuntimeError("the token is invalid, revoked, or restricted without lookup-self") from None
             raise RuntimeError("the token lacks the right for this call") from None
         except hvac.exceptions.InvalidPath:
             # 404: authorized, but nothing there: never re-authenticate
@@ -320,7 +303,7 @@ secret = call(lambda: client.secrets.kv.v2.read_secret_version(path="app/db", mo
 
 ## Differences with HashiCorp Vault
 
-Most of the API a client touches behaves like HashiCorp Vault 2.0.3. Below, by area, are the differences that can reach your code.
+Most of the API surface a client touches behaves like HashiCorp Vault 2.0.3. You keep your SDKs and CLI habits. You can read your secrets back at any time, but Transit keys never leave the service: to move away, decrypt your data first. Here are the differences that can reach your code.
 
 ### Authentication and tokens
 
@@ -328,7 +311,7 @@ The API has no `auth/*/login` route, and no route to renew, revoke, or create to
 
 ### Mounts and tenancy
 
-Engines use fixed mounts: `secret/`, `transit/`, and `sys/`. You can't create, move, or tune mounts, so a tool configured for a KV engine at another path must target `secret/`. The token chooses the add-on, not the URL, and the service ignores the `X-Vault-Namespace` header.
+Engines use fixed mounts: `secret/`, `transit/`, and `sys/`. You can't create, move, or tune mounts, so a tool configured for a KV engine at another path must target `secret/`. The service ignores the `X-Vault-Namespace` header: the [token selects the tenant](#how-it-works).
 
 ### Secrets (KV v2)
 
@@ -336,11 +319,13 @@ Per-secret settings such as `max_versions`, `cas_required`, and `delete_version_
 
 ### Keys (Transit)
 
-Creating a key needs a JSON body, even `{}`: `vault write -f transit/keys/<name>` answers `400`. Derived keys (`derived` and `context`), convergent encryption, `associated_data`, and exportable keys aren't available: these parameters answer `400` instead of being silently ignored, unless you set them to their Vault default, such as `false`. Key export, backup, and import aren't available either, nor scheduled rotation with `auto_rotate_period`, nor the `hash` route. RSA keys sign but don't encrypt, even though the key read reports `supports_encryption: true`. [Post-quantum keys](/doc/security/kms/post-quantum/) are an extension that Vault can't read.
+Creating a key needs a JSON body, even `{}`: `vault write -f transit/keys/<name>` answers `400`. Derived keys (`derived` and `context`), convergent encryption, `associated_data`, and exportable keys aren't available: these parameters answer `400` instead of being silently ignored, unless you set them to their Vault default, such as `false`. Key export, backup, and import aren't available either, nor scheduled rotation with `auto_rotate_period`, nor the `hash` route. RSA keys sign but don't encrypt, even though the key read reports `supports_encryption: true`.
+
+[Post-quantum keys](/doc/security/kms/post-quantum/) are an extension that Vault and OpenBao can't read.
 
 ### Operations
 
-`/v1/sys/health` answers `403`, even with a token, and `/v1/sys/seal-status` requires one: use `GET /version`, which needs no token, as a liveness probe. `/version` and `vault status` report the version of the service, not a Vault version. `sys/seal` and `sys/unseal` act on your tenant, not on the whole service. Metrics aren't exposed under `sys/metrics`.
+`/v1/sys/health` answers `403`, even with a token, and `/v1/sys/seal-status` requires one: use `GET /version`, which needs no token, as a liveness probe. `/version` and `vault status` report the version of the service, not a Vault version. `sys/seal` and `sys/unseal` act on your tenant, not on the whole service, and unsealing needs no key. Metrics aren't exposed under `sys/metrics`.
 
 ## Go Further
 

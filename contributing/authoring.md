@@ -178,6 +178,12 @@ Provide complete examples that run, with real commands and configurations. Add s
 
 When an example uses a name from the project of readers, such as the object of their application, say which one to adapt. Test the examples of a security setting, such as trusted proxies, with forged requests too: a client can send its own headers.
 
+In documentation pages, test each command you add or change, and the behavior it shows, so that you know it works as written. Run these tests on a test account, never on resources in use. As a coding agent, run them only once the person you work with approves. Deployment guides and runtime pages follow their own rules, below.
+
+When the platform doesn't behave as expected, don't document the bug as a behavior. Report it in an issue or in the pull request, and describe the intended behavior only once Clever Cloud confirms the fix.
+
+Handle credentials in examples as in production. Make the files that hold a credential readable by their owner only, such as with `umask 077`. Give each application the token with the fewest rights it needs. When a credential leaks, first revoke it at its source.
+
 Keep commands literally copyable. Don't use shell-invalid placeholders or bracketed optional arguments in executable code blocks: show optional variants separately, or explain where to add the flag. Archetypes are the exception: replace their placeholders, such as `<runtime>` or `RUNTIME`, before you publish the page.
 
 Add code comments only when they explain non-obvious behavior.

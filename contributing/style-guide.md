@@ -10,6 +10,8 @@ Don't assume prior knowledge: explain prerequisites and non-obvious behavior wit
 
 State the conditions of each behavior, such as a version, a configuration, or the order of services. Don't generalize from the case you tested. When you warn about a failure, tell when it happens, the message readers see, and how to avoid it.
 
+Base each claim on the code or a test: a README or design notes can lag behind the code, or describe an intent.
+
 Address readers directly, in the second person, and keep it simple: avoid jargon, complex sentences, and jokes. Don't use first-person pronouns, such as *I*, *me*, *my*, *we*, *us*, *our*, or *let's*. Changelog entries are the only exception to this rule: they can use *we*, *us*, and *our* to speak for Clever Cloud, never *I*, *me*, or *my*.
 
 Prefer active voice when it tells who acts: you, Clever Cloud, the CLI. A passive voice can make it harder for readers to figure out who's supposed to do something. It remains fine to describe a state, such as *is enabled*, or when the actor doesn't matter.

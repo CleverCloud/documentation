@@ -13,7 +13,7 @@ This document explains how to propose, check, and submit a change to the Clever 
 
 Contribute by [creating an issue](https://github.com/CleverCloud/documentation/issues) or [submitting a pull request](https://github.com/CleverCloud/documentation/pulls). Priority goes to pull requests that fix a bug or address an issue of the current milestone. Another pull request can still matter: if you think it's important, it probably is.
 
-The structure of this documentation aims to be as clear as possible for Clever Cloud users. Submitted changes can be merged as long as they respect these three standards:
+To keep the structure of this documentation clear for Clever Cloud users, submitted changes must respect three standards:
 
 - Readers know where to go or where to click to find information
 - Readers know why they're on a specific page

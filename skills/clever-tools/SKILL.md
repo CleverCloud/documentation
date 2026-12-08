@@ -1,6 +1,6 @@
 ---
 name: clever-tools
-description: Deploy and operate applications and add-ons on Clever Cloud, a Platform-as-a-Service (PaaS), with its CLI. Use for a first deployment, a deployment that fails, logs, environment variables, domains, databases and other add-ons, scaling, or SSH access. For a first deployment, or to adapt the code of an application, also use the clever-cloud skill.
+description: Deploy and operate applications and add-ons on Clever Cloud, a European cloud service provider (CSP), with its CLI. Use for a first deployment, a deployment that fails, logs, environment variables, domains, databases and other add-ons, scaling, or SSH access. For a first deployment, or to adapt the code of an application, also use the clever-cloud skill.
 license: Apache-2.0
 metadata:
   author: CleverCloud
@@ -8,7 +8,7 @@ metadata:
 
 # Clever Tools
 
-Clever Tools is the official CLI for Clever Cloud, a Platform-as-a-Service (PaaS) provider. It allows you to deploy applications, manage add-ons (databases, storage, etc.), configure environment variables, domains, and monitor your services.
+Clever Tools is the official CLI for Clever Cloud, a European cloud service provider (CSP). It lets you deploy applications, manage add-ons such as databases and storage, configure environment variables and domains, and monitor your services.
 
 Use this skill when the user wants to deploy code to Clever Cloud, manage their hosted applications, or interact with Clever Cloud services.
 

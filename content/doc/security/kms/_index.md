@@ -15,6 +15,9 @@ keywords:
 - post-quantum
 - ml-kem
 - high availability
+- vault compatibility
+- error codes
+- seal
 aliases:
 - /doc/addons/kms
 - /doc/kms
@@ -63,7 +66,7 @@ The pages of this section use the vocabulary of HashiCorp Vault:
 
 ### Vault API compatibility
 
-Most of the API surface a client touches behaves like HashiCorp Vault 2.0.3. You keep your SDKs, your CLI habits, and your response parsing. The few differences, listed in the [reference](/doc/security/kms/reference/#differences-with-hashicorp-vault), concern authentication, mounts, and some advanced parameters. You can read your secrets back at any time, but Transit keys never leave the service: to move away, decrypt your data first.
+Most of the API surface a client touches behaves like HashiCorp Vault 2.0.3. You keep your SDKs, your CLI habits, and your response parsing. The few differences, listed [below](#differences-with-hashicorp-vault), concern authentication, mounts, and some advanced parameters. You can read your secrets back at any time, but Transit keys never leave the service: to move away, decrypt your data first.
 
 ### Key material never leaves the service
 
@@ -77,7 +80,7 @@ Your data lives in the `eu-fr-1` region, in Paris, replicated over three data ce
 
 ### Post-quantum encryption keys
 
-On top of the Vault key types, Secret & Keys (KMS) adds [post-quantum keys](/doc/security/kms/keys/#post-quantum-keys): ML-KEM keys, and hybrid keys that combine ML-KEM with an elliptic curve. They protect long-lived ciphertexts against future quantum computers, and let a third party encrypt data for you with the public key only. [Clever Cloud support](https://console.clever-cloud.com/ticket-center-choice) provides the ciphertext format it needs.
+On top of the Vault key types, Secret & Keys (KMS) adds [post-quantum keys](/doc/security/kms/post-quantum/): ML-KEM keys, and hybrid keys that combine ML-KEM with an elliptic curve. They protect long-lived ciphertexts against future quantum computers, and let a third party encrypt data for you with the public key only. [Clever Cloud support](https://console.clever-cloud.com/ticket-center-choice) provides the ciphertext format it needs.
 
 ## Prerequisites
 
@@ -160,13 +163,13 @@ The add-on exposes its endpoint and tokens through environment variables named a
 | `VAULT_PORT`        | Port of the KMS endpoint                                                                          |
 | `VAULT_TOKEN`       | Token with the `tenant` grant, which your applications use for secrets and keys                   |
 
-Your applications only need `VAULT_TOKEN`. Keep `VAULT_ADMIN_TOKEN` for operator tooling and emergencies, as [Token rights](/doc/security/kms/reference/#token-rights) explains.
+Your applications only need `VAULT_TOKEN`. Keep `VAULT_ADMIN_TOKEN` for operator tooling and emergencies, as [Token rights](/doc/security/kms/tokens/#token-rights) explains.
 
 ## Manage credentials
 
 The **Dashboard** tab of the add-on in the Console shows its endpoint and lists its credentials. The two default credentials never expire: **Default**, with the `tenant` scope, and **Administrative**, with the `admin` scope. The add-on exposes them as `VAULT_TOKEN` and `VAULT_ADMIN_TOKEN`.
 
-Create a credential to give an application or a CI runner its own token. Name it, choose a lifetime of 30, 90, or 365 days, then copy its value. It gets the `tenant` scope, and stops working at the end of its lifetime. Give it to the application as its `VAULT_TOKEN`, and [restrict it](/doc/security/kms/reference/#restrict-a-token) to what it needs.
+Create a credential to give an application or a CI runner its own token. Name it, choose a lifetime of 30, 90, or 365 days, then copy its value. It gets the `tenant` scope, and stops working at the end of its lifetime. Give it to the application as its `VAULT_TOKEN`, and [restrict it](/doc/security/kms/tokens/#restrict-a-token) to what it needs.
 
 Each credential of the list offers these actions:
 
@@ -262,13 +265,88 @@ println!("{}", secret["password"]);
 
 {{< /tabs >}}
 
-Before you ship, check that the token addresses the right add-on and carries the rights you need, as the [reference](/doc/security/kms/reference/#check-your-token) explains. It also covers error handling and the differences with HashiCorp Vault.
+Before you ship, check that the token addresses the right add-on and carries the rights you need, as [Tokens](/doc/security/kms/tokens/#check-your-token) explains.
+
+## Handle errors
+
+Branch on the status code, never on the message text. The service never answers `401`: every token problem is a `403`, as with Vault.
+
+| Code                         | Meaning                                                                        | What to do                                                        |
+| ---------------------------- | ------------------------------------------------------------------------------ | ----------------------------------------------------------------- |
+| `400`                        | A malformed request, or a Vault parameter the service doesn't implement        | Fix the parameter the message names                               |
+| `403`                        | An invalid or revoked token, or a valid token that lacks the right             | Check `lookup-self`, and don't retry                              |
+| `403` with `not provisioned` | A valid token, but the service never provisioned the add-on it names           | Compare `clever_kms.addon_id` with the ID of the add-on you meant |
+| `404`                        | Authorization succeeded, but the path or version doesn't exist, or got deleted | Don't re-authenticate: a client that does loops forever           |
+| `503`                        | A sealed tenant, or an unavailable service                                     | Retry with backoff: a new token doesn't help                      |
+
+The two causes of a plain `403` look the same on purpose. To tell them apart, call `lookup-self`. If it answers `200` while your real call answers `403`, the token is valid and the right is missing. If it answers `403` too, the token itself is invalid:
+
+```bash
+curl -sS -o /dev/null -w '%{http_code}\n' -H "X-Vault-Token: $VAULT_TOKEN" "$VAULT_ADDR/v1/auth/token/lookup-self"
+```
+
+Retry only `503`, with backoff. A `403` or a `404` gets the same answer on every attempt with the same token, so report it instead:
+
+```python
+import os
+import time
+
+import hvac
+import hvac.exceptions
+
+client = hvac.Client(url=os.environ["VAULT_ADDR"], token=os.environ["VAULT_TOKEN"])
+
+def call(fn, attempts=5):
+    for attempt in range(attempts):
+        try:
+            return fn()
+        except hvac.exceptions.Forbidden:
+            # 403: retrying never helps, tell an invalid token from a missing right
+            try:
+                client.auth.token.lookup_self()
+            except hvac.exceptions.Forbidden:
+                raise RuntimeError("the token is invalid or revoked") from None
+            raise RuntimeError("the token lacks the right for this call") from None
+        except hvac.exceptions.InvalidPath:
+            # 404: authorized, but nothing there: never re-authenticate
+            return None
+        except hvac.exceptions.VaultDown:
+            # 503: sealed tenant or unavailable service: back off and retry
+            time.sleep(2 ** attempt)
+    raise RuntimeError("the KMS stayed unavailable")
+
+secret = call(lambda: client.secrets.kv.v2.read_secret_version(path="app/db", mount_point="secret", raise_on_deleted_version=True))
+```
+
+## Differences with HashiCorp Vault
+
+Most of the API a client touches behaves like HashiCorp Vault 2.0.3. Below, by area, are the differences that can reach your code.
+
+### Authentication and tokens
+
+The API has no `auth/*/login` route, and no route to renew, revoke, or create tokens: set the token directly. Create credentials in the [Console](#manage-credentials). The service has no policy store: `sys/policies` and `sys/capabilities-self` answer `404`, and the `policies` of `lookup-self` list operations.
+
+### Mounts and tenancy
+
+Engines use fixed mounts: `secret/`, `transit/`, and `sys/`. You can't create, move, or tune mounts, so a tool configured for a KV engine at another path must target `secret/`. The token chooses the add-on, not the URL, and the service ignores the `X-Vault-Namespace` header.
+
+### Secrets (KV v2)
+
+Per-secret settings such as `max_versions`, `cas_required`, and `delete_version_after` aren't stored: writing them to the metadata route answers `400`, whatever their value. The service ignores `custom_metadata` in a `data` write body, as Vault does, but stores it from the metadata route. The `subkeys` and `config` routes aren't available. The `created_by` fields reflect the calling token, not the original writer.
+
+### Keys (Transit)
+
+Creating a key needs a JSON body, even `{}`: `vault write -f transit/keys/<name>` answers `400`. Derived keys (`derived` and `context`), convergent encryption, `associated_data`, and exportable keys aren't available: these parameters answer `400` instead of being silently ignored, unless you set them to their Vault default, such as `false`. Key export, backup, and import aren't available either, nor scheduled rotation with `auto_rotate_period`, nor the `hash` route. RSA keys sign but don't encrypt, even though the key read reports `supports_encryption: true`. [Post-quantum keys](/doc/security/kms/post-quantum/) are an extension that Vault can't read.
+
+### Operations
+
+`/v1/sys/health` answers `403`, even with a token, and `/v1/sys/seal-status` requires one: use `GET /version`, which needs no token, as a liveness probe. `/version` and `vault status` report the version of the service, not a Vault version. `sys/seal` and `sys/unseal` act on your tenant, not on the whole service. Metrics aren't exposed under `sys/metrics`.
 
 ## Go Further
 
 {{< cards >}}
   {{< card link="/developers/doc/security/kms/keys" title="Key management" subtitle="Encrypt, sign, and generate data keys with Transit" icon="key" tag="Private access" >}}
-  {{< card link="/developers/doc/security/kms/reference" title="Reference" subtitle="Token rights, errors, and differences with HashiCorp Vault" icon="book-open" tag="Private access" >}}
+  {{< card link="/developers/doc/security/kms/post-quantum" title="Post-quantum keys" subtitle="Encrypt with ML-KEM and hybrid keys, and let third parties encrypt for you" icon="shield-check" tag="Private access" >}}
   {{< card link="/developers/doc/security/kms/secrets" title="Secrets management" subtitle="Store, version, and recover application secrets with KV v2" icon="lock-closed" tag="Private access" >}}
-  {{< card link="/developers/doc/security/kms/use-cases" title="Use cases" subtitle="Patterns to protect credentials, personal data, files, and documents" icon="light-bulb" tag="Private access" >}}
+  {{< card link="/developers/doc/security/kms/tokens" title="Tokens" subtitle="Check, restrict, and validate tokens and their rights" icon="identification" tag="Private access" >}}
 {{< /cards >}}

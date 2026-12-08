@@ -1,6 +1,5 @@
 ---
 type: docs
-weight: 2
 linkTitle: Key management
 title: Key management with Transit
 description: Encrypt, decrypt, sign, verify, and generate data keys in Secret & Keys (KMS) with the Vault-compatible Transit engine, including post-quantum ML-KEM keys
@@ -13,6 +12,9 @@ keywords:
 - digital signature
 - hmac
 - key rotation
+- field-level encryption
+- pseudonymization
+- document signing
 - ml-kem
 - post-quantum
 ---
@@ -141,6 +143,25 @@ curl -sS -H "X-Vault-Token: $VAULT_TOKEN" -H "Content-Type: application/json" \
 
 One failing item doesn't fail the others: it carries an `error` field. On encrypt and decrypt, a batch with a failed item answers `400`, with its `batch_results`. Parse the results rather than the status alone, or send `"partial_failure_response_code": 207` to soften the status.
 
+### Encrypt personal data at the field level
+
+Encryption at rest protects disks, but anyone with database access reads every column. For personal data such as social security numbers, IBANs, or health data, encrypt the sensitive fields with a Transit key before writing them. Then store the ciphertext in [PostgreSQL](/doc/deploy/databases/postgresql/) or [MySQL](/doc/deploy/databases/mysql/):
+
+```python
+import base64
+
+def encrypt_field(value: str) -> str:
+    plaintext = base64.b64encode(value.encode()).decode()
+    resp = client.secrets.transit.encrypt_data(name="customer-data", plaintext=plaintext)
+    return resp["data"]["ciphertext"]
+
+def decrypt_field(ciphertext: str) -> str:
+    resp = client.secrets.transit.decrypt_data(name="customer-data", ciphertext=ciphertext)
+    return base64.b64decode(resp["data"]["plaintext"]).decode()
+```
+
+A database dump, a replica, or a misconfigured backup then only exposes ciphertexts. Use [batches](#process-items-in-batches) to encrypt existing rows during a migration. Rotate the key from a [scheduled job](/doc/manage/cron/), and have a background job [rewrap](#rotate-keys-and-rewrap-data) stored ciphertexts, then set `min_decryption_version`.
+
 ## Rotate keys and rewrap data
 
 Rotating a key creates a new version. New ciphertexts use it, and ciphertexts made with older versions still decrypt. To move stored data to the latest version without ever seeing the plaintext, send the old ciphertext to the `rewrap` route, which returns a ciphertext starting with `vault:v2:`. Once every stored ciphertext is rewrapped, set `min_decryption_version` on the key configuration to retire old versions:
@@ -240,6 +261,12 @@ vault write transit/datakey/plaintext/customer-data bits=256
 
 The answer holds both halves, as `plaintext` (the base64 of 32 bytes) and `ciphertext` (a `vault:vN:…` string). To read the data back, send the wrapped key to the `decrypt` route to get the plaintext key, then decrypt locally. The `datakey/wrapped/<name>` route only returns the wrapped half, for a process that encrypts later or delegates encryption to another component.
 
+### Encrypt files and backups with envelope encryption
+
+Documents, exports, and database backups are too large to go through the KMS. Request a [data key](#encrypt-large-payloads-with-data-keys) for each file, and encrypt the file locally with the plaintext key. Upload the encrypted file to [Cellar](/doc/deploy/storage/cellar/), with the wrapped key as metadata or as a companion object. The plaintext key only lives in memory for the duration of the operation.
+
+To read a file, send its wrapped key to the `decrypt` route and decrypt locally. Rotating the Transit key and rewrapping the data keys doesn't require re-encrypting the files themselves, which keeps rotation cheap even for terabytes of data.
+
 ## Sign and verify
 
 Signing works with asymmetric key types. Create a signing key, send base64 input, and get back a `vault:vN:` signature:
@@ -290,6 +317,12 @@ Select the hash with `hash_algorithm` or as a URL suffix: `sha2-224`, `sha2-256`
 
 RSA Probabilistic Signature Scheme (PSS) signatures use a salt length equal to the digest length. Signatures made here verify on Vault, but signatures made by Vault with its default `auto` salt report `valid: false` here. If you use both, pass `"salt_length": "hash"` on both sides.
 
+### Sign documents and webhooks
+
+Invoices, contracts, exported reports, or outgoing webhooks need proof of origin and integrity. Create an `ed25519` or Elliptic Curve Digital Signature Algorithm (ECDSA) key, and sign a hash of each document with the `sign` route. Publish the public key returned by the key read, so your customers and partners verify signatures offline, without any access to your KMS.
+
+The private key never leaves the service, so a compromised application server can request signatures while it runs but can't steal the key. Rotating the key creates a new version, and each signature carries the version that produced it, so old documents keep verifying.
+
 ## Compute and verify MACs
 
 HMAC works with every key type except post-quantum ones. Send base64 input to the `hmac` route, and verify the result by sending `hmac` instead of `signature` to the `verify` route:
@@ -321,29 +354,10 @@ vault write transit/verify/customer-data input=aGVsbG8gd29ybGQ= hmac="$HMAC"
 
 {{< /tabs >}}
 
-## Post-quantum keys
+### Pseudonymize identifiers
 
-Secret & Keys (KMS) adds [ML-KEM](/doc/security/kms/#key-concepts) and hybrid ML-KEM plus elliptic-curve keys for encryption. They serve two purposes. First, a party with no KMS credentials can encrypt data for you with the public key only and standard primitives, while decryption stays in the KMS. Second, they protect stored ciphertexts against an attacker who records them now to decrypt them with a quantum computer later.
-
-```bash
-# Pure ML-KEM, parameter_set 512, 768, or 1024
-curl -sS -H "X-Vault-Token: $VAULT_TOKEN" -H "Content-Type: application/json" \
-  -X POST "$VAULT_ADDR/v1/transit/keys/partner-inbox" \
-  -d '{"type":"ml-kem","parameter_set":"768"}'
-
-# Hybrid ML-KEM-768 + X25519 (X-Wing)
-curl -sS -H "X-Vault-Token: $VAULT_TOKEN" -H "Content-Type: application/json" \
-  -X POST "$VAULT_ADDR/v1/transit/keys/archive" \
-  -d '{"type":"hybrid","hybrid_key_type_pqc":"ml-kem","parameter_set":"768","hybrid_key_type_ec":"x25519"}'
-```
-
-The other hybrid combination is ML-KEM-1024 with P-384. Encrypt, decrypt, rewrap, data keys, and batches then work as with AES keys, while sign, verify, and HMAC answer `400`. Encrypt never creates these key types automatically: create the key first. Each message carries 0.8 to 1.7 KB of overhead, against 61 bytes for AES.
-
-The key read returns the public key: `public_key` in PEM for pure ML-KEM keys, `hybrid_public_key` in base64 for hybrid keys. To write an offline encryptor in any language, ask [Clever Cloud support](https://console.clever-cloud.com/ticket-center-choice) for the integration guide, which describes the ciphertext format.
-
-> [!NOTE] Post-quantum keys are a one-way choice
-> Vault has no ML-KEM support. A Vault instance you fall back to later can't read these keys, or any ciphertext made with them.
+Analytics, logs, or data shared with a partner often need a stable identifier for a person, without exposing their email address or customer number. With a Transit key, a hash-based message authentication code (HMAC) maps the same input to the same output, so you can join or count records. Nobody can recompute or reverse it without the key. Store the HMAC instead of the raw identifier in the datasets that don't need it. Use a dedicated key that you never rotate: after a rotation, the same input gives another HMAC.
 
 ## Limitations
 
-The engine is always mounted at `transit/`, and some Transit features of Vault, such as derived keys and key export, aren't available. The [reference](/doc/security/kms/reference/#keys-transit) lists these differences with HashiCorp Vault.
+The engine is always mounted at `transit/`, and some Transit features of Vault, such as derived keys and key export, aren't available. [Differences with HashiCorp Vault](/doc/security/kms/#keys-transit) lists these differences with HashiCorp Vault.

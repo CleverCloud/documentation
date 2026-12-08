@@ -1,6 +1,5 @@
 ---
 type: docs
-weight: 1
 linkTitle: Secrets management
 title: Secrets management with KV v2
 description: Store, version, recover, and destroy application secrets in Secret & Keys (KMS) with the Vault-compatible KV v2 engine
@@ -11,6 +10,7 @@ keywords:
 - vault kv
 - secret versioning
 - compare-and-set
+- credential rotation
 ---
 
 Secrets management answers a simple question: where do your applications read the credentials they need? Database passwords, third-party API tokens, signing certificates, or webhook secrets don't belong in your code, your repositories, or your CI logs. Secret & Keys (KMS) stores them in a versioned key-value engine compatible with Vault [KV v2](/doc/security/kms/#key-concepts), mounted at `secret/`.
@@ -184,6 +184,25 @@ vault kv metadata delete -mount=secret app/db
 > [!NOTE] Deleting doesn't fall back to the previous version
 > After writing versions 1, 2, and 3, then deleting, a plain read answers `404` instead of serving version 2. If deleting a compromised credential revealed the one it replaced, you would serve the credential you rotated away. To get a value back, undelete its version, or read an old version explicitly and write it forward as a new one.
 
+## Centralize application credentials
+
+Your applications need passwords and tokens to reach their dependencies: a payment provider API key, an SMTP password, or the credentials of an external database. Store them once, under a path per application such as `billing/stripe`, instead of copying them into each application. Each application then needs only `VAULT_ADDR` and `VAULT_TOKEN`, and reads the rest at startup. A `tenant` token reads every secret of its add-on, so use one add-on per environment, or per group of applications that may share secrets. Give each application a [read-only token](/doc/security/kms/tokens/#restrict-a-token):
+
+```python
+import os
+import hvac
+
+client = hvac.Client(url=os.environ["VAULT_ADDR"], token=os.environ["VAULT_TOKEN"])
+secret = client.secrets.kv.v2.read_secret_version(path="billing/stripe", mount_point="secret", raise_on_deleted_version=True)
+stripe_api_key = secret["data"]["data"]["api_key"]
+```
+
+Every change creates a new version with a timestamp, so you know when a credential changed. Use [compare-and-set](#avoid-concurrent-overwrites) when an automated job rotates the value, so two jobs never overwrite each other.
+
+## Rotate a compromised credential
+
+When a credential leaks, write the new value as a new version, then soft-delete the compromised version. Reads serve the new version. If you delete it later, reads answer `404` instead of falling back to an older one, so a compromised credential never comes back by accident. Once you close the incident, destroy the compromised version to erase its value from the history.
+
 ## Limitations
 
-The engine is always mounted at `secret/`, and some per-secret settings of Vault, such as `max_versions`, aren't stored. The [reference](/doc/security/kms/reference/#secrets-kv-v2) lists these differences with HashiCorp Vault.
+The engine is always mounted at `secret/`, and some per-secret settings of Vault, such as `max_versions`, aren't stored. [Differences with HashiCorp Vault](/doc/security/kms/#secrets-kv-v2) lists these differences with HashiCorp Vault.

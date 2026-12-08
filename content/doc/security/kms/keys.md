@@ -2,7 +2,7 @@
 type: docs
 linkTitle: Key management
 title: Key management with Transit
-description: Encrypt, decrypt, sign, verify, and generate data keys in Secret & Keys (KMS) with the Vault-compatible Transit engine, including post-quantum ML-KEM keys
+description: Encrypt, decrypt, sign, verify, and generate data keys in Secret & Keys (KMS) with the Vault-compatible Transit engine
 keywords:
 - kms
 - key management
@@ -15,11 +15,9 @@ keywords:
 - field-level encryption
 - pseudonymization
 - document signing
-- ml-kem
-- post-quantum
 ---
 
-Key management answers a different question from [secrets management](/doc/security/kms/secrets/): how do you encrypt or sign data without any application ever holding the key? Secret & Keys (KMS) provides a cryptography service compatible with Vault [Transit](/doc/security/kms/#key-concepts), mounted at `transit/`. You create named keys, then call the API to encrypt, decrypt, sign, verify, compute hash-based message authentication codes (HMAC), or generate data keys.
+Key management answers a different question from [secrets management](/doc/security/kms/secrets/): how do you encrypt or sign data without any application ever holding the key? Secret & Keys (KMS) provides a cryptography service compatible with Vault Transit, mounted at `transit/`. You create named keys, then call the API to encrypt, decrypt, sign, verify, compute hash-based message authentication codes (HMAC), or generate data keys.
 
 The key material never leaves the service. Your applications only receive ciphertexts and signatures, which you store in your own datastore, next to the data they protect. Without the KMS, a leaked database dump only contains unreadable ciphertexts.
 
@@ -44,6 +42,14 @@ curl -sS -H "X-Vault-Token: $VAULT_TOKEN" -H "Content-Type: application/json" \
 
 {{< /tab >}}
 
+{{< tab name="OpenBao CLI" >}}
+
+```bash
+bao write transit/keys/customer-data type=aes256-gcm96
+```
+
+{{< /tab >}}
+
 {{< tab name="Vault CLI" >}}
 
 ```bash
@@ -61,14 +67,16 @@ On an existing key, the call changes nothing, even with another `type`: check `d
 
 ### Key types
 
-| Type                                     | Encrypt | Sign | HMAC | Use                                                                                             |
-| ---------------------------------------- | ------- | ---- | ---- | ----------------------------------------------------------------------------------------------- |
-| `aes256-gcm96`                           | Yes     | No   | Yes  | Default. Symmetric encryption and data keys.                                                    |
-| `ecdsa-p256`, `ecdsa-p384`, `ecdsa-p521` | No      | Yes  | Yes  | Signatures where your partners require the Elliptic Curve Digital Signature Algorithm (ECDSA).  |
-| `ed25519`                                | No      | Yes  | Yes  | Fast signatures, 64 bytes long.                                                                 |
-| `hybrid`                                 | Yes     | No   | No   | Post-quantum hybrid encryption, ML-KEM combined with an elliptic curve. Clever Cloud extension. |
-| `ml-kem`                                 | Yes     | No   | No   | Post-quantum encryption (Federal Information Processing Standard 203). Clever Cloud extension.  |
-| `rsa-2048`, `rsa-3072`, `rsa-4096`       | No      | Yes  | Yes  | Signatures only. Unlike Vault, RSA encryption isn't implemented.                                |
+| Type                                     | Encrypt | Sign | HMAC | Use                                                                                                                                |
+| ---------------------------------------- | ------- | ---- | ---- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `aes256-gcm96`                           | Yes     | No   | Yes  | Default. Symmetric encryption and data keys.                                                                                       |
+| `ecdsa-p256`, `ecdsa-p384`, `ecdsa-p521` | No      | Yes  | Yes  | Signatures where your partners require the Elliptic Curve Digital Signature Algorithm (ECDSA).                                     |
+| `ed25519`                                | No      | Yes  | Yes  | Fast signatures, 64 bytes long.                                                                                                    |
+| `hybrid`                                 | Yes     | No   | No   | Post-quantum hybrid encryption, [ML-KEM](/doc/security/kms/post-quantum/) combined with an elliptic curve. Clever Cloud extension. |
+| `ml-kem`                                 | Yes     | No   | No   | Post-quantum encryption (Federal Information Processing Standard 203). Clever Cloud extension.                                     |
+| `rsa-2048`, `rsa-3072`, `rsa-4096`       | No      | Yes  | Yes  | Signatures only. Unlike Vault, RSA encryption isn't implemented.                                                                   |
+
+[Post-quantum keys](/doc/security/kms/post-quantum/) details the `hybrid` and `ml-kem` types.
 
 ## Encrypt and decrypt
 
@@ -83,6 +91,15 @@ CIPHERTEXT=$(jq -n --arg p "$(printf 'hello world' | base64)" '{plaintext: $p}' 
   | curl -sS -H "X-Vault-Token: $VAULT_TOKEN" -H "Content-Type: application/json" \
     -X POST "$VAULT_ADDR/v1/transit/encrypt/customer-data" -d @- \
   | jq -r .data.ciphertext)
+echo "$CIPHERTEXT"
+```
+
+{{< /tab >}}
+
+{{< tab name="OpenBao CLI" >}}
+
+```bash
+CIPHERTEXT=$(bao write -field=ciphertext transit/encrypt/customer-data plaintext="$(printf 'hello world' | base64)")
 echo "$CIPHERTEXT"
 ```
 
@@ -118,6 +135,14 @@ jq -n --arg c "$CIPHERTEXT" '{ciphertext: $c}' \
 
 {{< /tab >}}
 
+{{< tab name="OpenBao CLI" >}}
+
+```bash
+bao write -field=plaintext transit/decrypt/customer-data ciphertext="$CIPHERTEXT" | base64 --decode
+```
+
+{{< /tab >}}
+
 {{< tab name="Vault CLI" >}}
 
 ```bash
@@ -149,6 +174,11 @@ Encryption at rest protects disks, but anyone with database access reads every c
 
 ```python
 import base64
+import os
+
+import hvac
+
+client = hvac.Client(url=os.environ["VAULT_ADDR"], token=os.environ["VAULT_TOKEN"])
 
 def encrypt_field(value: str) -> str:
     plaintext = base64.b64encode(value.encode()).decode()
@@ -183,6 +213,21 @@ jq -n --arg c "$CIPHERTEXT" '{ciphertext: $c}' \
 curl -sS -H "X-Vault-Token: $VAULT_TOKEN" -H "Content-Type: application/json" \
   -X POST "$VAULT_ADDR/v1/transit/keys/customer-data/config" \
   -d '{"min_decryption_version":2}'
+```
+
+{{< /tab >}}
+
+{{< tab name="OpenBao CLI" >}}
+
+```bash
+# Rotate the key
+bao write -f transit/keys/customer-data/rotate
+
+# Rewrap a stored ciphertext
+bao write transit/rewrap/customer-data ciphertext="$CIPHERTEXT"
+
+# Retire version 1
+bao write transit/keys/customer-data/config min_decryption_version=2
 ```
 
 {{< /tab >}}
@@ -222,6 +267,15 @@ curl -sS -H "X-Vault-Token: $VAULT_TOKEN" -X DELETE "$VAULT_ADDR/v1/transit/keys
 
 {{< /tab >}}
 
+{{< tab name="OpenBao CLI" >}}
+
+```bash
+bao write transit/keys/customer-data/config deletion_allowed=true
+bao delete transit/keys/customer-data
+```
+
+{{< /tab >}}
+
 {{< tab name="Vault CLI" >}}
 
 ```bash
@@ -235,7 +289,7 @@ vault delete transit/keys/customer-data
 
 ## Encrypt large payloads with data keys
 
-Don't send large payloads or files through the KMS. Use [envelope encryption](/doc/security/kms/#key-concepts) instead: ask for a data key, which the service returns as plaintext and wrapped under your Transit key. Encrypt your data locally with the plaintext key, discard it, and store the wrapped key with the data:
+Don't send large payloads or files through the KMS. Use envelope encryption instead: ask for a data key, which the service returns as plaintext and wrapped under your Transit key. Encrypt your data locally with the plaintext key, discard it, and store the wrapped key with the data:
 
 {{< tabs >}}
 
@@ -245,6 +299,14 @@ Don't send large payloads or files through the KMS. Use [envelope encryption](/d
 curl -sS -H "X-Vault-Token: $VAULT_TOKEN" -H "Content-Type: application/json" \
   -X POST "$VAULT_ADDR/v1/transit/datakey/plaintext/customer-data" \
   -d '{"bits":256}'
+```
+
+{{< /tab >}}
+
+{{< tab name="OpenBao CLI" >}}
+
+```bash
+bao write transit/datakey/plaintext/customer-data bits=256
 ```
 
 {{< /tab >}}
@@ -261,11 +323,11 @@ vault write transit/datakey/plaintext/customer-data bits=256
 
 The answer holds both halves, as `plaintext` (the base64 of 32 bytes) and `ciphertext` (a `vault:vN:…` string). To read the data back, send the wrapped key to the `decrypt` route to get the plaintext key, then decrypt locally. The `datakey/wrapped/<name>` route only returns the wrapped half, for a process that encrypts later or delegates encryption to another component.
 
-### Encrypt files and backups with envelope encryption
+### Encrypt files and backups
 
-Documents, exports, and database backups are too large to go through the KMS. Request a [data key](#encrypt-large-payloads-with-data-keys) for each file, and encrypt the file locally with the plaintext key. Upload the encrypted file to [Cellar](/doc/deploy/storage/cellar/), with the wrapped key as metadata or as a companion object. The plaintext key only lives in memory for the duration of the operation.
+For documents, exports, and database backups, request a data key for each file, and encrypt the file locally with the plaintext key. Upload the encrypted file to [Cellar](/doc/deploy/storage/cellar/), with the wrapped key as metadata or as a companion object. The plaintext key only lives in memory during the operation.
 
-To read a file, send its wrapped key to the `decrypt` route and decrypt locally. Rotating the Transit key and rewrapping the data keys doesn't require re-encrypting the files themselves, which keeps rotation cheap even for terabytes of data.
+Rotating the Transit key and rewrapping the data keys leaves the files untouched, which keeps rotation cheap even for terabytes of data.
 
 ## Sign and verify
 
@@ -290,6 +352,21 @@ SIGNATURE=$(curl -sS -H "X-Vault-Token: $VAULT_TOKEN" -H "Content-Type: applicat
 jq -n --arg s "$SIGNATURE" '{input: "aGVsbG8gd29ybGQ=", signature: $s}' \
   | curl -sS -H "X-Vault-Token: $VAULT_TOKEN" -H "Content-Type: application/json" \
     -X POST "$VAULT_ADDR/v1/transit/verify/invoice-signing" -d @-
+```
+
+{{< /tab >}}
+
+{{< tab name="OpenBao CLI" >}}
+
+```bash
+# Create a signing key
+bao write transit/keys/invoice-signing type=ed25519
+
+# Sign
+SIGNATURE=$(bao write -field=signature transit/sign/invoice-signing input=aGVsbG8gd29ybGQ=)
+
+# Verify
+bao write transit/verify/invoice-signing input=aGVsbG8gd29ybGQ= signature="$SIGNATURE"
 ```
 
 {{< /tab >}}
@@ -319,7 +396,7 @@ RSA Probabilistic Signature Scheme (PSS) signatures use a salt length equal to t
 
 ### Sign documents and webhooks
 
-Invoices, contracts, exported reports, or outgoing webhooks need proof of origin and integrity. Create an `ed25519` or Elliptic Curve Digital Signature Algorithm (ECDSA) key, and sign a hash of each document with the `sign` route. Publish the public key returned by the key read, so your customers and partners verify signatures offline, without any access to your KMS.
+Invoices, contracts, reports, or outgoing webhooks need proof of origin and integrity. Sign a hash of each document with an `ed25519` or ECDSA key, and publish the public key that the key read returns. Customers and partners then verify the signatures offline, with no access to your KMS.
 
 The private key never leaves the service, so a compromised application server can request signatures while it runs but can't steal the key. Rotating the key creates a new version, and each signature carries the version that produced it, so old documents keep verifying.
 
@@ -343,6 +420,15 @@ jq -n --arg h "$HMAC" '{input: "aGVsbG8gd29ybGQ=", hmac: $h}' \
 
 {{< /tab >}}
 
+{{< tab name="OpenBao CLI" >}}
+
+```bash
+HMAC=$(bao write -field=hmac transit/hmac/customer-data input=aGVsbG8gd29ybGQ=)
+bao write transit/verify/customer-data input=aGVsbG8gd29ybGQ= hmac="$HMAC"
+```
+
+{{< /tab >}}
+
 {{< tab name="Vault CLI" >}}
 
 ```bash
@@ -356,8 +442,8 @@ vault write transit/verify/customer-data input=aGVsbG8gd29ybGQ= hmac="$HMAC"
 
 ### Pseudonymize identifiers
 
-Analytics, logs, or data shared with a partner often need a stable identifier for a person, without exposing their email address or customer number. With a Transit key, a hash-based message authentication code (HMAC) maps the same input to the same output, so you can join or count records. Nobody can recompute or reverse it without the key. Store the HMAC instead of the raw identifier in the datasets that don't need it. Use a dedicated key that you never rotate: after a rotation, the same input gives another HMAC.
+Analytics, logs, or data shared with a partner often need a stable identifier for a person, without exposing their email address or customer number. An HMAC computed with a Transit key maps the same input to the same output, so you can join or count records. Nobody can recompute or reverse it without the key. Store the HMAC instead of the raw identifier in the datasets that don't need it. Use a dedicated key that you never rotate: after a rotation, the same input gives another HMAC.
 
 ## Limitations
 
-The engine is always mounted at `transit/`, and some Transit features of Vault, such as derived keys and key export, aren't available. [Differences with HashiCorp Vault](/doc/security/kms/#keys-transit) lists these differences with HashiCorp Vault.
+The engine is always mounted at `transit/`, and some Vault features, such as derived keys and key export, aren't available in it. For the details, see the [differences with HashiCorp Vault](/doc/security/kms/#keys-transit).

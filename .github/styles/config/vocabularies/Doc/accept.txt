@@ -13,6 +13,7 @@ AstroWind
 autoscaler
 autoscaling
 Azimutt
+backoff
 bcrypt
 Bing
 Blackfire
@@ -27,7 +28,7 @@ CDNs
 Ceph
 certifi
 charset
-ciphertext
+ciphertexts?
 Clever Cloud
 CLI
 commitlint
@@ -43,6 +44,7 @@ CVEs
 Cyberduck
 Datadog
 [Dd]atagrams?
+datastores?
 Deno
 [Dd]eprovision(ed|ing|s)?
 Dockerfile
@@ -100,6 +102,7 @@ Let's Encrypt
 libffi
 libseccomp
 libyaml
+liveness
 LLMs
 Lua
 Lume
@@ -117,6 +120,7 @@ Metabot
 Micronaut
 middleware
 misconfiguration
+misconfigured
 Monolog
 monorepo
 Moodle
@@ -147,6 +151,7 @@ Pekko
 Percona
 phpinfo
 pico
+plaintexts?
 Plug'n'Play
 pnpm
 Poppler
@@ -158,7 +163,7 @@ prerendering
 presigned
 profiler
 Protobuf
-[Pp]seudonymis(e|ation)
+[Pp]seudonymiz(e|ation)
 Pspell
 psql
 Quarkus

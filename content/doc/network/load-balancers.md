@@ -24,6 +24,8 @@ aliases:
 
 The load balancers of Clever Cloud run [Sōzu](https://www.sozu.io/), the open-source reverse proxy that Clever Cloud created and develops. Each HTTP request to your application goes through them. They terminate TLS with the [certificate](/doc/security/ssl/) of the domain, then forward the request in plain HTTP to port `8080` of one of your instances. [TCP redirections](/doc/manage/tcp-redirections/) go through the same load balancers, for other protocols.
 
+A [Kubernetes cluster](/doc/deploy/kubernetes/) gets its own layer 4 load balancers, one per `LoadBalancer` Service, which [Kubernetes load balancer services](/doc/deploy/kubernetes/load-balancer/) describes.
+
 ## How a request reaches your application
 
 The `cleverapps.io` domains have their own load balancers, apart from those of your [custom domains](/doc/manage/domain-names/). Both forward requests in a similar way:

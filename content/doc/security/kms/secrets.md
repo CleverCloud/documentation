@@ -3,7 +3,7 @@ type: docs
 weight: 1
 linkTitle: Secrets management
 title: Secrets management with KV v2
-description: Store, version, recover and destroy application secrets in Secret & Keys (KMS) with the Vault-compatible KV v2 engine
+description: Store, version, recover, and destroy application secrets in Secret & Keys (KMS) with the Vault-compatible KV v2 engine
 keywords:
 - kms
 - secrets management
@@ -13,11 +13,14 @@ keywords:
 - compare-and-set
 ---
 
-Secrets management answers a simple question: where do your applications read the credentials they need? Database passwords, third-party API tokens, signing certificates or webhook secrets don't belong in your code, your repositories or your CI logs. Secret & Keys (KMS) stores them in a versioned key-value engine compatible with Vault [KV v2](/doc/security/kms/#key-concepts), mounted at `secret/`.
+Secrets management answers a simple question: where do your applications read the credentials they need? Database passwords, third-party API tokens, signing certificates, or webhook secrets don't belong in your code, your repositories, or your CI logs. Secret & Keys (KMS) stores them in a versioned key-value engine compatible with Vault [KV v2](/doc/security/kms/#key-concepts), mounted at `secret/`.
 
-Unlike [key management](/doc/security/kms/keys/), this engine returns the value you stored: your application needs the actual password to open its database connection. Each secret is a JSON object stored under a path, such as `app/db`, and every write creates a new numbered version. You keep the full history, recover a previous value or destroy it for good.
+Unlike [key management](/doc/security/kms/keys/), this engine returns the value you stored: your application needs the actual password to open its database connection. Each secret is a JSON object stored under a path, such as `app/db`, and every write creates a new numbered version. You keep the full history, recover a previous value, or destroy it for good.
 
-The examples use the `VAULT_ADDR` and `VAULT_TOKEN` variables of your add-on. Requests with a body must send the `Content-Type: application/json` header.
+The examples read `VAULT_ADDR` and `VAULT_TOKEN` from your add-on, and send bodies with `Content-Type: application/json`.
+
+> [!NOTE] Secret & Keys (KMS) is in private access
+> [Secret & Keys (KMS)](/doc/security/kms/) explains how to get access to it.
 
 ## Write and read a secret
 
@@ -59,13 +62,13 @@ vault kv get -mount=secret -version=1 app/db
 
 {{< /tabs >}}
 
-The response keeps the Vault envelope, with your fields under `data.data` and the version information under `data.metadata`:
+The response keeps the Vault envelope, abridged below, with your fields under `data.data` and the version information under `data.metadata`:
 
 ```json
 {
   "data": {
-    "data": { "user": "app", "password": "alpha" },
-    "metadata": { "version": 1, "created_time": "2026-10-28T09:14:02Z", "destroyed": false, "deletion_time": "" }
+    "data": { "password": "alpha", "user": "app" },
+    "metadata": { "created_time": "2026-10-28T09:14:02Z", "custom_metadata": null, "deletion_time": "", "destroyed": false, "version": 1 }
   },
   "lease_duration": 0,
   "renewable": false
@@ -100,7 +103,7 @@ vault kv patch -mount=secret app/db password=bravo
 
 ## Avoid concurrent overwrites
 
-When several processes may update the same secret, pass the version you last read in `options.cas`. The service refuses the write if the current version differs, so a concurrent rotation is never silently overwritten. These writes only succeed if the current version is `2`:
+When several processes may update the same secret, pass the version you last read in `options.cas`. If the current version differs, the service refuses the write with `400` and `check-and-set parameter did not match the current version`, so a concurrent rotation is never silently overwritten. These writes only succeed if the current version is `2`:
 
 {{< tabs >}}
 
@@ -126,7 +129,7 @@ vault kv put -mount=secret -cas=2 app/db user=app password=charlie
 
 ## Add custom metadata
 
-Attach key-value metadata to a secret, such as its owner or the service that consumes it, through the metadata route. The service stores it for the secret as a whole, not per version, and returns it when you read the metadata. A `custom_metadata` field sent in a `data` write body is ignored, as in Vault:
+Attach key-value metadata to a secret, such as its owner or the service that consumes it, through the metadata route. The service stores it for the secret as a whole, not per version, and returns it when you read the metadata. As in Vault, it ignores `custom_metadata` in a `data` write:
 
 {{< tabs >}}
 
@@ -153,9 +156,9 @@ vault kv metadata get -mount=secret app/db
 
 {{< /tabs >}}
 
-## List, delete, recover and destroy
+## List, delete, recover, and destroy
 
-The engine separates reversible operations from permanent ones. A soft delete hides a version and keeps it recoverable. A destroy erases the payload and can't be reversed.
+The engine separates reversible operations from permanent ones. A soft delete hides a version you can recover, and a destroy erases it.
 
 | Action               | Request                             | Effect                                                                                |
 | -------------------- | ----------------------------------- | ------------------------------------------------------------------------------------- |
@@ -178,8 +181,8 @@ vault kv destroy -mount=secret -versions=1 app/db
 vault kv metadata delete -mount=secret app/db
 ```
 
-> [!IMPORTANT] Deleting doesn't fall back to the previous version
-> After writing versions 1, 2 and 3 then deleting, a plain read answers `404` instead of serving version 2. If deleting a compromised credential revealed the one it replaced, you would serve the credential you just rotated away. To get a value back, undelete its version, or read an old version explicitly and write it forward as a new one.
+> [!NOTE] Deleting doesn't fall back to the previous version
+> After writing versions 1, 2, and 3, then deleting, a plain read answers `404` instead of serving version 2. If deleting a compromised credential revealed the one it replaced, you would serve the credential you rotated away. To get a value back, undelete its version, or read an old version explicitly and write it forward as a new one.
 
 ## Limitations
 

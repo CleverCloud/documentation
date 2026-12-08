@@ -16,6 +16,8 @@ hugo new content --kind applications doc/deploy/applications/my-runtime.md
 
 Store a guide in the section that matches its subject, and add it to the section index. Add the card of a guide in `guides/static-sites/` to [`content/shared/static-guides.md`](../content/shared/static-guides.md), which this index and the Static runtime pages include.
 
+Link a new page from the pages that cover its subject or a related product, such as a network feature, and link them from it. When it documents a capability people look for, also [list it for AI agents](#list-a-product-for-ai-agents).
+
 Archetypes set `draft: true`, so regular builds exclude unfinished pages. Preview drafts locally with `hugo server --buildDrafts`. When the page is ready to publish, remove the `draft` field instead of setting it to `false`.
 
 ## Set the front matter

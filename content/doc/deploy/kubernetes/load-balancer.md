@@ -18,7 +18,7 @@ keywords:
 - egressgateway
 ---
 
-A Kubernetes Service of type `LoadBalancer` exposes your workloads to the internet. On Clever Kubernetes Engine (CKE), the cloud controller manager of your cluster gives each of these Services a dedicated layer 4 load balancer. This load balancer has two public IPv4 addresses. The controller keeps it in sync with the Service, its ports, and the nodes of the cluster.
+A Kubernetes Service of type `LoadBalancer` exposes your workloads to the internet. On Clever Kubernetes Engine (CKE), the cloud controller manager of your cluster gives each of these Services a dedicated layer 4 load balancer. This load balancer has its own public IPv4 addresses, two with the default flavor. The controller keeps it in sync with the Service, its ports, and the nodes of the cluster.
 
 This page explains how these load balancers route and check traffic, and how to configure them with annotations on the Service. The [Kubernetes page](/doc/deploy/kubernetes/#deployment-with-a-load-balancer-service) shows a first deployment, and lists the [quotas](/doc/deploy/kubernetes/#quotas-and-limits) that apply to load balancers.
 
@@ -28,7 +28,7 @@ The load balancer opens one listener for each port of the Service, with the prot
 
 ```mermaid
 flowchart LR
-    Client --> LB[Load balancer<br/>two public IPv4]
+    Client --> LB[Load balancer<br/>public IPv4 addresses]
     LB -->|node port| Node1[Node 1]
     LB -->|node port| Node2[Node 2]
     Node1 --> Pod1[Pod]
@@ -84,7 +84,11 @@ spec:
       targetPort: 80
 ```
 
-The controller reads the flavor only when it creates the load balancer: changing the annotation afterward doesn't resize it. To change the size, delete and recreate the Service, which also changes its public addresses. Each load balancer uses two public IP addresses from the [quota](/doc/deploy/kubernetes/#quotas-and-limits) of the organisation, whatever its flavor.
+The letter of the flavor sets the resources of each instance of the load balancer. Its suffix sets the number of instances: two for `-duo`, four for `-quattro`, and eight for `-octo`. Each instance has its own public IPv4 address.
+
+The controller reads the flavor only when it creates the load balancer: changing the annotation afterward doesn't resize it. To change the size, delete and recreate the Service, which also changes its public addresses.
+
+The [quotas](/doc/deploy/kubernetes/#quotas-and-limits) of the organisation count the public addresses of each load balancer, and the instances, memory, and connections of its flavor. A larger flavor therefore leaves less room for your other load balancers.
 
 ## How the load balancer checks the nodes
 

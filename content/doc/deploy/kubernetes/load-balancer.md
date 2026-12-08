@@ -24,7 +24,7 @@ This page explains how these load balancers route and check traffic, and how to 
 
 ## How a load balancer routes traffic
 
-The load balancer opens one listener for each port of the Service, with the protocol of this port. A Service can mix TCP and UDP ports. Each listener sends the traffic to every node of the cluster, on the node port of the Service port. The nodes then deliver this traffic to the pods of the Service.
+The load balancer opens one listener for each port of the Service, with the protocol of this port. A Service can mix TCP and UDP ports. Each listener sends the traffic to every node of the cluster, on the node port of the Service port. The nodes then deliver this traffic to the pods of the Service. Keep `allocateLoadBalancerNodePorts` at its default, `true`: without node ports, the traffic can't reach the nodes.
 
 ```mermaid
 flowchart LR
@@ -61,7 +61,7 @@ Annotations on the Service configure its load balancer:
 
 The controller applies the other annotations each time you set, change, or remove them, without interrupting the listeners.
 
-A flavor or PROXY protocol value that the controller can't read fails the Service with an event, and leaves the load balancer unchanged. An empty value fails too: to get the default, remove the annotation. The egress annotation only gets refused, as [its section](#the-pods-of-a-service) explains. [Troubleshoot a load balancer](#troubleshoot-a-load-balancer) explains how to find these events.
+A flavor or PROXY protocol value that the controller can't read fails the Service with an event. With such a flavor, the Service gets no load balancer. With such a PROXY protocol value, its load balancer stays unchanged. An empty value fails too: to get the default, remove the annotation. The egress annotation only gets refused, as [its section](#the-pods-of-a-service) explains. [Troubleshoot a load balancer](#troubleshoot-a-load-balancer) explains how to find these events.
 
 ## Choose the size of the load balancer
 
@@ -114,7 +114,7 @@ spec:
       targetPort: 80
 ```
 
-With either policy, your pods see the address of the load balancer, not the address of the client. With both, the [PROXY protocol](#get-the-client-address-with-the-proxy-protocol) gives them the address of the client.
+Neither policy gives your pods the address of the client. With `Local`, they see a private address of the load balancer. With `Cluster`, they may see the address of a node, when it forwards the traffic to a pod on another node. The [PROXY protocol](#get-the-client-address-with-the-proxy-protocol) gives them the address of the client.
 
 The load balancer probes each node every 5 seconds, with a timeout of 2 seconds. A node leaves the rotation after 2 failed probes, about 10 seconds after it fails, and comes back after 2 successful ones. When every node fails, the load balancer still sends the traffic to all of them, rather than dropping it.
 
@@ -200,7 +200,7 @@ server {
 
 On a Service mixing TCP and UDP, use `tcp` or `udp` to send the header only to the ports whose application reads it. Many media servers, for example, don't read it on their UDP ports.
 
-Pods that connect to the public address of the Service also go through the load balancer. They get the header on the same ports as external clients. The status of the Service sets `ipMode: Proxy` for this purpose while the header is on. The health checks that the load balancer sends to the nodes never carry the header.
+While the header is on, the status of the Service sets `ipMode: Proxy`. Pods that connect to its public address then go through the load balancer, and get the header on the same ports as external clients. With `tcp` or `udp`, the ports of the other protocol also take this extra hop. The health checks that the load balancer sends to the nodes never carry the header.
 
 ## Send the traffic of your pods through a load balancer
 
@@ -211,7 +211,9 @@ A cluster can send this outgoing traffic through a single load balancer, chosen 
 - The load balancer of a Service, for the pods of this Service
 - A load balancer dedicated to an `EgressGateway`, for every pod of the cluster
 
-The traffic leaves from either of the two public addresses of the load balancer: allow both on the remote side. Traffic between pods, traffic to the Services of the cluster, and traffic from `hostNetwork` pods don't go through it. When the load balancer is unreachable, the traffic leaves from the address of the node again, and the established TCP connections break.
+The traffic leaves through one instance of the load balancer at a time, from its public address. Allow every address of the load balancer on the remote side. Traffic between pods, traffic to the Services of the cluster, and traffic from `hostNetwork` pods don't go through it.
+
+When this instance fails, another one takes over with another address: the established TCP connections break, and UDP peers see the new address. When no instance answers, the traffic leaves from the address of the node again.
 
 ### The pods of a Service
 
@@ -252,7 +254,7 @@ spec:
   flavor: XS-duo
 ```
 
-The `flavor` field takes the values of the [flavor annotation](#choose-the-size-of-the-load-balancer), and defaults to `XS-duo`. As with a Service, the controller reads it only when it creates the load balancer. The resource is cluster-wide, without namespace. Its `Ready` condition turns `True` once the load balancer can carry the traffic. `kubectl get` then shows the load balancer and its public addresses:
+The `flavor` field takes the values of the [flavor annotation](#choose-the-size-of-the-load-balancer), and defaults to `XS-duo`. A value the controller can't read sets the `Refused` condition. As with a Service, the controller reads it only when it creates the load balancer. The resource is cluster-wide, without namespace. Its `Ready` condition turns `True` once the load balancer can carry the traffic. `kubectl get` then shows the load balancer and its public addresses:
 
 ```bash
 kubectl get egressgateway default
@@ -276,10 +278,14 @@ kubectl describe service nginx-service
 
 The controller retries with a growing delay, between 5 seconds and 5 minutes, so a transient failure clears up by itself. These causes need an action from you:
 
+- **The IP address quota**: the event shows the `507` status code
 - **An annotation it can't read**: fix the value the event names, or remove the annotation
-- **The quota of the organisation**: the event says `load balancer quota reached for the organisation`
+- **A load balancer without an IPv4 address**: the event says it `has no usable IPv4 address`
+- **The load balancer quota**: the event says `load balancer quota reached for the organisation`
 - **A `clever-cloud.com/load-balancer-id` annotation that names a deleted load balancer**: remove the annotation
 
-Once you remove a stale `clever-cloud.com/load-balancer-id` annotation, the controller creates a new load balancer. This annotation also blocks the deletion of the Service: remove it to let the deletion complete. To get more load balancers for your organisation, see [Quotas and limits](/doc/deploy/kubernetes/#quotas-and-limits).
+To raise the quotas of your organisation, see [Quotas and limits](/doc/deploy/kubernetes/#quotas-and-limits). A load balancer gets its addresses only when the controller creates it: delete and recreate a Service whose load balancer has no IPv4 address.
+
+Once you remove a stale `clever-cloud.com/load-balancer-id` annotation, the controller creates a new load balancer. This annotation also blocks the deletion of the Service: remove it to let the deletion complete.
 
 The egress events, such as `EgressRefused` or `EgressConflict`, appear in the same output. For an `EgressGateway`, read its conditions with `kubectl describe egressgateway default`.

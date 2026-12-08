@@ -2,7 +2,7 @@
 type: docs
 linkTitle: Load balancers
 title: Kubernetes load balancer services
-description: Expose Kubernetes workloads on Clever Kubernetes Engine with LoadBalancer services, choose their size, get the client address with the PROXY protocol, and send the traffic of your pods out through a load balancer
+description: Expose Kubernetes workloads on Clever Kubernetes Engine, in public beta, with TCP and UDP LoadBalancer services, choose their size, get the client address with the PROXY protocol, and send the traffic of your pods out through a load balancer
 keywords:
 - kubernetes
 - cke
@@ -18,9 +18,12 @@ keywords:
 - egressgateway
 ---
 
-A Kubernetes Service of type `LoadBalancer` exposes your workloads to the internet. On Clever Kubernetes Engine (CKE), the cloud controller manager of your cluster gives each of these Services a dedicated layer 4 load balancer. This load balancer has its own public IPv4 addresses, two with the default flavor. The controller keeps it in sync with the Service, its ports, and the nodes of the cluster.
+A Kubernetes Service of type `LoadBalancer` exposes your workloads to the internet. On Clever Kubernetes Engine (CKE), the cloud controller manager of your cluster gives each of these Services a dedicated layer 4 load balancer. Like the [load balancers](/doc/network/load-balancers/) of applications, it runs Sōzu. It has its own public IPv4 addresses, two with the default flavor. The controller keeps it in sync with the Service, its ports, and the nodes of the cluster.
 
 This page explains how these load balancers route and check traffic, and how to configure them with annotations on the Service. The [Kubernetes page](/doc/deploy/kubernetes/#deployment-with-a-load-balancer-service) shows a first deployment, and lists the [quotas](/doc/deploy/kubernetes/#quotas-and-limits) that apply to load balancers.
+
+> [!NOTE] Clever Kubernetes is in public beta
+> Load balancers aren't billed during the public beta. The [Kubernetes page](/doc/deploy/kubernetes/) explains how to activate Clever Kubernetes.
 
 ## How a load balancer routes traffic
 

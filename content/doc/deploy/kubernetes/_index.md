@@ -65,7 +65,7 @@ The cluster autoscaler is opt-in, per node group. Leave it disabled for stable w
 
 ### 3 datacenters in Paris and dedicated load balancer IPs
 
-The platform is distributed across 3 datacenters in Paris, with multi-site replication built in. Pick a control plane replication factor of `3` or more in `DEDICATED_COMPUTE` or `DISTRIBUTED`, and the VMs are spread across the three sites — a single datacenter loss does not take your control plane down. Each `LoadBalancer` Service provisions an L4 load balancer (TCP and UDP) with its own dedicated configuration and **two public IP addresses reserved for your service**. The underlying load balancer fleet is shared across customers, but every Service gets its own logical entry point and its own IPs.
+The platform is distributed across 3 datacenters in Paris, with multi-site replication built in. Pick a control plane replication factor of `3` or more in `DEDICATED_COMPUTE` or `DISTRIBUTED`, and the VMs are spread across the three sites — a single datacenter loss does not take your control plane down. Each `LoadBalancer` Service provisions an L4 load balancer (TCP and UDP) with its own dedicated configuration. It gets **public IPv4 addresses reserved for your service**, two with the default flavor. The underlying load balancer fleet is shared across customers, but every Service gets its own logical entry point and its own IPs.
 
 ### Cilium and eBPF networking
 
@@ -446,7 +446,9 @@ spec:
 
 Each organisation starts with **40 vCPU and 40 GB of RAM** across all its Kubernetes clusters by default. This envelope covers both the control plane VMs and the worker nodes, whatever their topology. Check your current consumption and the remaining budget at any time with `clever k8s quota`. If you need more, contact your sales representative or [Clever Cloud support](https://console.clever-cloud.com/ticket-center-choice).
 
-Each organisation also comes with **two public IP addresses**, which corresponds to a single `LoadBalancer` service across all its clusters. Additional `LoadBalancer` services are accepted by the Kubernetes API but stay in a pending state until the quota is lifted — `kubectl describe svc` typically reports error 507 in that case.
+Each organisation also comes with **two public IP addresses**, which a single `LoadBalancer` service of the default flavor uses, across all its clusters. A [flavor](/doc/deploy/kubernetes/load-balancer/#choose-the-size-of-the-load-balancer) with more instances, such as `-quattro` or `-octo`, needs more addresses. Additional `LoadBalancer` services stay pending until the organisation gets a higher quota: `kubectl describe svc` then typically reports error 507.
+
+Load balancers also have their own quota, over the instances, memory, and connections of their flavors. Once it's reached, the events of the Service say `load balancer quota reached for the organisation`.
 
 ## Pricing
 

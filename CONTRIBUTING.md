@@ -115,6 +115,7 @@ refactor(structure): merge the administrate and reference pages into their hubs
 fix(aliases): redirect legacy URLs still hit with 404s
 fix(links): point internal links at their new destination
 ai-llms: document driving Clever Cloud from an AI agent
+ai-llms(ard): list a page for AI agents
 docs(contributing): document the commit conventions
 docs(style-guide): explain how to choose a callout
 ```

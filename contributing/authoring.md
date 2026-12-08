@@ -148,7 +148,7 @@ Add a term, its abbreviation, and its definition to [`data/en/termbase.yaml`](..
 
 When a product is in beta or in private access, show its status the same way everywhere:
 
-- A `> [!NOTE]` callout at the top of its page, such as `> [!NOTE] Clever KMS is in private access`
+- A `> [!NOTE]` callout at the top of each of its pages, such as `> [!NOTE] Clever KMS is in private access`
 - The `tag` of every card that leads to this page, `Beta` or `Private access`
 - A badge next to an element of a page, such as a table row or an option, when only this element has a status
 

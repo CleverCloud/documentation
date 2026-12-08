@@ -116,13 +116,13 @@ spec:
 
 Neither policy gives your pods the address of the client. With `Local`, they see a private address of the load balancer. With `Cluster`, they may see the address of a node, when it forwards the traffic to a pod on another node. The [PROXY protocol](#get-the-client-address-with-the-proxy-protocol) gives them the address of the client.
 
-The load balancer probes each node every 5 seconds, with a timeout of 2 seconds. A node leaves the rotation after 2 failed probes, about 10 seconds after it fails, and comes back after 2 successful ones. When every node fails, the load balancer still sends the traffic to all of them, rather than dropping it.
+The load balancer probes each node every 5 seconds, with a timeout of 2 seconds. A node leaves the rotation after 2 failed probes, within about 10 seconds, and comes back after 2 successful ones. When every node fails, the load balancer still sends the traffic to all of them.
 
 ### UDP ports
 
 The load balancer checks a UDP port with a TCP connection. With `Cluster`, it connects to port `10256` of each node, which tells whether the node is up. A node Kubernetes is removing keeps getting new UDP flows until it stops.
 
-With `Local`, the load balancer connects to the node port of a TCP port of the same Service. A node accepts this connection only when it runs a ready pod listening on this TCP port. The probe uses the TCP port with the same number as the UDP port, or else the first TCP port of the Service:
+With `Local`, the load balancer connects to the node port of a TCP port of the same Service. A node accepts this connection only when it runs a ready pod listening on this TCP port. The probe uses the TCP port with the same number as the UDP port, or else the first TCP port:
 
 ```yaml {filename="service.yaml",hl_lines=[11,14,17]}
 apiVersion: v1
@@ -146,9 +146,9 @@ spec:
       port: 3478
 ```
 
-Here, the load balancer checks both UDP ports through `rtc-tcp`. The TCP port stands for the UDP ports. A pod whose UDP side fails while its TCP side still accepts connections keeps receiving UDP traffic. Put the ports of another application in another Service, so that the probe follows the pods that serve the UDP ports.
+Here, the load balancer checks both UDP ports through `rtc-tcp`. The TCP port stands for the UDP ports. A pod whose UDP side fails while its TCP side still works keeps getting UDP traffic. Put the ports of another application in another Service, so that the probe follows the right pods.
 
-A `Local` Service without a TCP port gets no probe on its UDP ports. The load balancer sends their traffic to every node, and the nodes without a ready pod drop it. To avoid this, add a TCP port that the same pods serve, use the `Cluster` policy, or run the pods on every node with a DaemonSet.
+A `Local` Service without a TCP port gets no probe on its UDP ports. The load balancer sends their traffic to every node, and the nodes without a ready pod drop it. To avoid this, add a TCP port the same pods serve, use `Cluster`, or run the pods on every node with a DaemonSet.
 
 The probes only steer new flows: a UDP flow already established with a node stays on it until it goes idle.
 
@@ -196,7 +196,7 @@ server {
 }
 ```
 
-`set_real_ip_from 0.0.0.0/0` trusts the header from any client: keep this line only when clients can reach NGINX through the load balancer alone, and through no other path.
+`set_real_ip_from 0.0.0.0/0` trusts the header from any client. Keep this line only when clients can reach NGINX through the load balancer alone, and through no other path, such as another Service.
 
 On a Service mixing TCP and UDP, use `tcp` or `udp` to send the header only to the ports whose application reads it. Many media servers, for example, don't read it on their UDP ports.
 
@@ -204,7 +204,7 @@ While the header is on, the status of the Service sets `ipMode: Proxy`. Pods tha
 
 ## Send the traffic of your pods through a load balancer
 
-The connections your pods open to the internet leave from the network address of their node. Some workloads need to leave from the address their clients reach, the address of a load balancer. Game servers that register with a master server, or WebRTC servers that discover their own public address, are examples.
+The connections your pods open to the internet leave from the address of their node. Some workloads need to leave from the address of the load balancer their clients reach. Game servers that register with a master server, or WebRTC servers that discover their public address, are examples.
 
 A cluster can send this outgoing traffic through a single load balancer, chosen in one of two ways:
 
@@ -217,7 +217,7 @@ When this instance fails, another one takes over with another address: the estab
 
 ### The pods of a Service
 
-Set `clever-cloud.com/load-balancer-egress-own-traffic` to `true` on a `LoadBalancer` Service. The traffic that the pods of its selector open, in any protocol, then leaves through its load balancer. Only the pods in the namespace of the Service match. The load balancer keeps serving the Service:
+Set `clever-cloud.com/load-balancer-egress-own-traffic` to `true` on a `LoadBalancer` Service. The traffic the pods of its selector open, in any protocol, then leaves through its load balancer. Only pods in its namespace match. The load balancer keeps serving the Service:
 
 ```yaml {filename="service.yaml",hl_lines=[6]}
 apiVersion: v1
@@ -243,7 +243,7 @@ The nodes check the load balancer through the first TCP port of the Service, so 
 
 ### Every pod of the cluster
 
-Create an `EgressGateway` to send the traffic of every pod of the cluster, whatever its namespace, through a load balancer of its own. This load balancer has no listener: it only carries this outgoing traffic. It counts in the [quota](/doc/deploy/kubernetes/#quotas-and-limits) of the organisation the same way as the load balancer of a Service:
+Create an `EgressGateway` to send the traffic of every pod of the cluster, whatever its namespace, through a load balancer of its own. This load balancer has no listener: it only carries outgoing traffic. It counts in the [quota](/doc/deploy/kubernetes/#quotas-and-limits) of the organisation like the load balancer of a Service:
 
 ```yaml {filename="egress-gateway.yaml"}
 apiVersion: networking.clever-cloud.com/v1alpha1
@@ -276,7 +276,7 @@ The controller never publishes an address it doesn't have: a Service keeps `<pen
 kubectl describe service nginx-service
 ```
 
-The controller retries with a growing delay, between 5 seconds and 5 minutes, so a transient failure clears up by itself. These causes need an action from you:
+The controller retries with a delay growing from 5 seconds to 5 minutes, so a transient failure clears up by itself. These causes need your action:
 
 - **The IP address quota**: the event shows the `507` status code
 - **An annotation it can't read**: fix the value the event names, or remove the annotation

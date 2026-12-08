@@ -178,7 +178,7 @@ params:
     article:
       displayPagination: true
 
-  description: Clever Cloud is a Platform-as-a-Service (PaaS) cloud provider, an automated hosting platform for developers. Deploy your app easily and launch dependencies without having to worry about the infrastructure set up.
+  description: "Clever Cloud is a European cloud service provider (CSP). Next to a Platform as a Service (PaaS) for your applications, it offers databases, storage, messaging, ready-to-use services, and managed Kubernetes clusters. This documentation explains how to deploy and operate them from the Console, the CLI, the API, or an AI agent."
 
   displayUpdatedDate: true
   dateFormat: January 2, 2006

@@ -31,7 +31,7 @@ aliases:
   Push your code: Clever Cloud builds it, runs it, and scales it, with managed databases and services next to it
 {{< /hextra/hero-subtitle >}}
 
-Clever Cloud is a European Platform as a Service (PaaS): it maintains the system your code runs on, so you focus on your application. Each instance runs in its own virtual machine, isolated from other customers. [How Clever Cloud works](/doc/how-it-works/) explains what the platform takes care of.
+Clever Cloud is a European cloud service provider (CSP). Next to a Platform as a Service (PaaS) for your [applications](/doc/deploy/applications/), it offers [databases](/doc/deploy/databases/), [storage](/doc/deploy/storage/), [messaging](/doc/deploy/pulsar/), [ready-to-use services](/doc/deploy/services/), and [managed Kubernetes clusters](/doc/deploy/kubernetes/). On the PaaS, Clever Cloud maintains the system your code runs on, so you focus on your application. Each instance runs in its own virtual machine, isolated from other customers. [How Clever Cloud works](/doc/how-it-works/) explains what the platform takes care of.
 
 ## Deploy in seconds
 
@@ -117,7 +117,7 @@ Clever Cloud also provides, on request, [dedicated load balancers](/doc/network/
 ## Explore the documentation
 
 {{< cards >}}
-  {{< card link="/developers/doc/deploy" title="Deploy" subtitle="Applications, databases, storage and managed services" icon="rocket-launch" >}}
+  {{< card link="/developers/doc/deploy" title="Deploy" subtitle="Applications, databases, storage, services, and Kubernetes" icon="rocket-launch" >}}
   {{< card link="/developers/doc/manage" title="Manage applications" subtitle="Settings, environment variables, domains, scaling, and lifecycle" icon="cog-6-tooth" >}}
   {{< card link="/developers/doc/observability" title="Observability" subtitle="Logs, metrics, access logs, drains, and monitoring tools" icon="chart-bar" >}}
   {{< card link="/developers/doc/tools" title="Tools & Integrations" subtitle="Clever Tools, CI/CD, GitHub, GitLab and Terraform" icon="git" >}}

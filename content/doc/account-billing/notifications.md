@@ -2,7 +2,7 @@
 type: docs
 linkTitle: Notifications
 title: Notifications
-description: Learn how to customize notifications for account and deployment activity on Clever Cloud, service updates, and more on the PaaS service
+description: Receive Clever Cloud notifications by email, and send the events of your organisations, such as deployment results, to Slack or another service with webhooks
 keywords:
 - notification
 - webhook

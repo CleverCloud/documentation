@@ -3,7 +3,7 @@ type: docs
 weight: 20
 linkTitle: Deploy
 title: Deploy
-description: Deploy applications, databases, storage and managed services on Clever Cloud
+description: Deploy applications, databases, storage, services, and Kubernetes clusters on Clever Cloud
 keywords:
 - deploy
 - applications

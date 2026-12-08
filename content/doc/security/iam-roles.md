@@ -2,7 +2,7 @@
 type: docs
 linkTitle: IAM (Roles)
 title: Roles and organisations
-description: Discover how to manage organisations within your Clever Cloud account. This guide covers creation of organisations and roles in the PaaS platform
+description: Create organisations in your Clever Cloud account, add collaborators, and give them roles with the rights they need
 keywords:
 - roles
 - users

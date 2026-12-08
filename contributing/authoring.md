@@ -1,6 +1,6 @@
 # Authoring guide
 
-This guide explains how to add and maintain the repository content: pages, their metadata, shared content, examples, deployment guides, runtime pages, and changelog entries.
+This guide explains how to add and maintain the repository content: pages and their structure, their metadata, shared content, examples, deployment guides, runtime pages, and changelog entries.
 
 For the text itself, follow the [style guide](./style-guide.md). To check and submit your change, follow [CONTRIBUTING.md](../CONTRIBUTING.md).
 
@@ -19,6 +19,18 @@ Store a guide in the section that matches its subject, and add it to the section
 Link a new page from the pages that cover its subject or a related product, such as a network feature, and link them from it. When it documents a capability people look for, also [list it for AI agents](#list-a-product-for-ai-agents).
 
 Archetypes set `draft: true`, so regular builds exclude unfinished pages. Preview drafts locally with `hugo server --buildDrafts`. When the page is ready to publish, remove the `draft` field instead of setting it to `false`.
+
+## Organize the pages of a product
+
+Before you add, split, merge, or move the pages of a product, see how the documentation covers similar products, such as the other add-ons of its section, and follow their structure. [Pulsar](../content/doc/deploy/pulsar/) is an example: a main page, a page for a feature, and a page of code examples. If another structure serves readers better, explain why in the pull request. To change the structure of the site, [open an issue first](../CONTRIBUTING.md#propose-a-change).
+
+The main page of an add-on or a service gives what most readers need, in the order they need it. It explains what the product does, how to create it and connect to it, its daily use, and the limits that apply to the whole product, not those of one feature. When the product has other pages, the main page links to each where readers need it, and ends with Go Further cards. Runtime pages follow [their own structure](#write-a-runtime-page).
+
+Each other page covers one subject that some readers need, such as a feature, a tool, or an integration. Name it after its subject, not its format: avoid pages such as *Reference*, *Use cases*, or *FAQ*, which gather unrelated topics. A use case that relies on one feature goes next to it. Code examples in several languages, or a scenario across products, can get their own page, or a [deployment guide](#write-a-deployment-guide).
+
+Give each piece of information one place, because explanations repeated across pages drift apart. Another page can recall it in a sentence, with a link. When several pages must show the same content, use [shared content](#shared-content).
+
+To split or merge pages that are already published, follow [Move, merge, or remove a page](#move-merge-or-remove-a-page).
 
 ## Set the front matter
 
@@ -150,7 +162,7 @@ Add a term, its abbreviation, and its definition to [`data/en/termbase.yaml`](..
 
 When a product is in beta or in private access, show its status the same way everywhere:
 
-- A `> [!NOTE]` callout at the top of each of its pages, such as `> [!NOTE] Clever KMS is in private access`
+- A `> [!NOTE]` callout at the top of each of its pages, such as `> [!NOTE] Secret & Keys (KMS) is in private access`
 - The `tag` of every card that leads to this page, `Beta` or `Private access`
 - A badge next to an element of a page, such as a table row or an option, when only this element has a status
 

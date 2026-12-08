@@ -2,12 +2,12 @@
 
 This document explains how to propose, check, and submit a change to the Clever Cloud documentation, and how to review one. Human contributors and coding agents follow it, with the guides it links to:
 
-| To                                                                   | Read                                                |
-| -------------------------------------------------------------------- | --------------------------------------------------- |
-| Set up the project and preview the site                              | [README](./README.md)                               |
-| Write or rephrase content                                            | [Style guide](./contributing/style-guide.md)        |
-| Add or move a page, write examples, guides, or changelog entries     | [Authoring guide](./contributing/authoring.md)      |
-| Work as a coding agent                                               | [AGENTS.md](./AGENTS.md), then the guides above     |
+| To                                                                   | Read                                            |
+| -------------------------------------------------------------------- | ----------------------------------------------- |
+| Set up the project and preview the site                              | [README](./README.md)                           |
+| Write or rephrase content                                            | [Style guide](./contributing/style-guide.md)    |
+| Organize or move pages, write examples, guides, or changelog entries | [Authoring guide](./contributing/authoring.md)  |
+| Work as a coding agent                                               | [AGENTS.md](./AGENTS.md), then the guides above |
 
 ## Propose a change
 
@@ -19,7 +19,7 @@ The structure of this documentation aims to be as clear as possible for Clever C
 - Readers know why they're on a specific page
 - The site keeps a coherent and [intuitive design](https://www.figma.com/fr/resource-library/ui-design-principles/)
 
-Follow the established structure. To change it, open an issue first to discuss your proposal, or post it in the forum.
+Follow the established structure. To change the structure of the site, open an issue first to discuss your proposal, or post it in the forum. To organize the pages of a product, follow the [authoring guide](./contributing/authoring.md#organize-the-pages-of-a-product).
 
 Keep each pull request small: the quality of a review drops as the size of the change grows. Smaller pull requests simplify the review, and increase the chances of getting constructive feedback.
 
@@ -139,6 +139,8 @@ Check a suggestion against the code or with a test before you apply it, automate
 Review pull requests in a timely manner. A long review latency disappoints authors, causes merge conflicts in their branch, and hurts productivity and morale on both sides.
 
 Judge the work, not the author: the same review criteria apply to every contribution. When a pull request respects these guidelines and provides updated content, don't ask for changes for their own sake. Don't ask for them either for something imperfect that isn't a big deal.
+
+When a pull request adds, splits, merges, or moves pages, review its [structure](./contributing/authoring.md#organize-the-pages-of-a-product) against similar products, before its text.
 
 When you ask for a change, illustrate it with an example. Use GitHub's `suggestion` feature, so the author can commit it directly if they agree. Mistakes are fine: explain what's wrong, why, and how to improve it, and refer to these guidelines when a change breaks one of them.
 

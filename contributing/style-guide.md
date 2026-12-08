@@ -10,7 +10,7 @@ Don't assume prior knowledge: explain prerequisites and non-obvious behavior wit
 
 State the conditions of each behavior, such as a version, a configuration, or the order of services. Don't generalize from the case you tested. When you warn about a failure, tell when it happens, the message readers see, and how to avoid it.
 
-Base each claim on the code or a test: a README or design notes can lag behind the code, or describe an intent.
+Base each claim on the code or a test: a README or design notes can lag behind the code, or describe an intent. For another product, check its documentation or its code, not an article about it.
 
 Address readers directly, in the second person, and keep it simple: avoid jargon, complex sentences, and jokes. Don't use first-person pronouns, such as *I*, *me*, *my*, *we*, *us*, *our*, or *let's*. Changelog entries are the only exception to this rule: they can use *we*, *us*, and *our* to speak for Clever Cloud, never *I*, *me*, or *my*.
 
@@ -97,6 +97,8 @@ Choose the type from what readers risk if they skip the callout, not from how im
 - `[!CAUTION]` for a severe and irreversible consequence, such as the permanent deletion of data
 
 Keep `[!IMPORTANT]` and `[!CAUTION]` exceptional: most prerequisites belong in the text, and most risky actions in a `[!WARNING]`. A feature Docker applications don't support is a limit, so it goes in a `[!NOTE]`. When you rewrite a page, check the type of each callout it already has instead of carrying it over unchanged.
+
+Don't stack callouts, or start a section with one. Put what readers need to make a choice, such as an irreversible one, in the text.
 
 To fold a callout, add `-` after its type, or `+` to show it unfolded with a control to fold it. Fold the content only some readers need, such as a long list or a detailed explanation. The Markdown output of the page always shows it:
 

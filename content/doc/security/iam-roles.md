@@ -24,11 +24,11 @@ aliases:
 - /doc/security/iam
 ---
 
-In order to improve team collaboration between developers, accountants, managers and admins, we have introduced organisations. Each organisation has its own billing, leaning that you can create as much as orgnanization you'd like. Most use-cases include the billing separation of private and business applications, several businesses or business units (within one company, for instance).
+Organisations help developers, accountants, managers, and admins work together. Each organisation has its own billing, so you can create as many as you need: to separate private and business applications, several businesses, or the units of a company.
 
-Once you create an organisation, you can add collaborators and assign them [roles](#roles-and-privileges) which gives them rights.
+Once you create an organisation, add collaborators and give them [roles](#roles-and-privileges), which define their rights.
 
-Each organisation have its own identifier looking like `orga_xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx`.
+Each organisation has its own identifier, such as `orga_xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx`.
 
 ## Add an organisation
 

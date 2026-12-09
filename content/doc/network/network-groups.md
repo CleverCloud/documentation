@@ -67,7 +67,7 @@ In the Console, create a Network Group from the **Network Groups** menu of your 
 
 ```bash
 clever features enable ng
-clever ng create my-network --link app_xxx,postgresql_xxx --description "Production services" --tags production
+clever ng create my-network --link app_xxx,postgresql_xxx --description "Production services" --tag production
 ```
 
 An application ID starts with `app_`, the real ID of an add-on with the name of its provider, such as `postgresql_`. The Console shows it in the information of the add-on. To manage the groups of an organisation, add `--org` with its ID or name to the commands of Clever Tools.

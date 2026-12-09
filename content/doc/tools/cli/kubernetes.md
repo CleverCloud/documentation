@@ -65,7 +65,7 @@ clever k8s create myCluster --org platform-team \
   --topology dedicated_compute --flavor S --replication-factor 3 \
   --cluster-version 1.36 \
   --description "Production cluster" \
-  --tag env:prod,team:platform \
+  --tag env:prod --tag team:platform \
   --autoscaling \
   --persistent-storage \
   --nodegroup M:3
@@ -80,6 +80,12 @@ List the Kubernetes clusters of the active organisation:
 ```bash
 clever k8s list
 clever k8s list --format json
+```
+
+Add `--tag` to only list the clusters with this tag, and repeat it to require several tags:
+
+```bash
+clever k8s list --tag env:prod --tag team:platform
 ```
 
 Get full details for one cluster (topology, features, node groups, load balancers, storage usage). The first form resolves a cluster by name when unambiguous; the second targets a specific cluster by ID:
@@ -102,23 +108,30 @@ The human format shows topology and feature state in a single table, with extra 
 │ Topology           │ 'DEDICATED_COMPUTE (S, rf=3)'           │
 │ Autoscaling        │ 'enabled'                               │
 │ Persistent storage │ 'enabled'                               │
-│ Tags               │ 'env:prod, team:platform'               │
+│ Tags               │ '"env:prod", "team:platform"'           │
 │ Description        │ 'Production cluster'                    │
 └────────────────────┴─────────────────────────────────────────┘
 ```
 
 ## Update cluster metadata
 
-Rename the cluster, change its description or tags, and toggle autoscaling without redeploying. Pass at least one of `--name`, `--description`, `--tag`, `--autoscaling` or `--disable-autoscaling`. The `--autoscaling` and `--disable-autoscaling` flags are mutually exclusive:
+Rename the cluster, change its description, and toggle autoscaling without redeploying. Pass at least one of `--name`, `--description`, `--autoscaling` or `--disable-autoscaling`. The `--autoscaling` and `--disable-autoscaling` flags are mutually exclusive:
 
 ```bash
-clever k8s update myCluster --description "Production cluster, EU" --tag env:prod,team:platform
+clever k8s update myCluster --description "Production cluster, EU"
 clever k8s update myCluster --name myCluster-eu
 clever k8s update myCluster --autoscaling
 clever k8s update myCluster --disable-autoscaling
 ```
 
-Updating `--tag` replaces the full list of tags. Pass an empty value to clear them.
+To change the tags of a cluster, enable the `tags` feature, then use `clever tags` with the ID of the cluster:
+
+```bash
+clever features enable tags
+clever tags add kubernetes_id env:staging
+clever tags remove kubernetes_id env:prod
+clever tags remove-all kubernetes_id --yes
+```
 
 ## Add persistent storage
 

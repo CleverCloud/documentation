@@ -55,7 +55,7 @@ clever ng create myNG --link app_xxx,postgresql_xxx
 You can add a description and tags:
 
 ```console
-clever ng create myNG --description "My first NG" --tags test,ng
+clever ng create myNG --description "My first NG" --tag test --tag ng
 ```
 
 ## Delete Network Groups
@@ -81,7 +81,13 @@ clever ng
 └─────────┴────────┴──────────-┴───────────────┴─────────┴───────┘
 ```
 
-A `json` formatted output is available with the `--format/-F json` option.
+A `json` formatted output is available with the `--format/-F json` option. Add `--tag` to only list the Network Groups with this tag, and repeat it to require several tags. `clever tags` lists the tags of a group, which only its creation sets:
+
+```console
+clever ng --tag test
+clever features enable tags
+clever tags list ng_xxx
+```
 
 ## (Un)Link a resource to a Network Group
 

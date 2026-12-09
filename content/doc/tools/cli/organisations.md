@@ -116,6 +116,26 @@ clever members update my-organisation giulia.rossi@example.com --role manager
 clever members update my-organisation user_00000000-0000-4000-8000-000000000101 --role developer
 ```
 
+## Tag members
+
+Tags [restrict what a Manager or a Developer sees](/doc/security/iam-roles/#restrict-members-with-tags): once tagged, they only see the resources with one of their tags. Only an Admin can set these tags, with `clever members tags`, which takes the email or the ID of the member and requires the experimental `tags` feature:
+
+```bash
+clever features enable tags
+clever members tags add my-organisation giulia.rossi@example.com env:staging
+clever members tags list my-organisation giulia.rossi@example.com
+clever members tags remove my-organisation giulia.rossi@example.com env:staging
+clever members tags remove-all my-organisation giulia.rossi@example.com --yes
+```
+
+`remove-all` asks for confirmation, which `--yes` skips, and requires `--yes` without a terminal.
+
+`clever members list` shows a `TAGS` column in its human output when a member has tags, and a `tags` field for each member in its JSON output. Add `--tag` to only list the members with this tag, and repeat it to require several tags:
+
+```bash
+clever members list my-organisation --tag env:staging
+```
+
 ## Remove a member or leave an organisation
 
 `clever members remove` removes a member, by email or by ID, after a confirmation. Add `--yes` to skip it, which a script requires:

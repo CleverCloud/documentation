@@ -10,6 +10,7 @@ keywords:
 - manage
 - deployment
 - scaling
+- tags
 aliases:
 - /doc/manage/cli/applications
 - /clever-tools/create
@@ -133,6 +134,27 @@ To list all applications across all organisations you have access to, you can us
 ```console
 clever applications list -F json
 clever applications list --org ORG_ID_OR_NAME
+```
+
+## tags
+
+The Console groups `project:` tags in its sidebar, and tags on a Manager or a Developer [restrict what they see](/doc/security/iam-roles/#restrict-members-with-tags). Enable the experimental `tags` feature first. `clever create` sets the tags of a new application with `--tag`, and `clever applications list` filters on them:
+
+```console
+clever features enable tags
+clever create -t node my-application --tag env:staging --tag team:web
+clever applications list --tag env:staging --tag team:web
+```
+
+Repeat `--tag` to set several tags or, in a list, to keep the applications with all of them, in both output formats.
+
+`clever tags` changes the tags of an existing resource, which it finds from its ID: an application, an add-on, a Kubernetes cluster, or a Network Group. You can only list the tags of a Network Group. On an application or an add-on, adding a tag already there or removing a missing one succeeds, which suits CI/CD pipelines. On an SFTP application, these commands also change the tags of its FS Bucket add-on:
+
+```console
+clever tags list app_xxx
+clever tags remove app_xxx env:staging
+clever tags add app_xxx env:prod
+clever tags remove-all app_xxx --yes
 ```
 
 ## delete

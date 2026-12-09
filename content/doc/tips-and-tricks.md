@@ -26,7 +26,9 @@ The [Clever Cloud Console](https://console.clever-cloud.com) is where you manage
 
 ### Group your resources by project
 
-Working on several projects in the same organisation? Add a `project:` tag to your applications and add-ons, such as `project:billing`, and they move to a sidebar section named after the project. You edit the tags of an application from its information page, and those of an add-on from its settings. Hover a project section and click its star to pin it to the top of the sidebar. The Console saves your filter, collapsed sections, and starred projects in your account, so you find your sidebar as you left it on any device.
+Working on several projects in the same organisation? Add a `project:` tag to your applications and add-ons, such as `project:billing`, and they move to a sidebar section named after the project. You edit the tags of an application from its information page, and those of an add-on from its settings. [Clever Tools](/doc/tools/cli/applications/#tags) edits both, and filters its lists of applications and add-ons by tag.
+
+Hover a project section in the sidebar and click its star to pin it to the top of the sidebar. The Console saves your filter, collapsed sections, and starred projects in your account, so you find your sidebar as you left it on any device.
 
 ### Filter the sidebar like a pro
 

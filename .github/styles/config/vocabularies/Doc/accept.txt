@@ -154,6 +154,7 @@ pico
 plaintexts?
 Plug'n'Play
 pnpm
+polyfills?
 Poppler
 precompile
 precompiled

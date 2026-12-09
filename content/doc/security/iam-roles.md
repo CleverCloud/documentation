@@ -68,7 +68,7 @@ clever members tags add my-organisation giulia.rossi@example.com env:staging
 A resource a tagged member creates gets their tag. With several tags, they give one of them at creation, or the request fails:
 
 ```bash
-clever create -t node my-application --tag env:staging
+clever create -t node my-application --org my-organisation --tag env:staging
 ```
 
 On an existing resource, they only add or remove their own tags, and never the last one that gives them access.

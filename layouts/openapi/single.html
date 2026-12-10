@@ -3,7 +3,7 @@
   <div id="swagger-ui"></div>
 </div>
 
-{{- /* Swagger UI 5.33.0, vendored from the swagger-ui-dist package in assets/vendor/swagger-ui */ -}}
+{{- /* Swagger UI 5.36.0, vendored from the swagger-ui-dist package in assets/vendor/swagger-ui */ -}}
 {{- $swaggerUiBundle := resources.Get "vendor/swagger-ui/swagger-ui-bundle.js" | fingerprint }}
 {{- $swaggerUiPreset := resources.Get "vendor/swagger-ui/swagger-ui-standalone-preset.js" | fingerprint }}
 <script src="{{ $swaggerUiBundle.RelPermalink }}" integrity="{{ $swaggerUiBundle.Data.Integrity }}"></script>

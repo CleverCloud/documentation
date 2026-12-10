@@ -57,7 +57,7 @@
   <link href="{{ $customCss.RelPermalink }}" rel="stylesheet" />
   {{- end }}
 
-  {{- /* Swagger UI 5.33.0, vendored from the swagger-ui-dist package in assets/vendor/swagger-ui */ -}}
+  {{- /* Swagger UI 5.36.0, vendored from the swagger-ui-dist package in assets/vendor/swagger-ui */ -}}
   {{- $swaggerUiCss := resources.Get "vendor/swagger-ui/swagger-ui.css" | fingerprint }}
   <link href="{{ $swaggerUiCss.RelPermalink }}" rel="stylesheet" integrity="{{ $swaggerUiCss.Data.Integrity }}" />
   {{- /* Layout and dark theme overrides, loaded after swagger-ui.css */ -}}

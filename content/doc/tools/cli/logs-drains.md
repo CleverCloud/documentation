@@ -49,7 +49,7 @@ Clever Tools disables colors when its output isn't a terminal, as in a pipe. Add
 clever logs --since 15m --until now --color true | less -R
 ```
 
-Log messages can contain ANSI codes, which set colors, move the cursor, or clear a line. In the `human` format, Clever Tools removes them when colors are disabled, with `--no-color`, a non-empty `NO_COLOR`, or an output that isn't a terminal. The `json` and `json-stream` formats keep messages as your application wrote them, unless you add `--strip-ansi`, which removes these codes in any format:
+Log messages can contain ANSI codes, which set colors, move the cursor, or clear a line. In the `human` format, Clever Tools removes them when [colors are disabled](/doc/tools/cli/#basic-commands), for example with `--no-color` or when the output isn't a terminal. The `json` and `json-stream` formats keep messages as your application wrote them, unless you add `--strip-ansi`, which removes these codes in any format:
 
 ```bash
 clever logs --since 1h --until now --format json --strip-ansi > logs.json

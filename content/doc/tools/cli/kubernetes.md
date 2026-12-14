@@ -184,7 +184,7 @@ clever k8s quota --org platform-team -F json
 
 ## Cluster version
 
-Report the installed Kubernetes version of a cluster, and offer an interactive upgrade prompt when an upgrade is available:
+Report the installed Kubernetes version of a cluster, and offer an interactive upgrade prompt when an upgrade is available. When `AI_AGENT` [names an AI agent](/doc/ai-llms/#ai-agent), the command prints the upgrade command instead:
 
 ```bash
 clever k8s version myCluster

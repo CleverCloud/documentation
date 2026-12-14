@@ -76,10 +76,17 @@ clever
 clever help
 ```
 
-For each of them, you can add these parameters:
+`clever help <command>`, or `--help` after a command, shows its arguments and options. Add `--format json` to get them as JSON, with their type, their default value, and their accepted values when known:
+
+```bash
+clever help env set
+clever env set --help --format json
+```
+
+You can add these parameters to each command:
 
 ```text
-[--help, -?]            Display help about this program (default: false)
+[--help, -?]            Display help about this program, as JSON with --format json (default: false)
 [--version, -V]         Display the version of this program (default: false)
 [--color]               Choose whether to print colors or not. You can also use --no-color (default: true)
 [--update-notifier]     Choose whether to use update notifier or not. You can also use --no-update-notifier (default: true)
@@ -89,7 +96,9 @@ For each of them, you can add these parameters:
 > [!TIP]
 > For commands returning a list of items, you can use `--format json` or `-F json` to get a JSON output.
 
-Clever Tools disables colors when its output isn't a terminal, such as a pipe or a redirection, or when `NO_COLOR` holds a non-empty value. To keep them anyway, for example to read logs in a pager, use `--color true` or set `FORCE_COLOR=1`. `--color` and `--no-color` take precedence over `FORCE_COLOR`, and `FORCE_COLOR=0` disables colors. When colors are disabled, the update notifier doesn't use them either:
+Clever Tools disables colors when its output isn't a terminal, such as a pipe or a redirection, when `NO_COLOR` holds a non-empty value, or when `AI_AGENT` [names an AI agent](/doc/ai-llms/#ai-agent). When colors are disabled, the update notifier doesn't use them either.
+
+To keep them, for example to read logs in a pager, use `--color true` or `FORCE_COLOR=1`, which prevail over the cases above. `--color` and `--no-color` take precedence over `FORCE_COLOR`, and `FORCE_COLOR=0` disables colors:
 
 ```bash
 clever logs --color true | less -R
@@ -202,6 +211,12 @@ To get information about how to use an experimental feature, use:
 
 ```console
 clever features info theFeature
+```
+
+When a command or an option needs an experimental feature you didn't enable, Clever Tools names the feature to enable:
+
+```text
+clever k8s is an experimental command, enable it with: clever features enable k8s
 ```
 
 A feature can also graduate to stable and become enabled by default, while you can still disable it. Since Clever Tools 5.0.0, it's the case of `system-git`, which makes Git operations use the `git` installed on your system instead of a pure JavaScript implementation. Disable it if `git` isn't available in your `PATH`:

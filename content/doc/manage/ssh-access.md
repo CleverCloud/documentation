@@ -43,7 +43,7 @@ clever ssh --app my-api
 
 The session opens as the `bas` user, in `/home/bas`, with your environment variables loaded. The files of your application are in `$APP_HOME`, that is `/home/bas/<app_id>`. [Docker applications](#docker-applications) work differently.
 
-When several instances run, Clever Tools asks which one to connect to. In a script, without an interactive terminal, it lists them and fails instead. To choose upfront, set `--instance` to an instance number, an instance ID, or `any`:
+When several instances run, Clever Tools asks which one to connect to. In a script, without an interactive terminal, or when `AI_AGENT` [names an AI agent](/doc/ai-llms/#ai-agent), it lists them and fails instead. To choose, set `--instance` to an instance number, an instance ID, or `any`:
 
 ```bash
 clever ssh --instance 1
@@ -159,7 +159,8 @@ Start from the message you get:
 
 | Message                                                                  | Possible causes and fixes                                                                                                                                                                                                   |
 | ------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Multiple instances are running, pick one with --instance`               | Several instances run and the terminal isn't interactive. Set `--instance`                                                                                                                                                  |
+| `Host key verification failed`                                           | An AI agent runs the command, and `ssh` doesn't know the key of the gateway. Run `clever ssh` once in your own terminal to accept it                                                                                        |
+| `Multiple instances are running, pick one with --instance`               | Several instances run, and the terminal isn't interactive or `AI_AGENT` names an AI agent. Set `--instance`                                                                                                                 |
 | `No running instances found for this application`                        | The application doesn't run. Check its state with `clever status`, then start or deploy it                                                                                                                                  |
 | `Permission denied (publickey…)`                                         | `ssh` offered no key registered on a Clever Cloud account: the key file is missing, isn't loaded in your agent, or [isn't on your account](/doc/account-billing/ssh-keys/)                                                  |
 | `The specified instance does not exist` or `no instances you can ssh to` | The ID is wrong or no longer exists, after a redeployment for example, or the key `ssh` offered belongs to an account that can't reach this application. Check the ID with `clever instances`, then the account of your key |

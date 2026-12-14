@@ -923,7 +923,14 @@ app-name                                Application name (current directory name
 **Usage**
 
 ```console
-clever curl
+clever curl <url> [<curl-options>]
+```
+
+**Arguments**
+
+```console
+url             URL of Clever Cloud's API to query
+curl-options    Any options of curl, before or after the URL (e.g. -X POST, see curl --help) (optional)
 ```
 
 ## database
@@ -1924,6 +1931,8 @@ variable-value                 Value of the environment variable
 
 **Since:** 5.6.0
 
+**Experimental:** run `clever features enable es` first, the command is unknown to the CLI until then
+
 **Usage**
 
 ```console
@@ -1935,6 +1944,8 @@ clever es
 **Description:** Create an Elasticsearch cluster
 
 **Since:** 5.6.0
+
+**Experimental:** run `clever features enable es` first, the command is unknown to the CLI until then
 
 **Usage**
 
@@ -1965,6 +1976,8 @@ cluster-name                            Elasticsearch cluster name
 
 **Since:** 5.6.0
 
+**Experimental:** run `clever features enable es` first, the command is unknown to the CLI until then
+
 **Usage**
 
 ```console
@@ -1989,6 +2002,8 @@ cluster-id|cluster-name                 Elasticsearch cluster ID or name
 **Description:** Get information about an Elasticsearch cluster
 
 **Since:** 5.6.0
+
+**Experimental:** run `clever features enable es` first, the command is unknown to the CLI until then
 
 **Usage**
 
@@ -2015,6 +2030,8 @@ cluster-id|cluster-name                 Elasticsearch cluster ID or name
 **Description:** List Elasticsearch clusters
 
 **Since:** 5.6.0
+
+**Experimental:** run `clever features enable es` first, the command is unknown to the CLI until then
 
 **Usage**
 
@@ -2128,7 +2145,19 @@ clever features list [options]
 **Usage**
 
 ```console
-clever help
+clever help [<command>] [options]
+```
+
+**Arguments**
+
+```console
+command                  Command to get the help of, followed by its subcommands if any (e.g. env set) (optional)
+```
+
+**Options**
+
+```console
+-F, --format <format>    Output format (human, json) (default: human)
 ```
 
 ## instances
@@ -2162,6 +2191,8 @@ clever instances [options]
 
 **Since:** 4.3.0
 
+**Experimental:** run `clever features enable k8s` first, the command is unknown to the CLI until then
+
 **Usage**
 
 ```console
@@ -2173,6 +2204,8 @@ clever k8s
 **Description:** Show recent deployment events of a Kubernetes cluster
 
 **Since:** 4.9.0
+
+**Experimental:** run `clever features enable k8s` first, the command is unknown to the CLI until then
 
 **Usage**
 
@@ -2200,6 +2233,8 @@ cluster-id|cluster-name                 Kubernetes cluster ID or name
 
 **Since:** 4.3.0
 
+**Experimental:** run `clever features enable k8s` first, the command is unknown to the CLI until then
+
 **Usage**
 
 ```console
@@ -2223,6 +2258,8 @@ cluster-id|cluster-name                 Kubernetes cluster ID or name
 **Description:** Create a Kubernetes cluster
 
 **Since:** 4.3.0
+
+**Experimental:** run `clever features enable k8s` first, the command is unknown to the CLI until then
 
 **Usage**
 
@@ -2259,6 +2296,8 @@ cluster-name                                     Kubernetes cluster name
 
 **Since:** 4.3.0
 
+**Experimental:** run `clever features enable k8s` first, the command is unknown to the CLI until then
+
 **Usage**
 
 ```console
@@ -2283,6 +2322,8 @@ cluster-id|cluster-name                 Kubernetes cluster ID or name
 **Description:** Get information about a Kubernetes cluster
 
 **Since:** 4.3.0
+
+**Experimental:** run `clever features enable k8s` first, the command is unknown to the CLI until then
 
 **Usage**
 
@@ -2309,6 +2350,8 @@ cluster-id|cluster-name                 Kubernetes cluster ID or name
 
 **Since:** 4.3.0
 
+**Experimental:** run `clever features enable k8s` first, the command is unknown to the CLI until then
+
 **Usage**
 
 ```console
@@ -2333,6 +2376,8 @@ cluster-id|cluster-name                 Kubernetes cluster ID or name
 
 **Since:** 4.3.0
 
+**Experimental:** run `clever features enable k8s` first, the command is unknown to the CLI until then
+
 **Usage**
 
 ```console
@@ -2353,6 +2398,8 @@ clever k8s list [options]
 
 **Since:** 4.9.0
 
+**Experimental:** run `clever features enable k8s` first, the command is unknown to the CLI until then
+
 **Usage**
 
 ```console
@@ -2364,6 +2411,8 @@ clever k8s nodegroups
 **Description:** Create a node group on a Kubernetes cluster
 
 **Since:** 4.9.0
+
+**Experimental:** run `clever features enable k8s` first, the command is unknown to the CLI until then
 
 **Usage**
 
@@ -2396,6 +2445,8 @@ flavor:count                            Node group flavor and target node count 
 
 **Since:** 4.9.0
 
+**Experimental:** run `clever features enable k8s` first, the command is unknown to the CLI until then
+
 **Usage**
 
 ```console
@@ -2421,6 +2472,8 @@ nodegroup-id|nodegroup-name             Kubernetes node group ID or name
 **Description:** Get information about a Kubernetes node group
 
 **Since:** 4.9.0
+
+**Experimental:** run `clever features enable k8s` first, the command is unknown to the CLI until then
 
 **Usage**
 
@@ -2448,6 +2501,8 @@ nodegroup-id|nodegroup-name             Kubernetes node group ID or name
 
 **Since:** 4.9.0
 
+**Experimental:** run `clever features enable k8s` first, the command is unknown to the CLI until then
+
 **Usage**
 
 ```console
@@ -2472,6 +2527,8 @@ cluster-id|cluster-name                 Kubernetes cluster ID or name
 **Description:** Update a node group on a Kubernetes cluster
 
 **Since:** 4.9.0
+
+**Experimental:** run `clever features enable k8s` first, the command is unknown to the CLI until then
 
 **Usage**
 
@@ -2505,6 +2562,8 @@ nodegroup-id|nodegroup-name             Kubernetes node group ID or name
 
 **Since:** 4.9.0
 
+**Experimental:** run `clever features enable k8s` first, the command is unknown to the CLI until then
+
 **Usage**
 
 ```console
@@ -2523,6 +2582,8 @@ clever k8s quota [options]
 **Description:** Update a Kubernetes cluster metadata or features
 
 **Since:** 4.9.0
+
+**Experimental:** run `clever features enable k8s` first, the command is unknown to the CLI until then
 
 **Usage**
 
@@ -2552,6 +2613,8 @@ cluster-id|cluster-name                 Kubernetes cluster ID or name
 
 **Since:** 4.9.0
 
+**Experimental:** run `clever features enable k8s` first, the command is unknown to the CLI until then
+
 **Usage**
 
 ```console
@@ -2576,6 +2639,8 @@ cluster-id|cluster-name                 Kubernetes cluster ID or name
 **Description:** Check a Kubernetes cluster deployed version
 
 **Since:** 4.9.0
+
+**Experimental:** run `clever features enable k8s` first, the command is unknown to the CLI until then
 
 **Usage**
 
@@ -2602,6 +2667,8 @@ cluster-id|cluster-name                 Kubernetes cluster ID or name
 
 **Since:** 4.9.0
 
+**Experimental:** run `clever features enable k8s` first, the command is unknown to the CLI until then
+
 **Usage**
 
 ```console
@@ -2627,6 +2694,8 @@ cluster-id|cluster-name                 Kubernetes cluster ID or name
 
 **Since:** 3.13.0
 
+**Experimental:** run `clever features enable operators` first, the command is unknown to the CLI until then
+
 **Usage**
 
 ```console
@@ -2644,6 +2713,8 @@ clever keycloak [options]
 **Description:** Unlink Keycloak from its Network Group
 
 **Since:** 3.13.0
+
+**Experimental:** run `clever features enable operators` first, the command is unknown to the CLI until then
 
 **Usage**
 
@@ -2663,6 +2734,8 @@ addon-id|addon-name    Add-on ID (or name, if unambiguous)
 
 **Since:** 3.13.0
 
+**Experimental:** run `clever features enable operators` first, the command is unknown to the CLI until then
+
 **Usage**
 
 ```console
@@ -2680,6 +2753,8 @@ addon-id|addon-name    Add-on ID (or name, if unambiguous)
 **Description:** Get information about a deployed Keycloak
 
 **Since:** 3.13.0
+
+**Experimental:** run `clever features enable operators` first, the command is unknown to the CLI until then
 
 **Usage**
 
@@ -2705,6 +2780,8 @@ addon-id|addon-name      Add-on ID (or name, if unambiguous)
 
 **Since:** 3.13.0
 
+**Experimental:** run `clever features enable operators` first, the command is unknown to the CLI until then
+
 **Usage**
 
 ```console
@@ -2722,6 +2799,8 @@ addon-id|addon-name    Add-on ID (or name, if unambiguous)
 **Description:** Open the Keycloak application logs in Clever Cloud Console
 
 **Since:** 3.13.0
+
+**Experimental:** run `clever features enable operators` first, the command is unknown to the CLI until then
 
 **Usage**
 
@@ -2741,6 +2820,8 @@ addon-id|addon-name    Add-on ID (or name, if unambiguous)
 
 **Since:** 3.13.0
 
+**Experimental:** run `clever features enable operators` first, the command is unknown to the CLI until then
+
 **Usage**
 
 ```console
@@ -2758,6 +2839,8 @@ addon-id|addon-name    Add-on ID (or name, if unambiguous)
 **Description:** Rebuild Keycloak
 
 **Since:** 3.13.0
+
+**Experimental:** run `clever features enable operators` first, the command is unknown to the CLI until then
 
 **Usage**
 
@@ -2777,6 +2860,8 @@ addon-id|addon-name    Add-on ID (or name, if unambiguous)
 
 **Since:** 3.13.0
 
+**Experimental:** run `clever features enable operators` first, the command is unknown to the CLI until then
+
 **Usage**
 
 ```console
@@ -2794,6 +2879,8 @@ addon-id|addon-name    Add-on ID (or name, if unambiguous)
 **Description:** Check Keycloak deployed version
 
 **Since:** 3.13.0
+
+**Experimental:** run `clever features enable operators` first, the command is unknown to the CLI until then
 
 **Usage**
 
@@ -2819,6 +2906,8 @@ addon-id|addon-name      Add-on ID (or name, if unambiguous)
 
 **Since:** 3.13.0
 
+**Experimental:** run `clever features enable operators` first, the command is unknown to the CLI until then
+
 **Usage**
 
 ```console
@@ -2842,6 +2931,8 @@ addon-id|addon-name      Add-on ID (or name, if unambiguous)
 **Description:** Update Keycloak deployed version
 
 **Since:** 3.13.0
+
+**Experimental:** run `clever features enable operators` first, the command is unknown to the CLI until then
 
 **Usage**
 
@@ -3006,6 +3097,8 @@ app-alias    Application alias
 
 **Since:** 3.13.0
 
+**Experimental:** run `clever features enable operators` first, the command is unknown to the CLI until then
+
 **Usage**
 
 ```console
@@ -3023,6 +3116,8 @@ clever matomo [options]
 **Description:** Get information about a deployed Matomo
 
 **Since:** 3.13.0
+
+**Experimental:** run `clever features enable operators` first, the command is unknown to the CLI until then
 
 **Usage**
 
@@ -3048,6 +3143,8 @@ addon-id|addon-name      Add-on ID (or name, if unambiguous)
 
 **Since:** 3.13.0
 
+**Experimental:** run `clever features enable operators` first, the command is unknown to the CLI until then
+
 **Usage**
 
 ```console
@@ -3065,6 +3162,8 @@ addon-id|addon-name    Add-on ID (or name, if unambiguous)
 **Description:** Open the Matomo application logs in Clever Cloud Console
 
 **Since:** 3.13.0
+
+**Experimental:** run `clever features enable operators` first, the command is unknown to the CLI until then
 
 **Usage**
 
@@ -3084,6 +3183,8 @@ addon-id|addon-name    Add-on ID (or name, if unambiguous)
 
 **Since:** 3.13.0
 
+**Experimental:** run `clever features enable operators` first, the command is unknown to the CLI until then
+
 **Usage**
 
 ```console
@@ -3102,6 +3203,8 @@ addon-id|addon-name    Add-on ID (or name, if unambiguous)
 
 **Since:** 3.13.0
 
+**Experimental:** run `clever features enable operators` first, the command is unknown to the CLI until then
+
 **Usage**
 
 ```console
@@ -3119,6 +3222,8 @@ addon-id|addon-name    Add-on ID (or name, if unambiguous)
 **Description:** Restart Matomo
 
 **Since:** 3.13.0
+
+**Experimental:** run `clever features enable operators` first, the command is unknown to the CLI until then
 
 **Usage**
 
@@ -3227,6 +3332,8 @@ member-id|email    Member ID (user_...) or email address
 
 **Since:** 5.6.0
 
+**Experimental:** run `clever features enable tags` first, the command is unknown to the CLI until then
+
 **Usage**
 
 ```console
@@ -3238,6 +3345,8 @@ clever members tags
 **Description:** Add a tag to a member of an organisation, who then only sees the resources sharing one of its tags
 
 **Since:** 5.6.0
+
+**Experimental:** run `clever features enable tags` first, the command is unknown to the CLI until then
 
 **Usage**
 
@@ -3258,6 +3367,8 @@ tag                Tag
 **Description:** List the tags of a member of an organisation
 
 **Since:** 5.6.0
+
+**Experimental:** run `clever features enable tags` first, the command is unknown to the CLI until then
 
 **Usage**
 
@@ -3284,6 +3395,8 @@ member-id|email          Member ID (user_...) or email address
 
 **Since:** 5.6.0
 
+**Experimental:** run `clever features enable tags` first, the command is unknown to the CLI until then
+
 **Usage**
 
 ```console
@@ -3303,6 +3416,8 @@ tag                Tag
 **Description:** Remove all the tags of a member of an organisation, who then sees the whole organisation
 
 **Since:** 5.6.0
+
+**Experimental:** run `clever features enable tags` first, the command is unknown to the CLI until then
 
 **Usage**
 
@@ -3354,6 +3469,8 @@ member-id|email      Member ID (user_...) or email address
 
 **Since:** 3.13.0
 
+**Experimental:** run `clever features enable operators` first, the command is unknown to the CLI until then
+
 **Usage**
 
 ```console
@@ -3371,6 +3488,8 @@ clever metabase [options]
 **Description:** Get information about a deployed Metabase
 
 **Since:** 3.13.0
+
+**Experimental:** run `clever features enable operators` first, the command is unknown to the CLI until then
 
 **Usage**
 
@@ -3396,6 +3515,8 @@ addon-id|addon-name      Add-on ID (or name, if unambiguous)
 
 **Since:** 3.13.0
 
+**Experimental:** run `clever features enable operators` first, the command is unknown to the CLI until then
+
 **Usage**
 
 ```console
@@ -3413,6 +3534,8 @@ addon-id|addon-name    Add-on ID (or name, if unambiguous)
 **Description:** Open the Metabase application logs in Clever Cloud Console
 
 **Since:** 3.13.0
+
+**Experimental:** run `clever features enable operators` first, the command is unknown to the CLI until then
 
 **Usage**
 
@@ -3432,6 +3555,8 @@ addon-id|addon-name    Add-on ID (or name, if unambiguous)
 
 **Since:** 3.13.0
 
+**Experimental:** run `clever features enable operators` first, the command is unknown to the CLI until then
+
 **Usage**
 
 ```console
@@ -3449,6 +3574,8 @@ addon-id|addon-name    Add-on ID (or name, if unambiguous)
 **Description:** Rebuild Metabase
 
 **Since:** 3.13.0
+
+**Experimental:** run `clever features enable operators` first, the command is unknown to the CLI until then
 
 **Usage**
 
@@ -3468,6 +3595,8 @@ addon-id|addon-name    Add-on ID (or name, if unambiguous)
 
 **Since:** 3.13.0
 
+**Experimental:** run `clever features enable operators` first, the command is unknown to the CLI until then
+
 **Usage**
 
 ```console
@@ -3485,6 +3614,8 @@ addon-id|addon-name    Add-on ID (or name, if unambiguous)
 **Description:** Manage Metabase deployed version
 
 **Since:** 3.13.0
+
+**Experimental:** run `clever features enable operators` first, the command is unknown to the CLI until then
 
 **Usage**
 
@@ -3510,6 +3641,8 @@ addon-id|addon-name      Add-on ID (or name, if unambiguous)
 
 **Since:** 3.13.0
 
+**Experimental:** run `clever features enable operators` first, the command is unknown to the CLI until then
+
 **Usage**
 
 ```console
@@ -3533,6 +3666,8 @@ addon-id|addon-name      Add-on ID (or name, if unambiguous)
 **Description:** Update Metabase deployed version
 
 **Since:** 3.13.0
+
+**Experimental:** run `clever features enable operators` first, the command is unknown to the CLI until then
 
 **Usage**
 
@@ -3558,6 +3693,8 @@ addon-id|addon-name       Add-on ID (or name, if unambiguous)
 
 **Since:** 3.12.0
 
+**Experimental:** run `clever features enable ng` first, the command is unknown to the CLI until then
+
 **Usage**
 
 ```console
@@ -3577,6 +3714,8 @@ clever ng [options]
 **Description:** Create a Network Group
 
 **Since:** 3.12.0
+
+**Experimental:** run `clever features enable ng` first, the command is unknown to the CLI until then
 
 **Usage**
 
@@ -3605,6 +3744,8 @@ ng-label                                Network Group label
 
 **Since:** 3.12.0
 
+**Experimental:** run `clever features enable ng` first, the command is unknown to the CLI until then
+
 **Usage**
 
 ```console
@@ -3631,6 +3772,8 @@ public-key                              WireGuard public key of the external pee
 
 **Since:** 3.12.0
 
+**Experimental:** run `clever features enable ng` first, the command is unknown to the CLI until then
+
 **Usage**
 
 ```console
@@ -3654,6 +3797,8 @@ ng-id|ng-label                          Network Group ID or label
 **Description:** Delete an external peer from a Network Group
 
 **Since:** 3.12.0
+
+**Experimental:** run `clever features enable ng` first, the command is unknown to the CLI until then
 
 **Usage**
 
@@ -3679,6 +3824,8 @@ ng-id|ng-label                          Network Group ID or label
 **Description:** Get details about a Network Group, a member or a peer
 
 **Since:** 3.12.0
+
+**Experimental:** run `clever features enable ng` first, the command is unknown to the CLI until then
 
 **Usage**
 
@@ -3706,6 +3853,8 @@ id|label                                ID or Label of a Network Group, a member
 
 **Since:** 3.12.0
 
+**Experimental:** run `clever features enable ng` first, the command is unknown to the CLI until then
+
 **Usage**
 
 ```console
@@ -3730,6 +3879,8 @@ ng-id|ng-label                          Network Group ID or label
 **Description:** Link a resource by its ID (app_xxx, external_xxx, mysql_xxx, postgresql_xxx, redis_xxx, etc.) to a Network Group
 
 **Since:** 3.12.0
+
+**Experimental:** run `clever features enable ng` first, the command is unknown to the CLI until then
 
 **Usage**
 
@@ -3756,6 +3907,8 @@ ng-id|ng-label                          Network Group ID or label
 
 **Since:** 3.12.0
 
+**Experimental:** run `clever features enable ng` first, the command is unknown to the CLI until then
+
 **Usage**
 
 ```console
@@ -3781,6 +3934,8 @@ id|label                                ID or Label of a Network Group, a member
 **Description:** Unlink a resource by its ID (app_xxx, external_xxx, mysql_xxx, postgresql_xxx, redis_xxx, etc.) from a Network Group
 
 **Since:** 3.12.0
+
+**Experimental:** run `clever features enable ng` first, the command is unknown to the CLI until then
 
 **Usage**
 
@@ -4141,6 +4296,8 @@ org-id|org-name                        Organisation ID (or exact name, if unambi
 
 **Since:** 3.13.0
 
+**Experimental:** run `clever features enable operators` first, the command is unknown to the CLI until then
+
 **Usage**
 
 ```console
@@ -4158,6 +4315,8 @@ clever otoroshi [options]
 **Description:** Unlink Otoroshi from its Network Group
 
 **Since:** 3.13.0
+
+**Experimental:** run `clever features enable operators` first, the command is unknown to the CLI until then
 
 **Usage**
 
@@ -4177,6 +4336,8 @@ addon-id|addon-name    Add-on ID (or name, if unambiguous)
 
 **Since:** 3.13.0
 
+**Experimental:** run `clever features enable operators` first, the command is unknown to the CLI until then
+
 **Usage**
 
 ```console
@@ -4194,6 +4355,8 @@ addon-id|addon-name    Add-on ID (or name, if unambiguous)
 **Description:** Get information about a deployed Otoroshi
 
 **Since:** 3.13.0
+
+**Experimental:** run `clever features enable operators` first, the command is unknown to the CLI until then
 
 **Usage**
 
@@ -4219,6 +4382,8 @@ addon-id|addon-name      Add-on ID (or name, if unambiguous)
 
 **Since:** 4.4.0
 
+**Experimental:** run `clever features enable operators` first, the command is unknown to the CLI until then
+
 **Usage**
 
 ```console
@@ -4236,6 +4401,8 @@ addon-id|addon-name    Add-on ID (or name, if unambiguous)
 **Description:** Open the Otoroshi dashboard in Clever Cloud Console
 
 **Since:** 3.13.0
+
+**Experimental:** run `clever features enable operators` first, the command is unknown to the CLI until then
 
 **Usage**
 
@@ -4255,6 +4422,8 @@ addon-id|addon-name    Add-on ID (or name, if unambiguous)
 
 **Since:** 3.13.0
 
+**Experimental:** run `clever features enable operators` first, the command is unknown to the CLI until then
+
 **Usage**
 
 ```console
@@ -4272,6 +4441,8 @@ addon-id|addon-name    Add-on ID (or name, if unambiguous)
 **Description:** Open the Otoroshi Swagger UI in your browser
 
 **Since:** 4.9.0
+
+**Experimental:** run `clever features enable operators` first, the command is unknown to the CLI until then
 
 **Usage**
 
@@ -4291,6 +4462,8 @@ addon-id|addon-name    Add-on ID (or name, if unambiguous)
 
 **Since:** 3.13.0
 
+**Experimental:** run `clever features enable operators` first, the command is unknown to the CLI until then
+
 **Usage**
 
 ```console
@@ -4308,6 +4481,8 @@ addon-id|addon-name    Add-on ID (or name, if unambiguous)
 **Description:** Rebuild Otoroshi
 
 **Since:** 3.13.0
+
+**Experimental:** run `clever features enable operators` first, the command is unknown to the CLI until then
 
 **Usage**
 
@@ -4327,6 +4502,8 @@ addon-id|addon-name    Add-on ID (or name, if unambiguous)
 
 **Since:** 3.13.0
 
+**Experimental:** run `clever features enable operators` first, the command is unknown to the CLI until then
+
 **Usage**
 
 ```console
@@ -4344,6 +4521,8 @@ addon-id|addon-name    Add-on ID (or name, if unambiguous)
 **Description:** Manage Otoroshi deployed version
 
 **Since:** 3.13.0
+
+**Experimental:** run `clever features enable operators` first, the command is unknown to the CLI until then
 
 **Usage**
 
@@ -4369,6 +4548,8 @@ addon-id|addon-name      Add-on ID (or name, if unambiguous)
 
 **Since:** 3.13.0
 
+**Experimental:** run `clever features enable operators` first, the command is unknown to the CLI until then
+
 **Usage**
 
 ```console
@@ -4392,6 +4573,8 @@ addon-id|addon-name      Add-on ID (or name, if unambiguous)
 **Description:** Update Otoroshi deployed version
 
 **Since:** 3.13.0
+
+**Experimental:** run `clever features enable operators` first, the command is unknown to the CLI until then
 
 **Usage**
 
@@ -4918,6 +5101,8 @@ clever stop [options]
 
 **Since:** 5.6.0
 
+**Experimental:** run `clever features enable tags` first, the command is unknown to the CLI until then
+
 **Usage**
 
 ```console
@@ -4929,6 +5114,8 @@ clever tags
 **Description:** Add a tag to a resource (and to the FS bucket add-on of an SFTP application)
 
 **Since:** 5.6.0
+
+**Experimental:** run `clever features enable tags` first, the command is unknown to the CLI until then
 
 **Usage**
 
@@ -4948,6 +5135,8 @@ tag            Tag
 **Description:** List the tags of a resource
 
 **Since:** 5.6.0
+
+**Experimental:** run `clever features enable tags` first, the command is unknown to the CLI until then
 
 **Usage**
 
@@ -4973,6 +5162,8 @@ resource-id              Resource ID: application (app_xxx), add-on (addon_xxx o
 
 **Since:** 5.6.0
 
+**Experimental:** run `clever features enable tags` first, the command is unknown to the CLI until then
+
 **Usage**
 
 ```console
@@ -4991,6 +5182,8 @@ tag            Tag
 **Description:** Remove all the tags of a resource (and of the FS bucket add-on of an SFTP application)
 
 **Since:** 5.6.0
+
+**Experimental:** run `clever features enable tags` first, the command is unknown to the CLI until then
 
 **Usage**
 
@@ -5102,6 +5295,8 @@ port                           port identifying the TCP redirection
 
 **Since:** 5.3.0
 
+**Experimental:** run `clever features enable terraform` first, the command is unknown to the CLI until then
+
 **Usage**
 
 ```console
@@ -5113,6 +5308,8 @@ clever terraform
 **Description:** Generate terraform import file
 
 **Since:** 5.3.0
+
+**Experimental:** run `clever features enable terraform` first, the command is unknown to the CLI until then
 
 **Usage**
 

@@ -119,6 +119,8 @@ For an application that manages its own HTTP server, this example produces the f
 - Custom middleware listens on `8081`, forwards to Varnish on `8082`
 - Varnish listens on `8082`, forwards to the application on `9000`
 
+For a complete example, see [Caddy as IP Filter](/doc/manage/request-flow/caddy/).
+
 ## Environment variables reference
 
 | Name                           | Description                                                                                                    |
@@ -138,6 +140,7 @@ The message `Some software are not listening as expected: 9000` means the opposi
 - [Learn more about Varnish on Clever Cloud](/doc/manage/request-flow/varnish/)
 - [Learn more about Redirection.io on Clever Cloud](/doc/manage/request-flow/redirectionio/)
 - [Learn more about OAuth2 Proxy on Clever Cloud](/doc/manage/request-flow/oauth2-proxy/)
+- [Learn more about Caddy as IP Filter](/doc/manage/request-flow/caddy/)
 - [Learn more about the Otoroshi Challenge middleware](/doc/manage/request-flow/otoroshi-challenge/)
 - [Learn more about Otoroshi on Clever Cloud](/doc/deploy/services/otoroshi/)
 - [Learn more about Network Groups](/doc/network/network-groups/)

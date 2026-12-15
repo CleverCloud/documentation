@@ -24,6 +24,8 @@ aliases:
 
 MongoDB is an open source NoSQL document-oriented database. We provide these databases with daily backups and monitoring for both shared and dedicated plans.
 
+For code written for a more recent version of the MongoDB API, create a PostgreSQL add-on with [DocumentDB](/doc/deploy/databases/documentdb/). This open-source document database supports a large part of this API, and works with MongoDB drivers and tools, such as `mongosh`.
+
 ## Supported Versions
 
 In order to comply with [MongoDB Server Side Public License](https://www.mongodb.com/licensing/server-side-public-license), the version currently installed by the add-on is:

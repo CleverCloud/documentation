@@ -3,7 +3,7 @@
   <div id="swagger-ui"></div>
 </div>
 
-{{- /* Swagger UI 5.33.0, vendored from the swagger-ui-dist package in assets/vendor/swagger-ui */ -}}
+{{- /* Swagger UI 5.36.0, vendored from the swagger-ui-dist package in assets/vendor/swagger-ui */ -}}
 {{- $swaggerUiBundle := resources.Get "vendor/swagger-ui/swagger-ui-bundle.js" | fingerprint }}
 {{- $swaggerUiPreset := resources.Get "vendor/swagger-ui/swagger-ui-standalone-preset.js" | fingerprint }}
 <script src="{{ $swaggerUiBundle.RelPermalink }}" integrity="{{ $swaggerUiBundle.Data.Integrity }}"></script>
@@ -33,6 +33,22 @@
       {{ if .Params.swagger.showCommonExtensions }}config.showCommonExtensions = {{ .Params.swagger.showCommonExtensions }};{{ end }}
       {{ if .Params.swagger.defaultModelRendering }}config.defaultModelRendering = {{ .Params.swagger.defaultModelRendering | jsonify | safeJS }};{{ end }}
       {{ if .Params.swagger.url }}config.url = {{ .Params.swagger.url | jsonify | safeJS }};{{ end }}
+
+      // Swagger UI shows every declared tag as a section, even one without operations, such as
+      // an OpenAPI 3.2 group tag (`kind: nav`): hide those until it renders the tag tree
+      // (swagger-api/swagger-ui#10897).
+      config.plugins = [
+        () => ({
+          statePlugins: {
+            spec: {
+              wrapSelectors: {
+                taggedOperations: (taggedOperations) => (...args) =>
+                  taggedOperations(...args).filter((tag) => tag.get('operations').size > 0),
+              },
+            },
+          },
+        }),
+      ];
 
       window.ui = SwaggerUIBundle(config);
   };

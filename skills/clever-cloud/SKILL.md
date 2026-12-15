@@ -1,6 +1,6 @@
 ---
 name: clever-cloud
-description: Write code and configuration that run well on Clever Cloud, a Platform-as-a-Service (PaaS). Use when you create, change, or review an application hosted on Clever Cloud, or about to be, and the work touches its port, uploaded files, database connection or migrations, scheduled jobs, background workers, health check, build command, Dockerfile, or Cellar (S3) storage. Signs of such a project are a .clever.json file, a clevercloud/ folder, or variables starting with CC_, POSTGRESQL_ADDON_, or CELLAR_ADDON_. To run commands, such as a deployment, also use the clever-tools skill.
+description: Write code and configuration that run well on the Platform as a Service (PaaS) of Clever Cloud, a European cloud service provider (CSP). Use when you create, change, or review an application hosted on Clever Cloud, or about to be, and the work touches its port, uploaded files, database connection or migrations, scheduled jobs, background workers, health check, build command, Dockerfile, or Cellar (S3) storage. Signs of such a project are a .clever.json file, a clevercloud/ folder, or variables starting with CC_, POSTGRESQL_ADDON_, or CELLAR_ADDON_. To run commands, such as a deployment, also use the clever-tools skill.
 license: Apache-2.0
 metadata:
   author: CleverCloud

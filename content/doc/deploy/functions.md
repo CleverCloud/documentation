@@ -111,12 +111,12 @@ To check if you have access to Clever Functions for your organisation, run the f
 
 ```bash
 clever features enable functions
-clever kms --org <your_org_id>
+clever functions --org <your_org_id>
 ```
 
 ## Create a Function
 
-Create a new Function in your organization using `cleverctl`:
+Create a new Function in your organization using `clever`:
 
 ```bash
 clever functions create --org <your_org_id>
@@ -175,10 +175,10 @@ Functions receive data from `stdin` and send data through `stdout`. In debug mod
 clever functions deploy list <function_id> --org <your_org_id>
 
 # Remove a specific deployment while keeping the Function:
-cleverctl functions deploy delete <function_id> <deployment_id> --org <your_org_id>
+clever functions deploy delete <function_id> <deployment_id> --org <your_org_id>
 
 # Delete the Function entirely along with all its deployments:
-cleverctl functions delete <function_id> --org <your_org_id>
+clever functions delete <function_id> --org <your_org_id>
 ```
 
 ## Triggers

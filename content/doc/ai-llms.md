@@ -50,6 +50,31 @@ If your assistant stumbles on a command, open an issue or a pull request on [the
 
 The skills and this documentation work together. The skills stay short, and link to the Markdown pages for what they don't describe, such as the [environment variables](/doc/manage/environment-variables/reference/) each runtime reads.
 
+## When an agent runs Clever Tools {#ai-agent}
+
+Many AI agents set the `AI_AGENT` environment variable to their name in the commands they run, and you can set it in the configuration of yours. Clever Tools then adapts to a reader that can't answer a question or look at a browser:
+
+- It adds facts for agents at the end of `clever help`
+- It prints the URL a command would open in a browser
+- It disables colors, even in a terminal, unless you force them
+- It never asks a question: a command that needs an answer fails
+- It adds the name of the agent to the `User-Agent` header of its API requests
+
+The error of a command that needs an answer says what it expects from you. When an option can answer, the error usually names it, such as `--yes` once you agree to a deletion. `clever login` fails unless you give it `--token` and `--secret`, and `clever tokens create` fails as it needs your password: run them yourself. `clever ssh` needs `--instance` when several instances run, and fails rather than ask about a host key or a passphrase. Log streams, event streams, and `clever curl` don't send the agent name.
+
+For the arguments and options of a command as JSON, with their types and defaults, an agent adds `--format json` to its help:
+
+```bash
+clever env set --help --format json
+clever help addon create --format json
+```
+
+With `1`, `true`, `yes`, or `on`, the agent name is `unknown`. An empty value, `0`, `false`, `no`, or `off` turns this off:
+
+```bash
+AI_AGENT=0 clever profile
+```
+
 ## Tools for the agent of your browser {#webmcp}
 
 Some AI agents work in the browser, next to the page you read. With [WebMCP](https://webmachinelearning.github.io/webmcp/), a proposed web standard, this documentation and the [Clever Cloud website](https://www.clever.cloud) give them tools, so they don't have to guess where to click:

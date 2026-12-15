@@ -26,7 +26,7 @@
   "displayName" "Clever Cloud API"
   "type" "application/vnd.oai.openapi+json"
   "url" "https://api.clever-cloud.com/openapi.json"
-  "description" "REST API of Clever Cloud, a European Platform as a Service (PaaS), to deploy applications, create databases and other add-ons, set domains and environment variables, read logs, and manage organisations."
+  "description" "REST API of Clever Cloud, a European cloud service provider (CSP), to deploy applications, create databases and other add-ons, set domains and environment variables, read logs, and manage organisations."
   "representativeQueries" $source.api
 ) -}}
 

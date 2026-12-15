@@ -1,6 +1,6 @@
 # Authoring guide
 
-This guide explains how to add and maintain the repository content: pages, their metadata, shared content, examples, deployment guides, runtime pages, and changelog entries.
+This guide explains how to add and maintain the repository content: pages and their structure, their metadata, shared content, examples, deployment guides, runtime pages, and changelog entries.
 
 For the text itself, follow the [style guide](./style-guide.md). To check and submit your change, follow [CONTRIBUTING.md](../CONTRIBUTING.md).
 
@@ -19,6 +19,18 @@ Store a guide in the section that matches its subject, and add it to the section
 Link a new page from the pages that cover its subject or a related product, such as a network feature, and link them from it. When it documents a capability people look for, also [list it for AI agents](#list-a-product-for-ai-agents).
 
 Archetypes set `draft: true`, so regular builds exclude unfinished pages. Preview drafts locally with `hugo server --buildDrafts`. When the page is ready to publish, remove the `draft` field instead of setting it to `false`.
+
+## Organize the pages of a product
+
+Before you add, split, merge, or move the pages of a product, see how the documentation covers similar products, such as the other add-ons of its section, and follow their structure. [Pulsar](../content/doc/deploy/pulsar/) is an example: a main page, a page for a feature, and a page of code examples. If another structure serves readers better, explain why in the pull request. To change the structure of the site, [open an issue first](../CONTRIBUTING.md#propose-a-change).
+
+The main page of an add-on or a service gives what most readers need, in the order they need it. It explains what the product does, how to create it and connect to it, its daily use, and the limits that apply to the whole product, not those of one feature. When the product has other pages, the main page links to each where readers need it, and ends with Go Further cards. Runtime pages follow [their own structure](#write-a-runtime-page).
+
+Each other page covers one subject that some readers need, such as a feature, a tool, or an integration. Name it after its subject, not its format: avoid pages such as *Reference*, *Use cases*, or *FAQ*, which gather unrelated topics. A use case that relies on one feature goes next to it. Code examples in several languages, or a scenario across products, can get their own page, or a [deployment guide](#write-a-deployment-guide).
+
+Give each piece of information one place, because explanations repeated across pages drift apart. Another page can recall it in a sentence, with a link. When several pages must show the same content, use [shared content](#shared-content).
+
+To split or merge pages that are already published, follow [Move, merge, or remove a page](#move-merge-or-remove-a-page).
 
 ## Set the front matter
 
@@ -75,6 +87,8 @@ This documentation uses the [Hextra theme](https://imfing.github.io/hextra/), wh
 Use details for content only some readers need, such as a long log or a complete configuration file. The main path of the page then stays short. Store a terminal recording in `static/`. The Markdown output of a page, which large language models read, drops it: show the commands it plays in a code block too.
 
 By default, tab blocks with the same names, in the same order, share their selection: choosing a tab in one selects it in the others. The browser remembers this choice. Name the tabs of similar blocks the same way, such as `npm`, `pnpm`, and `yarn`, in this order.
+
+When a page shows several tools, such as a CLI and SDKs, give a tab in each section to every tool that supports its operation, and say which ones don't, and why. Order the tabs consistently with the rest of the page and of the documentation.
 
 Hugo adds the `/developers` base path to Markdown links and images. A card's `link` and a figure's `src` keep their local paths as written: include the base path, such as `/developers/doc/deploy/applications/` in a card link.
 
@@ -150,7 +164,7 @@ Add a term, its abbreviation, and its definition to [`data/en/termbase.yaml`](..
 
 When a product is in beta or in private access, show its status the same way everywhere:
 
-- A `> [!NOTE]` callout at the top of each of its pages, such as `> [!NOTE] Clever KMS is in private access`
+- A `> [!NOTE]` callout at the top of each of its pages, such as `> [!NOTE] Secret & Keys (KMS) is in private access`
 - The `tag` of every card that leads to this page, `Beta` or `Private access`
 - A badge next to an element of a page, such as a table row or an option, when only this element has a status
 
@@ -165,6 +179,12 @@ Keep each paragraph on one line. A single line break inside a paragraph renders 
 Provide complete examples that run, with real commands and configurations. Add setup context and expected output when they help. Use realistic names instead of `foo`, `bar`, or `example`, and exact environment variable names, such as `CC_WEBROOT`.
 
 When an example uses a name from the project of readers, such as the object of their application, say which one to adapt. Test the examples of a security setting, such as trusted proxies, with forged requests too: a client can send its own headers.
+
+In documentation pages, test each command you add or change, and the behavior it shows, so that you know it works as written. Run these tests on a test account, never on resources in use. As a coding agent, run them only once the person you work with approves. Deployment guides and runtime pages follow their own rules, below.
+
+When the platform doesn't behave as expected, don't document the bug as a behavior. Report it in an issue or in the pull request, and describe the intended behavior only once Clever Cloud confirms the fix.
+
+Handle credentials in examples as in production. Make the files that hold a credential readable by their owner only, such as with `umask 077`. Give each application the token with the fewest rights it needs. When a credential leaks, first revoke it at its source.
 
 Keep commands literally copyable. Don't use shell-invalid placeholders or bracketed optional arguments in executable code blocks: show optional variants separately, or explain where to add the flag. Archetypes are the exception: replace their placeholders, such as `<runtime>` or `RUNTIME`, before you publish the page.
 

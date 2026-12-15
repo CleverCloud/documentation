@@ -25,7 +25,7 @@ api:
 pages:
   # Platform
   - id: platform
-    name: Clever Cloud, a European Platform as a Service (PaaS)
+    name: Clever Cloud, a European cloud service provider (CSP)
     page: /doc/how-it-works
     queries:
       - find a European PaaS to host my application and its database

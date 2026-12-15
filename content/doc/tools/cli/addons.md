@@ -33,6 +33,13 @@ clever addon list
 clever addon list --format json
 ```
 
+With the experimental `tags` feature, add `--tag` to only list the add-ons with this tag, and repeat it to require several tags:
+
+```console
+clever features enable tags
+clever addon list --tag env:staging
+```
+
 ## providers
 
 To use add-ons, you need to identify the corresponding provider. To get information about them (plans, regions, versions), use:
@@ -59,7 +66,7 @@ clever addon create PROVIDER ADDON_NAME
 
 When you set `--org`, Clever Tools checks that the requested region is available for this organisation before creating the add-on.
 
-You can set `plan`, `region`, `version`, `option` and directly `link` an add-on to an application through these parameters:
+You can set `plan`, `region`, `version`, `option`, `tag` and directly `link` an add-on to an application through these parameters:
 
 ```text
 [--link, -l] ALIAS                  Link the created add-on to the app with the specified alias
@@ -69,10 +76,18 @@ You can set `plan`, `region`, `version`, `option` and directly `link` an add-on 
 [--addon-version] ADDON-VERSION     The version to use for the add-on
 [--option] OPTION                   Option to enable for the add-on. Multiple --option argument can be passed to enable multiple options
 [--format, -F] FORMAT               Output format (human, json) (default: human)
+[--tag] TAG                         Tag to set, repeat --tag to set several tags (requires the tags feature)
 ```
 
 > [!NOTE]
 > If no plan is set, we use the cheapest by default
+
+With the `tags` feature, `--tag` sets the tags of the new add-on. Change those of an existing add-on with [`clever tags`](/doc/tools/cli/applications/#tags):
+
+```console
+clever addon create postgresql-addon my-database --tag env:staging
+clever tags add addon_xxx team:web
+```
 
 To rename an add-on, use:
 

@@ -41,8 +41,9 @@ Clever Cloud automatically generates and renews TLS certificates for your domain
 
 To avoid any period without certificate coverage (e.g., during migration from another provider):
 
-1. [Upload your existing certificate](#uploading-my-own-certificates) first
-2. Let Clever Cloud generate a new certificate automatically when your uploaded one expires
+1. [Add your domain](/doc/manage/domain-names/#add-a-domain) to the application
+2. [Upload your existing certificate](#uploading-my-own-certificates)
+3. Let Clever Cloud generate a new certificate automatically when your uploaded one expires
 
 #### Wildcard Certificates
 
@@ -92,7 +93,11 @@ You can upload certificates yourself: [https://api.clever-cloud.com/v2/certifica
 
 ### Prerequisites
 
-You need to paste a PEM bundle containing (in this order):
+Add your domain to an application before you upload its certificate, [in the Console or with `clever domain add`](/doc/manage/domain-names/#add-a-domain). Clever Cloud stores a certificate only if at least one of its names is a domain added to an application, or a subdomain of one. Otherwise, the upload fails with the message `None of the domains this certificate names is registered on Clever Cloud.`
+
+A wildcard name follows the same rule: to upload a certificate for `*.example.com`, first add `example.com` or `*.example.com` to an application. A name under a domain that Clever Cloud provides, such as `cleverapps.io`, never meets this requirement. If your domain belonged to another organisation before, the upload can fail with the same message: [contact the support team](https://console.clever-cloud.com/ticket-center-choice) to install the certificate.
+
+You also need to paste a PEM bundle containing (in this order):
 
 - the private key
 - the certificate itself
@@ -135,6 +140,22 @@ You `.pem` file must be correctly formatted to successfully upload your certific
 | ✅   ECDSA is not used to create your certificate                                                                                    |
 | ✅   The line feed (LF) characters at the end                                                                                        |
 | ✅   The certificate chain include your certificate together with all the intermediary CA certificates that signed it, in that order |
+
+### Limits
+
+Clever Cloud identifies an uploaded certificate by its main name: its common name, or its first alternative name when it has none. An upload that exceeds one of these limits fails with an HTTP 400 status and the matching message:
+
+| Limit                                                  | Value | Message                                                         |
+| ------------------------------------------------------ | ----- | --------------------------------------------------------------- |
+| Main names of uploaded certificates, per organisation  | 1,000 | `The owner of these domains has reached its certificate quota.` |
+| Names in one certificate                               | 100   | `This certificate names more than 100 domains.`                 |
+| Organisations the domains of one certificate belong to | 4     | `The domains of this certificate belong to more than 4 owners.` |
+
+The quota counts the main names of the unexpired certificates uploaded for the domains of your organisation, and a personal space has its own. A certificate counts once, whatever its number of names. Certificates that share a main name count once too, as Clever Cloud serves only the one that expires last. A certificate whose names belong to different organisations counts in the quota of each of them.
+
+The certificates the support team installs count too, unlike the ones Clever Cloud generates with Let's Encrypt. Once your organisation reaches the quota, you can still renew a certificate: upload one with the same main name. To serve more certificates, let [Let's Encrypt](#getting-certificates-with-lets-encrypt) generate those that aren't wildcards, or [contact the support team](https://console.clever-cloud.com/ticket-center-choice) to install them beyond the quota.
+
+The platform also limits how many uploaded certificates it stores, renewals included. At this limit, uploads fail with a 400 status and the message `No more certificates can be uploaded for now.` If an upload takes too long, it fails with a 503 status and the message `The upload could not be completed in time, try again later.` In both cases, upload the certificate again later.
 
 ## Sending Certificates Manually
 

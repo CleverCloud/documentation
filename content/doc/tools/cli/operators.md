@@ -77,7 +77,7 @@ clever otoroshi version check otoroshi_id
 clever metabase version check myMetabase --format json
 ```
 
-In the human output format, version checks can offer an interactive upgrade prompt. Use `--format json` to inspect versions without this prompt.
+In the human output format, version checks can offer an interactive upgrade prompt. When `AI_AGENT` [names an AI agent](/doc/ai-llms/#ai-agent), they print the update command instead. Use `--format json` to inspect versions without this prompt.
 
 To update to a specific available version, use:
 

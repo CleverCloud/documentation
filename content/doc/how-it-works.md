@@ -3,8 +3,9 @@ type: docs
 linkTitle: How it works
 weight: 11
 title: How Clever Cloud Works
-description: Deploy your code on Clever Cloud, a European Platform as a Service (PaaS) that builds, runs, scales, and monitors your applications, next to managed databases, without lock-in or fees on their network traffic
+description: Learn how the Platform as a Service (PaaS) of Clever Cloud, a European cloud service provider (CSP), builds, runs, scales, and monitors your applications next to managed databases, without lock-in or network traffic fees
 keywords:
+- cloud service provider
 - paas
 - platform as a service
 - how it works
@@ -18,7 +19,7 @@ keywords:
 - managed services
 ---
 
-Clever Cloud is a Platform as a Service (PaaS): you bring your code, and the platform builds it, runs it, scales it, and maintains the system it runs on. This page explains what the platform takes care of, and how, so that you know what to expect from it, and what stays in your hands.
+Clever Cloud is a European cloud service provider (CSP), whose [services](/doc/deploy/) include a Platform as a Service (PaaS) for your applications. On the PaaS, you bring your code, and the platform builds it, runs it, scales it, and maintains the system it runs on. This page explains what the PaaS takes care of, and how, so that you know what to expect from it, and what stays in your hands.
 
 ## What a PaaS does for you
 

@@ -202,7 +202,7 @@ clever k8s create myCluster \
   --topology dedicated_compute --flavor S --replication-factor 3 \
   --cluster-version 1.36 \
   --description "Production cluster" \
-  --tag env:prod,team:platform \
+  --tag env:prod --tag team:platform \
   --autoscaling \
   --persistent-storage \
   --nodegroup M:3

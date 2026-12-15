@@ -47,7 +47,13 @@ Install the following tools before building the site:
 - [Git](https://git-scm.com/downloads)
 - [Mise](https://mise.jdx.dev/getting-started.html)
 
-Mise installs the commitlint, Go, Hugo Extended, markdownlint-cli2, Node.js, and Vale versions declared in [`mise.toml`](./mise.toml), which both the local build and the [checks of a change](./CONTRIBUTING.md#check-your-change) use.
+Mise installs the commitlint, Go, Hugo Extended, markdownlint-cli2, Node.js, uv, and Vale versions declared in [`mise.toml`](./mise.toml). Both the local build and the [checks of a change](./CONTRIBUTING.md#check-your-change) rely on these versions, so install them before you start.
+
+[Activate Mise](https://mise.jdx.dev/getting-started.html#activate-mise) in your shell, so it adds these tools to your `PATH` whenever you work in the repository. With `zsh`, the default shell on macOS, add the activation line to your `~/.zshrc` file, then open a new terminal:
+
+```bash
+echo 'eval "$(mise activate zsh)"' >> ~/.zshrc
+```
 
 ### Preview the site
 

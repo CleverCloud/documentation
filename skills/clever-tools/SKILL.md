@@ -1,6 +1,6 @@
 ---
 name: clever-tools
-description: Deploy and operate applications and add-ons on Clever Cloud, a Platform-as-a-Service (PaaS), with its CLI. Use for a first deployment, a deployment that fails, logs, environment variables, domains, databases and other add-ons, scaling, or SSH access. For a first deployment, or to adapt the code of an application, also use the clever-cloud skill.
+description: Deploy and operate applications and add-ons on Clever Cloud, a European cloud service provider (CSP), with its CLI. Use for a first deployment, a deployment that fails, logs, environment variables, domains, databases and other add-ons, scaling, or SSH access. For a first deployment, or to adapt the code of an application, also use the clever-cloud skill.
 license: Apache-2.0
 metadata:
   author: CleverCloud
@@ -8,13 +8,13 @@ metadata:
 
 # Clever Tools
 
-Clever Tools is the official CLI for Clever Cloud, a Platform-as-a-Service (PaaS) provider. It allows you to deploy applications, manage add-ons (databases, storage, etc.), configure environment variables, domains, and monitor your services.
+Clever Tools is the official CLI for Clever Cloud, a European cloud service provider (CSP). It lets you deploy applications, manage add-ons such as databases and storage, configure environment variables and domains, and monitor your services.
 
 Use this skill when the user wants to deploy code to Clever Cloud, manage their hosted applications, or interact with Clever Cloud services.
 
 Use the latest version of Clever Tools, older ones have bugs fixed since. Compare `clever version` with the latest release (for example `npm view clever-tools version`) and offer to update it with the package manager it was installed with, see [How to update Clever Tools](https://www.clever.cloud/developers/doc/tools/cli/install/update/index.html.md). The update notice is not shown when the output is not a terminal, as in most agent shells.
 
-This skill shows the most common commands only. Before using a command, run it with `--help` (for example `clever env set --help`) to get its arguments and options.
+This skill shows the most common commands only. Before using a command, run it with `--help` (for example `clever env set --help`) to get its arguments and options. Add `--format json` to get them as JSON, with their type, their default value, and their accepted values when known.
 
 ## Quick Start
 
@@ -282,9 +282,10 @@ clever members remove <org-id|org-name> <member-id|email>
 
 Some commands open a browser, ask for a confirmation or print secrets. From an agent or a script:
 
-- **Confirmations**: add `--yes` to `clever addon delete`, `clever delete` and `clever members remove`, once the user has agreed. `clever create`, `clever addon create` and `clever scale` ask for nothing, even when they cost money: get the agreement of the user on the plan or size first.
+- **Confirmations**: add `--yes` to `clever addon delete`, `clever delete` and `clever members remove`, once the user has agreed. When the `AI_AGENT` environment variable is set, a command that asks a question fails. Its error usually names the option to use, if there is one: use it with what the user gave or approved. `clever create`, `clever addon create` and `clever scale` ask for nothing, even when they cost money: get the agreement of the user on the plan or size first.
 - **Secrets**: `clever env`, `clever addon env`, `clever addon create --format json`, `clever profile` and `clever profile list` can print secrets (passwords, API keys, an OAuth consumer secret set with `clever login --oauth-consumer-secret`). Run them only when needed, and never copy their output into an issue, a pull request or a commit.
-- **Check the result**: `clever open` and `clever console` open a browser, on the application and on its Console page. Get the URL with `clever domain` instead, then query it, for example with `curl -i https://<domain>/`.
+- **Check the result**: `clever open` and `clever console` open a browser, on the application and on its Console page, or print the URL when `AI_AGENT` is set. To check an application, get its URL with `clever domain`, then query it, for example with `curl -i https://<domain>/`.
+- **Experimental commands**: some commands, such as `clever k8s`, `clever ng`, `clever tags` or the operators (`clever keycloak`, `clever otoroshi`…), are unknown to the CLI until you enable their feature, and so are some options, such as `--tag`. The [full reference](https://www.clever.cloud/developers/doc/cli-reference/index.html.md) gives the feature of each one. `clever features list` shows the enabled features. `clever features enable <feature>` enables one in the Clever Tools configuration of this machine, for every profile, terminal and session: tell the user before doing it. Clever Tools 5.7 and later name the feature a command or an option needs. Older versions print the help of the closest known command, or fail with `Unknown option`.
 
 ## Runtime Contract and Troubleshooting
 

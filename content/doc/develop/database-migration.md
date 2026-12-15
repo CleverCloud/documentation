@@ -37,7 +37,7 @@ On a dedicated plan, the database name, the user, and the password stay the same
 
 From a shared plan, such as `DEV`, the host name, the port, and the database name change, but the user and the password stay the same.
 
-At the end of the migration, Clever Cloud updates the environment variables of the add-on, and redeploys the running applications linked to it, so they connect to the new server. Update any setting that you copied elsewhere instead of reading these variables.
+At the end of the migration, Clever Cloud updates the environment variables of the add-on, and redeploys the running applications linked to it, so they connect to the new server. Update any setting that you copied elsewhere instead of reading these variables. On a PostgreSQL add-on with DocumentDB, also [download the new certificate](/doc/deploy/databases/documentdb/#connect-to-documentdb) of its gateway, and deploy it with your applications.
 
 ## During the migration
 

@@ -551,6 +551,19 @@ When your Python application doesn't use uv nor one of the supported backends, w
 | `CC_PGPOOL_CACHE_SAFE_MEMQCACHE_TABLE_LIST`                   | Comma separated list of table names to memcache that don't write to database (regexp are accepted)                                                                                                | ' '                  |
 | `CC_PGPOOL_CACHE_UNSAFE_MEMQCACHE_TABLE_LIST`                 | Comma separated list of table names not to memcache that don't write to database (regexp are accepted)                                                                                            | ' '                  |
 
+### DocumentDB
+
+[DocumentDB Documentation](/doc/deploy/databases/documentdb)
+
+PostgreSQL add-ons created with the `documentdb` option also provide these variables:
+
+| Name                        | Description                                                                | Default value           | Read Only |
+| --------------------------- | -------------------------------------------------------------------------- | ----------------------- | --------- |
+| `DOCUMENTDB_ADDON_URI`      | Complete URI to connect to the DocumentDB gateway, without the TLS options | Generated upon creation | ✓         |
+| `DOCUMENTDB_ADDON_HOST`     |                                                                            | Generated upon creation | ✓         |
+| `DOCUMENTDB_ADDON_HOSTNAME` | Same value as `DOCUMENTDB_ADDON_HOST`                                      | Generated upon creation | ✓         |
+| `DOCUMENTDB_ADDON_PORT`     |                                                                            | Generated upon creation | ✓         |
+
 ### Elastic Stack
 
 [Elastic Stack Documentation](/doc/deploy/databases/elastic)

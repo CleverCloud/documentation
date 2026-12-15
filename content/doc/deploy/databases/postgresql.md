@@ -72,6 +72,10 @@ Generating direct access adds new variables to the add-on's environment, allowin
 
 To isolate a dedicated PostgreSQL add-on from the internet, create it as a [private database](/doc/network/private-databases/), behind a dedicated load balancer.
 
+## DocumentDB
+
+To store JSON documents with the drivers and tools of MongoDB, enable the `documentdb` option when you create a dedicated PostgreSQL 17 or 18 add-on. [DocumentDB](/doc/deploy/databases/documentdb/) explains how to connect to its gateway, and how to query your documents in SQL.
+
 ## Encryption at rest
 
 Encryption at rest is available on PostgreSQL. You can find more information on the [dedicated page](/doc/security/encryption-at-rest)

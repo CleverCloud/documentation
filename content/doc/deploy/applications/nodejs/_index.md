@@ -148,7 +148,7 @@ clever env set CC_NODE_BUILD_TOOL custom
 clever env set CC_CUSTOM_BUILD_TOOL "npm ci --include=dev && npm run build"
 ```
 
-The `yarn` and `yarn2` values select Yarn 1 and Yarn 2, which their developers no longer maintain: the deployment logs a warning.
+The `yarn` and `yarn2` values select Yarn 1 and Yarn 2, which their developers no longer maintain: the deployment logs a warning. Any other value than those of this section makes the deployment fail, with an error that lists the accepted values.
 
 ### pnpm and Yarn
 

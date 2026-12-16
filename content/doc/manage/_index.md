@@ -105,7 +105,7 @@ A server receiving the public traffic and listening only on `localhost` or `127.
 
 ### With Request Flow
 
-When a [Request Flow](/doc/manage/request-flow/) middleware is active, such as Varnish or Redirection.io, it listens on port `8080` and forwards the requests to port `9000`. Clever Cloud doesn't change `PORT` for you: set `PORT=9000` in the environment variables of your application.
+When a [Request Flow](/doc/manage/request-flow/) middleware is active, such as Varnish or Redirection.io, it listens on port `8080` and forwards the requests to port `9000`. Clever Cloud doesn't change `PORT` for you: set `PORT=9000` in the environment variables of your application, except in a Docker application.
 
 With [`CC_REQUEST_FLOW=block`](/doc/manage/request-flow/#block-public-access), no request reaches your application: it doesn't need to listen on port `9000`.
 
@@ -127,7 +127,7 @@ On some runtimes, Clever Cloud starts the web server and sets its port, Request 
 
 If you replace the server with `CC_RUN_COMMAND`, your command starts the HTTP server: the rule of this section applies to it. On Static, a custom Caddyfile also sets its own address: listen on `:{$PORT}`. In a Python application without uv, Nginx stays in front of your command: it must listen on port `9000`, so set `PORT=9000` even without Request Flow.
 
-[Docker](/doc/deploy/applications/docker/#ports-mapping-and-network-groups) applications work differently: the container listens on port `8080`, or on `CC_DOCKER_EXPOSED_HTTP_PORT`. Request Flow isn't available.
+[Docker](/doc/deploy/applications/docker/#ports-mapping-and-network-groups) containers listen on port `8080`, or on `CC_DOCKER_EXPOSED_HTTP_PORT`: with Request Flow, Clever Cloud maps port `9000` to it.
 
 ### Other ports
 

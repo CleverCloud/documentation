@@ -149,7 +149,7 @@ A deployment succeeds when `/` answers with a status from `200` to `499`, so an 
 
 ## Docker
 
-With the [Docker runtime](https://www.clever.cloud/developers/doc/deploy/applications/docker/index.html.md), each instance runs **one container**, built from the `Dockerfile` at the root of the project. Docker Compose, `cron.json`, `CC_WORKER_COMMAND`, FS Buckets, Request Flow, and hooks don't work, except `CC_RUN_SUCCEEDED_HOOK`.
+With the [Docker runtime](https://www.clever.cloud/developers/doc/deploy/applications/docker/index.html.md), each instance runs **one container**, built from the `Dockerfile` at the root of the project. Docker Compose, `cron.json`, `CC_WORKER_COMMAND`, FS Buckets, and hooks don't work, except `CC_RUN_SUCCEEDED_HOOK`. Request Flow runs its middleware on the instance, in front of the container, which keeps its port.
 
 - **Port**: listen on `0.0.0.0:8080`. `PORT` is `8080` in the container, even with `ENV PORT` in the `Dockerfile`. For another port, set it in `CC_DOCKER_EXPOSED_HTTP_PORT`, and set `PORT` to the same value if the application reads it
 - **Migrations, workers, and schedules**: start them from the image, in its entrypoint or with a process manager, or in a separate application

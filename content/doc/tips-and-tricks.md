@@ -368,9 +368,9 @@ clever env set CC_HEALTH_CHECK_PATH /health
 
 ### Put services in front of your application
 
-On runtimes other than Docker, Request Flow chains services between the public port and your application, without touching your code. Add a `clevercloud/varnish.vcl` file for an HTTP cache, or a Redirection.io project key for redirects and search engine rules. The Otoroshi challenge accepts only the traffic coming from your API gateway. With `CC_REQUEST_FLOW` and its settings, `oauth2-proxy` puts a login screen in front of a staging application, `block` closes public access, and `custom` runs your own reverse proxy.
+On every runtime, Docker included, Request Flow chains services between the public port and your application. Add a `clevercloud/varnish.vcl` file for an HTTP cache, or a Redirection.io project key for redirects and search engine rules. The Otoroshi challenge accepts only the traffic of your API gateway. With `CC_REQUEST_FLOW`, `oauth2-proxy` puts a login screen before a staging application, `block` closes public access, and `custom` runs your own reverse proxy.
 
-The services take over the public port `8080` and forward the requests to your application on `9000`, except `block`, which answers on its own. If your application runs its own HTTP server, set `PORT` to `9000`.
+The services take over the public port `8080` and forward the requests to your application on `9000`, except `block`, which answers on its own. If your application runs its own HTTP server, set `PORT` to `9000`, except in a Docker container, which keeps its port.
 
 - [Learn more about Request Flow](/doc/manage/request-flow/)
 

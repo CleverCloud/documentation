@@ -109,7 +109,7 @@ This suits an application that validates the token itself. Only trust these iden
 
 ## Listen on the right port
 
-When your application manages its own HTTP server, it must listen on port `9000` while Request Flow is active. Clever Cloud handles the backend configuration for runtimes with a managed web server or port. In every other runtime, set the port yourself:
+When your application manages its own HTTP server, it must listen on port `9000` while Request Flow is active. Clever Cloud handles the backend configuration for runtimes with a managed web server or port. In every other runtime, except [Docker](/doc/manage/request-flow/#port-management), set the port yourself:
 
 ```bash
 PORT="9000"

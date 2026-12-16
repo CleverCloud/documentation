@@ -246,7 +246,7 @@ Use these to define [commands to run](/doc/manage/build-hooks) between various s
 | `CC_GRADLE_VERSION`        | Choose the major version of Gradle, `8` or `9`, for a project without the Gradle Wrapper                       |               |
 | `CC_JAR_ARGS`              | Define arguments to pass to the launched JAR                                                                   |               |
 | `CC_JAR_PATH`              | Define the path to your JAR                                                                                    |               |
-| `CC_JAVA_VERSION`          | Choose the version of Java, or `graalvm-ce` for GraalVM                                                        | 21            |
+| `CC_JAVA_VERSION`          | Choose the version of Java, or `graalvm-ce` and `graalvm-ce-25` for GraalVM                                    | 21            |
 | `CC_MAVEN_BUILD_GOAL`      | Define which Maven goals to run during build                                                                   | `package`     |
 | `CC_MAVEN_DEPLOY_GOAL`     | Define which Maven goals run your application. Alias: `MAVEN_DEPLOY_GOAL`                                      |               |
 | `CC_MAVEN_PROFILES`        | Define which Maven profile to use during default build                                                         |               |

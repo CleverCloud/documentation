@@ -54,6 +54,8 @@ Guides deploy a framework, a static site, or ready-to-use software, set up tools
 ## Networking and Security
 
 {{< cards >}}
+  {{< card link="/developers/guides/security/caddy-client-addresses" title="Client address filter with Caddy" subtitle="Choose which clients reach your application, despite forged headers" icon="simple:caddy" >}}
+  {{< card link="/developers/guides/security/caddy-dedicated-load-balancers" title="Dedicated load balancers with Caddy" subtitle="Reject the requests that don't come from your dedicated load balancers" icon="simple:caddy" >}}
   {{< card link="/developers/guides/security/otoroshi-private-api" title="Private API with Otoroshi" subtitle="Keep an API private behind an API key, a quota, and a ban of abusive clients" icon="shield-check" >}}
 {{< /cards >}}
 

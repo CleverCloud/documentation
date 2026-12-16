@@ -21,7 +21,7 @@ On Clever Cloud, DocumentDB 1.2 is an option of dedicated PostgreSQL add-ons. Po
 Choose DocumentDB for data with a flexible schema, or for code written for a recent version of the MongoDB API. The gateway reports version 7.0 to clients, without all its [features](#limits). For applications that need MongoDB 4.0 itself, create a [MongoDB add-on](/doc/deploy/databases/mongodb/) instead.
 
 > [!NOTE] New feature
-> DocumentDB on PostgreSQL add-ons is a new feature. Share your feedback on [the community page](https://github.com/CleverCloud/Community/discussions/categories/add-ons).
+> DocumentDB on PostgreSQL add-ons is a new feature. Share your feedback on [the community page](https://github.com/CleverCloud/Community/discussions/176).
 
 ## Create a DocumentDB database
 

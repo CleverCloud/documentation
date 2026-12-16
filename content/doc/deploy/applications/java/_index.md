@@ -170,7 +170,7 @@ Clever Cloud uses Java {{< runtime_version java >}} by default, an [Eclipse Temu
 
 {{< runtimes_versions java >}}
 
-Set it to the target version of your build, such as `java.version` in a Spring Boot `pom.xml`, or a more recent one. `graalvm-ce` selects [GraalVM Community Edition](https://www.graalvm.org) for Java 17: compile your project for Java 17 or earlier to run it.
+Set it to the target version of your build, such as `java.version` in a Spring Boot `pom.xml`, or a more recent one. `graalvm-ce` selects [GraalVM Community Edition](https://www.graalvm.org) for Java 17, and `graalvm-ce-25` for Java 25: compile your project for this Java version or an earlier one to run it.
 
 ### Memory and JVM options
 

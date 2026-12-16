@@ -70,7 +70,7 @@ The middleware takes the public port `8080` and forwards to your application on 
 PORT="9000"
 ```
 
-Clever Cloud configures the backend itself on runtimes with a managed web server or port. In every other runtime, an application still bound to `8080` fails to start, because the middleware already holds that port:
+Clever Cloud configures the backend itself on runtimes with a managed web server or port, and [with Docker](/doc/manage/request-flow/#port-management), which maps port `9000` to your container. In every other runtime, an application still bound to `8080` fails to start, because the middleware already holds that port:
 
 ```text
 Error: listen EADDRINUSE: address already in use 0.0.0.0:8080

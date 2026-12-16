@@ -40,10 +40,12 @@ Before the build, each instance starts the Tailscale client and joins your tailn
 
 ## Name of the instances
 
-Each instance joins your tailnet as `cc-<application name>-<instance number>`, in lowercase, such as `cc-myapp-0` for the first instance of `myapp`. This name must follow the naming rules of Tailscale, or the deployment fails:
+Each instance joins your tailnet as `cc-<application name>-<instance number>`, in lowercase, such as `cc-myapp-0` for the first instance of `myapp`. Clever Cloud adapts the name of your application to the naming rules of Tailscale, which allow only letters, digits, and hyphens:
 
-- Only letters, digits, and hyphens: no spaces or underscores
-- 63 characters at most, for the complete name
+- It removes the accents, and replaces each sequence of other characters than letters and digits with a hyphen
+- It shortens the name, so that the complete name holds 63 characters at most
+
+For instance, an application named `My App_Été` joins as `cc-my-app-ete-0`.
 
 A deployment starts new instances while the previous ones still run, so a new instance can join with a suffix, such as `cc-myapp-0-1`. Check the names of your instances in the **Machines** page of the admin console. Tailscale removes the previous ones about an hour after they stop.
 

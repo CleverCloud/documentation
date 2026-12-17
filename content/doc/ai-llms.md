@@ -101,6 +101,7 @@ Pick the interface that fits the agent: they all reach the same API.
 | [Clever Tools](/doc/tools/cli/)                                          | Any agent that can run a shell command     |
 | [Clever Cloud skills](#teach-your-assistant-clever-tools)                | Assistants that load Agent Skills          |
 | [`mcp-simple-server`](https://github.com/CleverCloud/mcp-simple-server)  | Agents speaking the Model Context Protocol |
+| [Clever Cloud MCP](https://clevercloud-mcp.samber.dev/)                  | Hosted MCP server, made by the community   |
 | [`@clevercloud/client`](https://github.com/CleverCloud/clever-client.js) | Generating code that talks to the API      |
 | [The REST API](/api/)                                                    | Anything else, including raw HTTP calls    |
 | [Terraform and OpenTofu](/doc/tools/terraform/)                          | Declaring infrastructure as code           |
@@ -109,6 +110,8 @@ Pick the interface that fits the agent: they all reach the same API.
 The MCP server suits operations the CLI doesn't expose. It takes a different route: instead of exposing hundreds of tools, one per endpoint, it offers three: `search` to discover commands, `execute` to run pre-authenticated JavaScript against the API, and `doc` to read the documentation. The agent composes a call rather than picking from a menu, which keeps its context small.
 
 Clever Tools and the MCP server are both built on `@clevercloud/client`, the typed client the Console itself uses, with a command for each operation of the API, so they all share the same view of the platform.
+
+[Clever Cloud MCP](https://clevercloud-mcp.samber.dev/) is a community MCP server, which Clever Cloud doesn't maintain or support. It runs as a remote service, so you install nothing: add its connector URL, `https://mcp.clevercloud-mcp.samber.dev/mcp`, to your assistant, then sign in with your Clever Cloud account. Its 43 tools inspect applications and add-ons, read logs and metrics, and change deployments, domains, and environment variables. At sign-in, you choose the organisations, applications, and access level, read-only or read-write, that the connection can reach.
 
 ## Disposable infrastructure
 

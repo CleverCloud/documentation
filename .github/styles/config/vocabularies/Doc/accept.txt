@@ -91,6 +91,7 @@ IPsec
 JMeter
 jq
 JSDoc
+Kerberos
 Keycloak
 keyspace
 Kibana
@@ -125,6 +126,7 @@ Monolog
 monorepo
 Moodle
 Mosquitto
+multibyte
 namespace
 namespaces
 nano

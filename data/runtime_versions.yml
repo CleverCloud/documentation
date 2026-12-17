@@ -85,7 +85,7 @@ java:
 node:
   eol_source: https://nodejs.org/en/about/releases/
   default:
-    - 26.15.0 (npm 11.21.3)
+    - 26.15.1 (npm 11.21.3)
 
 php:
   eol_source: https://www.php.net/supported-versions.php

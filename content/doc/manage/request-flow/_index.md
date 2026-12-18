@@ -121,6 +121,8 @@ For an application that manages its own HTTP server, this example produces the f
 - Custom middleware listens on `8081`, forwards to Varnish on `8082`
 - Varnish listens on `8082`, forwards to the application on `9000`
 
+For examples with Caddy, [filter requests by client address](/guides/security/caddy-client-addresses/), or [only accept your dedicated load balancers](/guides/security/caddy-dedicated-load-balancers/).
+
 ## Environment variables reference
 
 | Name                           | Description                                                                                                    |

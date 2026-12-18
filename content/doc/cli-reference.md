@@ -315,7 +315,7 @@ Applications deployment zones (region): `par`, `parhds`, `fr-north-hds`, `grahds
   - zones: `par`, `parhds`, `grahds`, `ldn`, `mtl`, `rbx`, `rbxhds`, `scw`, `sgp`, `syd`, `wsw`
 
 - `openvisio`:
-  - plans: `visio-plan-1`
+  - plans: `visio-seats-yearly`, `visio-seats-monthly`, `visio-plan-1`, `visio-packs-yearly`, `visio-packs-monthly`
   - zones: `par`
 
 - `otoroshi`:
@@ -2201,7 +2201,7 @@ clever k8s
 
 ### k8s activity
 
-**Description:** Show recent deployment events of a Kubernetes cluster
+**Description:** Show recent events of a Kubernetes cluster: status changes, items and node lifecycle
 
 **Since:** 4.9.0
 
@@ -2223,33 +2223,7 @@ cluster-id|cluster-name                 Kubernetes cluster ID or name
 
 ```console
 -F, --format <format>                   Output format (human, json) (default: human)
-    --limit <limit>                     Number of events to fetch (1 to 1000) (default: 50)
--o, --org, --owner <org-id|org-name>    Organisation to target by its ID (or name, if unambiguous)
-```
-
-### k8s add-persistent-storage
-
-**Description:** Activate persistent storage to a deployed Kubernetes cluster
-
-**Since:** 4.3.0
-
-**Experimental:** run `clever features enable k8s` first, the command is unknown to the CLI until then
-
-**Usage**
-
-```console
-clever k8s add-persistent-storage <cluster-id|cluster-name> [options]
-```
-
-**Arguments**
-
-```console
-cluster-id|cluster-name                 Kubernetes cluster ID or name
-```
-
-**Options**
-
-```console
+    --limit <limit>                     Number of events to fetch (default: 50)
 -o, --org, --owner <org-id|org-name>    Organisation to target by its ID (or name, if unambiguous)
 ```
 
@@ -2276,18 +2250,23 @@ cluster-name                                     Kubernetes cluster name
 **Options**
 
 ```console
-    --autoscaling                                Enable the cluster autoscaler
     --cluster-version <cluster-version>          Kubernetes version to deploy (e.g.: 1.36)
     --description <description>                  Free-form cluster description
-    --flavor <flavor>                            Control plane flavor
+    --flavor <flavor>                            Control plane flavor, of every component with DISTRIBUTED (default: the smallest one of the topology)
+-F, --format <format>                            Output format (human, json) (default: human)
+    --max-cpu <vcpus|none>                       Most vCPUs the worker nodes of the cluster may total, or "none" for no ceiling
+    --max-ram <gb|none>                          Most RAM, in GB (10^9 bytes), the worker nodes of the cluster may total, or "none" for no ceiling
+    --network-group <ng-id>                      Network Group to attach the cluster to (default: a new one)
+    --node-autoprovisioning                      Enable node auto-provisioning (Karpenter), which adds and removes worker nodes as workloads need them
     --nodegroup <flavor:count>                   Initial node group (format: <flavor>:<count>, e.g.: XS:3)
 -o, --org, --owner <org-id|org-name>             Organisation to target by its ID (or name, if unambiguous)
     --persistent-storage                         Enable persistent storage (Ceph CSI)
-    --replication-factor <replication-factor>    Control plane replication factor
+    --replication-factor <replication-factor>    Control plane replication factor, of every component with DISTRIBUTED (default: the lowest one of the topology)
     --tag <tag>                                  Tag to set, repeat --tag to set several tags
-    --topology <topology>                        Cluster topology (must be set with --flavor and --replication-factor)
--w, --watch                                      Watch the deployment until the cluster is deployed
--y, --yes                                        Skip confirmation prompts
+    --topology <topology>                        Control plane topology (default: ALL_IN_ONE)
+-w, --watch                                      Watch the deployment until the cluster and its node groups are ready
+-y, --yes                                        Skip confirmation prompts (deprecated, k8s create no longer asks for a confirmation)
+    --zone <zone>                                Zone to create the cluster in, by name or ID (default: the zone of the organisation)
 ```
 
 ### k8s delete
@@ -2346,7 +2325,7 @@ cluster-id|cluster-name                 Kubernetes cluster ID or name
 
 ### k8s get-kubeconfig
 
-**Description:** Get configuration of a Kubernetes cluster
+**Description:** Print a kubeconfig of a Kubernetes cluster, with a new cluster-admin certificate to keep secret
 
 **Since:** 4.3.0
 
@@ -2367,6 +2346,7 @@ cluster-id|cluster-name                 Kubernetes cluster ID or name
 **Options**
 
 ```console
+    --endpoint <endpoint>               Address of the API server the kubeconfig points at: its public address (default), or its address in the Network Group of the cluster (public, network-group)
 -o, --org, --owner <org-id|org-name>    Organisation to target by its ID (or name, if unambiguous)
 ```
 
@@ -2424,19 +2404,19 @@ clever k8s nodegroups create <cluster-id|cluster-name> <nodegroup-name> <flavor:
 
 ```console
 cluster-id|cluster-name                 Kubernetes cluster ID or name
-nodegroup-name                          Node group name (lowercase RFC 1123, max 63 chars)
+nodegroup-name                          Node group name (lowercase RFC 1123 subdomain)
 flavor:count                            Node group flavor and target node count (format: <flavor>:<count>, e.g.: XS:3)
 ```
 
 **Options**
 
 ```console
-    --autoscaling                       Enable cluster autoscaler for this node group (requires --min and --max)
     --description <description>         Free-form node group description
-    --max <max>                         Maximum node count when autoscaling is enabled
-    --min <min>                         Minimum node count when autoscaling is enabled
+-F, --format <format>                   Output format (human, json) (default: human)
+    --label <key=value>                 Kubernetes label of the nodes (format: <key>=<value>), repeat --label to set several labels
 -o, --org, --owner <org-id|org-name>    Organisation to target by its ID (or name, if unambiguous)
     --tag <tag>                         Arbitrary tag attached to the node group
+    --taint <key=value:effect>          Kubernetes taint of the nodes (format: <key>[=<value>]:<effect>, the effect being NoSchedule, PreferNoSchedule or NoExecute), repeat --taint to set several taints
 ```
 
 #### k8s nodegroups delete
@@ -2522,6 +2502,35 @@ cluster-id|cluster-name                 Kubernetes cluster ID or name
 -o, --org, --owner <org-id|org-name>    Organisation to target by its ID (or name, if unambiguous)
 ```
 
+#### k8s nodegroups nodes
+
+**Description:** List the nodes of a Kubernetes node group, newest first
+
+**Since:** 5.8.0
+
+**Experimental:** run `clever features enable k8s` first, the command is unknown to the CLI until then
+
+**Usage**
+
+```console
+clever k8s nodegroups nodes <cluster-id|cluster-name> <nodegroup-id|nodegroup-name> [options]
+```
+
+**Arguments**
+
+```console
+cluster-id|cluster-name                 Kubernetes cluster ID or name
+nodegroup-id|nodegroup-name             Kubernetes node group ID or name
+```
+
+**Options**
+
+```console
+-F, --format <format>                   Output format (human, json) (default: human)
+-o, --org, --owner <org-id|org-name>    Organisation to target by its ID (or name, if unambiguous)
+    --status <status>                   Only list the nodes with this status (DEPLOYING, DEPLOYED, READY, DRAINING, FAILED, DELETED), repeat --status to list several (default: every status but DELETED)
+```
+
 #### k8s nodegroups update
 
 **Description:** Update a node group on a Kubernetes cluster
@@ -2546,19 +2555,17 @@ nodegroup-id|nodegroup-name             Kubernetes node group ID or name
 **Options**
 
 ```console
-    --autoscaling                       Enable the cluster autoscaler
     --count <count>                     Target node count
     --description <description>         Free-form node group description
-    --disable-autoscaling               Disable the cluster autoscaler
-    --max <max>                         Maximum node count (autoscaling bound)
-    --min <min>                         Minimum node count (autoscaling bound)
+    --drain-policy <drain-policy>       What to do with a node whose pods will not leave, with a lower --count or alone to retry a node group whose nodes would not drain: strict keeps it and fails (default), force deletes it after a shorter deadline (strict, force)
+    --name <name>                       Rename the node group
 -o, --org, --owner <org-id|org-name>    Organisation to target by its ID (or name, if unambiguous)
     --tag <tag>                         Arbitrary tag attached to the node group
 ```
 
 ### k8s quota
 
-**Description:** Get the Kubernetes quota, usage and remaining of an organisation
+**Description:** Get the Kubernetes quota of an organisation, its usage by control planes and node groups, and what remains
 
 **Since:** 4.9.0
 
@@ -2577,9 +2584,93 @@ clever k8s quota [options]
 -o, --org, --owner <org-id|org-name>    Organisation to target by its ID (or name, if unambiguous)
 ```
 
+### k8s reconcile
+
+**Description:** Reinstall the components Clever Cloud manages in a Kubernetes cluster (network, DNS, storage, monitoring…) and remove those of disabled features, reverting the changes made to them; nodes and workloads are not touched
+
+**Since:** 5.8.0
+
+**Experimental:** run `clever features enable k8s` first, the command is unknown to the CLI until then
+
+**Usage**
+
+```console
+clever k8s reconcile <cluster-id|cluster-name> [options]
+```
+
+**Arguments**
+
+```console
+cluster-id|cluster-name                 Kubernetes cluster ID or name
+```
+
+**Options**
+
+```console
+-o, --org, --owner <org-id|org-name>    Organisation to target by its ID (or name, if unambiguous)
+-w, --watch                             Wait until the cluster is ACTIVE again
+```
+
+### k8s redeploy
+
+**Description:** Redeploy a Kubernetes cluster: replace every machine, the control plane then the worker nodes, without changing its version or shape
+
+**Since:** 5.8.0
+
+**Experimental:** run `clever features enable k8s` first, the command is unknown to the CLI until then
+
+**Usage**
+
+```console
+clever k8s redeploy <cluster-id|cluster-name> [options]
+```
+
+**Arguments**
+
+```console
+cluster-id|cluster-name                 Kubernetes cluster ID or name
+```
+
+**Options**
+
+```console
+    --drain-policy <drain-policy>       What to do with a node whose pods will not leave: strict keeps it and fails (default), force deletes it after a shorter deadline (strict, force)
+-o, --org, --owner <org-id|org-name>    Organisation to target by its ID (or name, if unambiguous)
+-w, --watch                             Wait until the cluster is ACTIVE again
+-y, --yes                               Skip confirmation prompts
+```
+
+### k8s resume
+
+**Description:** Resume a failed Kubernetes cluster: retry the operation that failed
+
+**Since:** 5.8.0
+
+**Experimental:** run `clever features enable k8s` first, the command is unknown to the CLI until then
+
+**Usage**
+
+```console
+clever k8s resume <cluster-id|cluster-name> [options]
+```
+
+**Arguments**
+
+```console
+cluster-id|cluster-name                 Kubernetes cluster ID or name
+```
+
+**Options**
+
+```console
+    --drain-policy <drain-policy>       For a failed redeployment or upgrade, what to do with a node whose pods will not leave: strict keeps it and fails (default, whatever the failed operation used), force deletes it after a shorter deadline (strict, force)
+-o, --org, --owner <org-id|org-name>    Organisation to target by its ID (or name, if unambiguous)
+-w, --watch                             Wait until the cluster is ACTIVE again
+```
+
 ### k8s update
 
-**Description:** Update a Kubernetes cluster metadata or features
+**Description:** Update the metadata, features, control plane or ceilings of a Kubernetes cluster
 
 **Since:** 4.9.0
 
@@ -2594,22 +2685,30 @@ clever k8s update <cluster-id|cluster-name> [options]
 **Arguments**
 
 ```console
-cluster-id|cluster-name                 Kubernetes cluster ID or name
+cluster-id|cluster-name                          Kubernetes cluster ID or name
 ```
 
 **Options**
 
 ```console
-    --autoscaling                       Enable the cluster autoscaler
-    --description <description>         Free-form cluster description
-    --disable-autoscaling               Disable the cluster autoscaler
-    --name <name>                       Rename the cluster
--o, --org, --owner <org-id|org-name>    Organisation to target by its ID (or name, if unambiguous)
+    --description <description>                  Free-form cluster description, an empty one clears it
+    --disable-node-autoprovisioning              Disable node auto-provisioning, which uninstalls Karpenter and deletes every NodePool, NodeOverlay and CleverNodeClass of the cluster
+    --disable-persistent-storage                 Disable persistent storage, once the cluster holds no volume nor snapshot
+    --enable-node-autoprovisioning               Enable node auto-provisioning (Karpenter), which adds and removes worker nodes as workloads need them
+    --enable-persistent-storage                  Enable persistent storage (Ceph CSI)
+    --flavor <flavor>                            Change the flavor of the control plane (the components of a DISTRIBUTED cluster cannot be changed from the CLI yet)
+    --max-cpu <vcpus|none>                       Most vCPUs the worker nodes of the cluster may total, or "none" for no ceiling
+    --max-ram <gb|none>                          Most RAM, in GB (10^9 bytes), the worker nodes of the cluster may total, or "none" for no ceiling
+    --name <name>                                Rename the cluster
+-o, --org, --owner <org-id|org-name>             Organisation to target by its ID (or name, if unambiguous)
+    --replication-factor <replication-factor>    Change the replication factor of the control plane (the components of a DISTRIBUTED cluster cannot be changed from the CLI yet)
+    --topology <topology>                        Move the control plane to another topology (ALL_IN_ONE, DEDICATED_COMPUTE)
+-y, --yes                                        Skip confirmation prompts
 ```
 
 ### k8s version
 
-**Description:** Check a Kubernetes cluster deployed version
+**Description:** Check the version of a Kubernetes cluster, and offer to upgrade it
 
 **Since:** 4.9.0
 
@@ -2632,11 +2731,12 @@ cluster-id|cluster-name                 Kubernetes cluster ID or name
 ```console
 -F, --format <format>                   Output format (human, json) (default: human)
 -o, --org, --owner <org-id|org-name>    Organisation to target by its ID (or name, if unambiguous)
+    --workers                           Also report the Kubernetes version the worker nodes run
 ```
 
 #### k8s version check
 
-**Description:** Check a Kubernetes cluster deployed version
+**Description:** Check the version of a Kubernetes cluster, and offer to upgrade it
 
 **Since:** 4.9.0
 
@@ -2659,6 +2759,7 @@ cluster-id|cluster-name                 Kubernetes cluster ID or name
 ```console
 -F, --format <format>                   Output format (human, json) (default: human)
 -o, --org, --owner <org-id|org-name>    Organisation to target by its ID (or name, if unambiguous)
+    --workers                           Also report the Kubernetes version the worker nodes run
 ```
 
 #### k8s version update
@@ -2684,7 +2785,9 @@ cluster-id|cluster-name                 Kubernetes cluster ID or name
 **Options**
 
 ```console
+    --drain-policy <drain-policy>       What to do with a node whose pods will not leave: strict keeps it and fails (default), force deletes it after a shorter deadline (strict, force)
 -o, --org, --owner <org-id|org-name>    Organisation to target by its ID (or name, if unambiguous)
+    --scope <scope>                     Part of the cluster to upgrade: all for the control plane then the workers (default), control-plane for the control plane only, workers for the workers only, to the version of the control plane (all, control-plane, workers)
     --target <version>                  Target version to upgrade to (e.g.: 24, 2.4, 2.4.1)
 ```
 
@@ -5384,6 +5487,299 @@ clever tokens revoke <api-token-id>
 
 ```console
 api-token-id    API token ID
+```
+
+## ts
+
+**Description:** Manage Materia TS add-ons: their quotas, tokens and statistics
+
+**Since:** 5.8.0
+
+**Experimental:** run `clever features enable ts` first, the command is unknown to the CLI until then
+
+**Usage**
+
+```console
+clever ts
+```
+
+### ts get
+
+**Description:** Get information about a Materia TS add-on: its endpoint, Warp 10 version, quotas and token renewal
+
+**Since:** 5.8.0
+
+**Experimental:** run `clever features enable ts` first, the command is unknown to the CLI until then
+
+**Usage**
+
+```console
+clever ts get <ts-id|addon-id|addon-name> [options]
+```
+
+**Arguments**
+
+```console
+ts-id|addon-id|addon-name               Add-on/Real ID (or name, if unambiguous) of a Materia TS add-on
+```
+
+**Options**
+
+```console
+-F, --format <format>                   Output format (human, json) (default: human)
+-o, --org, --owner <org-id|org-name>    Organisation to target by its ID (or name, if unambiguous)
+```
+
+### ts list
+
+**Description:** List the Materia TS add-ons
+
+**Since:** 5.8.0
+
+**Experimental:** run `clever features enable ts` first, the command is unknown to the CLI until then
+
+**Usage**
+
+```console
+clever ts list [options]
+```
+
+**Options**
+
+```console
+-F, --format <format>                   Output format (human, json) (default: human)
+-o, --org, --owner <org-id|org-name>    Organisation to target by its ID (or name, if unambiguous)
+```
+
+### ts quota
+
+**Description:** Show the quotas of a Materia TS add-on, how much of them it uses and the limits it accepts
+
+**Since:** 5.8.0
+
+**Experimental:** run `clever features enable ts` first, the command is unknown to the CLI until then
+
+**Usage**
+
+```console
+clever ts quota <ts-id|addon-id|addon-name> [options]
+```
+
+**Arguments**
+
+```console
+ts-id|addon-id|addon-name               Add-on/Real ID (or name, if unambiguous) of a Materia TS add-on
+```
+
+**Options**
+
+```console
+-F, --format <format>                   Output format (human, json) (default: human)
+-o, --org, --owner <org-id|org-name>    Organisation to target by its ID (or name, if unambiguous)
+```
+
+#### ts quota set
+
+**Description:** Change the quotas of a Materia TS add-on
+
+**Since:** 5.8.0
+
+**Experimental:** run `clever features enable ts` first, the command is unknown to the CLI until then
+
+**Usage**
+
+```console
+clever ts quota set <ts-id|addon-id|addon-name> [options]
+```
+
+**Arguments**
+
+```console
+ts-id|addon-id|addon-name               Add-on/Real ID (or name, if unambiguous) of a Materia TS add-on
+```
+
+**Options**
+
+```console
+-F, --format <format>                   Output format (human, json) (default: human)
+    --max-active-series <count>         Distinct series the add-on can write to in a calendar month (UTC)
+    --max-points-per-day <count>        Data points the add-on can write per day, enforced as a sustained rate
+-o, --org, --owner <org-id|org-name>    Organisation to target by its ID (or name, if unambiguous)
+```
+
+### ts stats
+
+**Description:** Show the statistics of a Materia TS add-on, step by step: series, bytes stored, bytes read, points written
+
+**Since:** 5.8.0
+
+**Experimental:** run `clever features enable ts` first, the command is unknown to the CLI until then
+
+**Usage**
+
+```console
+clever ts stats <ts-id|addon-id|addon-name> [options]
+```
+
+**Arguments**
+
+```console
+ts-id|addon-id|addon-name               Add-on/Real ID (or name, if unambiguous) of a Materia TS add-on
+```
+
+**Options**
+
+```console
+    --after, --since <after>            Start of the window (ISO8601 date, positive number in seconds, duration, e.g.: 1d), three days before its end by default
+    --before, --until <before>          End of the window (ISO8601 date, positive number in seconds, duration, e.g.: 1d), the end of the last complete step by default
+-F, --format <format>                   Output format (human, json) (default: human)
+    --interval <interval>               Step (ISO 8601 duration, duration, e.g.: 1h), at least ten minutes and a multiple of ten minutes, one hour by default
+-o, --org, --owner <org-id|org-name>    Organisation to target by its ID (or name, if unambiguous)
+```
+
+### ts tokens
+
+**Description:** List the tokens of a Materia TS add-on, their values only with --format json
+
+**Since:** 5.8.0
+
+**Experimental:** run `clever features enable ts` first, the command is unknown to the CLI until then
+
+**Usage**
+
+```console
+clever ts tokens <ts-id|addon-id|addon-name> [options]
+```
+
+**Arguments**
+
+```console
+ts-id|addon-id|addon-name               Add-on/Real ID (or name, if unambiguous) of a Materia TS add-on
+```
+
+**Options**
+
+```console
+-F, --format <format>                   Output format (human, json) (default: human)
+    --include-expired                   List the expired tokens too
+    --include-revoked                   List the revoked tokens too
+-o, --org, --owner <org-id|org-name>    Organisation to target by its ID (or name, if unambiguous)
+```
+
+#### ts tokens create
+
+**Description:** Create a token on a Materia TS add-on, and print its value
+
+**Since:** 5.8.0
+
+**Experimental:** run `clever features enable ts` first, the command is unknown to the CLI until then
+
+**Usage**
+
+```console
+clever ts tokens create --kind <kind> <ts-id|addon-id|addon-name> [options]
+```
+
+**Arguments**
+
+```console
+ts-id|addon-id|addon-name               Add-on/Real ID (or name, if unambiguous) of a Materia TS add-on
+```
+
+**Options**
+
+```console
+    --kind <kind>                       Whether the token reads or writes the series of the add-on (read, write) (required)
+    --description <description>         What the token is for, 1 to 256 characters, which cannot be changed later
+-e, --expiration <expiration>           Date or duration until the token expires (e.g.: 1h, 4d, 2w, 6M), one month when omitted
+-F, --format <format>                   Output format (human, json) (default: human)
+    --label <name=value>                Label filter, as name=value, fixed for the token life: a read token only reads the series carrying it, a write token sets it on every series it writes. Multiple --label can be passed
+    --name <name>                       Name to tell the token apart, 1 to 64 characters
+-o, --org, --owner <org-id|org-name>    Organisation to target by its ID (or name, if unambiguous)
+    --tag <tag>                         Tag to sort the token by. Multiple --tag can be passed
+```
+
+#### ts tokens renewal
+
+**Description:** Show how long before they expire the platform renews the managed tokens of a Materia TS add-on
+
+**Since:** 5.8.0
+
+**Experimental:** run `clever features enable ts` first, the command is unknown to the CLI until then
+
+**Usage**
+
+```console
+clever ts tokens renewal <ts-id|addon-id|addon-name> [options]
+```
+
+**Arguments**
+
+```console
+ts-id|addon-id|addon-name               Add-on/Real ID (or name, if unambiguous) of a Materia TS add-on
+```
+
+**Options**
+
+```console
+-F, --format <format>                   Output format (human, json) (default: human)
+-o, --org, --owner <org-id|org-name>    Organisation to target by its ID (or name, if unambiguous)
+```
+
+##### ts tokens renewal set
+
+**Description:** Change how long before they expire the platform renews the managed tokens of a Materia TS add-on
+
+**Since:** 5.8.0
+
+**Experimental:** run `clever features enable ts` first, the command is unknown to the CLI until then
+
+**Usage**
+
+```console
+clever ts tokens renewal set <ts-id|addon-id|addon-name> <period> [options]
+```
+
+**Arguments**
+
+```console
+ts-id|addon-id|addon-name               Add-on/Real ID (or name, if unambiguous) of a Materia TS add-on
+period                                  ISO 8601 duration or duration, such as P1D, PT36H or 2d, within the bounds the platform accepts
+```
+
+**Options**
+
+```console
+-F, --format <format>                   Output format (human, json) (default: human)
+-o, --org, --owner <org-id|org-name>    Organisation to target by its ID (or name, if unambiguous)
+```
+
+#### ts tokens revoke
+
+**Description:** Revoke a token of a Materia TS add-on
+
+**Since:** 5.8.0
+
+**Experimental:** run `clever features enable ts` first, the command is unknown to the CLI until then
+
+**Usage**
+
+```console
+clever ts tokens revoke <ts-id|addon-id|addon-name> <token-id> [options]
+```
+
+**Arguments**
+
+```console
+ts-id|addon-id|addon-name               Add-on/Real ID (or name, if unambiguous) of a Materia TS add-on
+token-id                                Token ID, as clever ts tokens lists it
+```
+
+**Options**
+
+```console
+-o, --org, --owner <org-id|org-name>    Organisation to target by its ID (or name, if unambiguous)
+-y, --yes                               Skip confirmation prompts
 ```
 
 ## unlink

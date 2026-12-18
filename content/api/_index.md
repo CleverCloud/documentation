@@ -43,7 +43,7 @@ The [API Reference](/api/swagger/) lists the endpoints with their parameters, re
 
 Clever Cloud's REST API offers two authentication mechanisms to meet different integration needs:
 
-- **API tokens** provide a straightforward way to authenticate requests on behalf of a specific user. These tokens operate similarly to passwords and should be handled with appropriate security measures. API tokens are ideal for personal scripts, CLI tools, and scenarios where you're accessing your own resources. Use them to request the API Bridge: <https://api-bridge.clever-cloud.com>
+- **API tokens** authenticate requests on behalf of a specific user. These tokens operate similarly to passwords and should be handled with appropriate security measures. API tokens are ideal for personal scripts, CLI tools, and scenarios where you're accessing your own resources. Send them to `https://api.clever-cloud.com`, like any other request.
 
 - **OAuth 1** is designed for third-party applications that need to access Clever Cloud resources on behalf of their users. This authentication flow allows applications to request permissions from users without requiring direct access to their credentials. OAuth 1 is recommended for public applications, services that integrate with multiple user accounts, or any scenario where user delegation is required.
 
@@ -71,11 +71,13 @@ clever tokens -F json
 clever tokens revoke api_tokens_xxx
 ```
 
-Once created, API tokens must be used through the bridge URL:
+Once created, send an API token as a bearer token in the `Authorization` header of your requests:
 
 ```bash
-curl https://api-bridge.clever-cloud.com/v2/self -H "Authorization: Bearer [API_TOKEN]"
+curl https://api.clever-cloud.com/v2/self -H "Authorization: Bearer [API_TOKEN]"
 ```
+
+The API Bridge, `https://api-bridge.clever-cloud.com`, also accepts API tokens, but it's deprecated: use `api.clever-cloud.com`.
 
 ### clever curl
 

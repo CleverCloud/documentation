@@ -16,9 +16,9 @@ excludeSearch: true
 
 ## Versionless routes
 
-The `/v2` and `/v4` prefixes mostly tell when a family of routes was designed, rather than which version of a contract it follows. New routes on `api.clever-cloud.com` take no version prefix, such as `/tenants/{id}/…` to manage the resources of an organisation.
+The `/v2` and `/v4` prefixes mostly tell when a family of routes was designed, rather than which version of a contract it follows. New resources on `api.clever-cloud.com` take no version prefix, such as `/tenants/{id}/…` for an organisation or your personal space.
 
-Existing `/v2` and `/v4` routes keep their paths and stay served: **you have nothing to migrate**.
+Existing `/v2` and `/v4` routes keep their paths and stay served: **you have nothing to migrate**. A new operation on an existing `/v2` or `/v4` resource keeps its prefix, so one resource never mixes two path styles.
 
 ## Stable routes, with a lifecycle
 
@@ -26,7 +26,7 @@ New routes will enter the public OpenAPI specification once their contract is se
 
 A rare breaking change on an existing route goes through the `Clever-API-Version` header, which carries a date such as `2026-12-18`. The route then answers the behavior current on that date, or the latest one without the header.
 
-Deprecated routes and behaviors announce it in the headers of their responses. For example, a request that keeps the behavior of `2026-12-18` on a route changed on February 1, 2027, would get these headers:
+Older behaviors of a route announce their deprecation in the headers of its responses. For example, a request that keeps the behavior of `2026-12-18` on a route changed on February 1, 2027, would get these headers:
 
 ```http
 HTTP/1.1 200 OK
@@ -38,7 +38,7 @@ Link: <https://www.clever.cloud/developers/changelog/…>; rel="deprecation"
 
 `Deprecation` gives the date of the deprecation as a Unix timestamp, `Sunset` the date this behavior stops being served, and `Link` the migration guide. Log these headers in your clients, or alert on them, to know which calls to update before the removal date.
 
-A `/v4` route with a versionless twin is deprecated, but still served: it sends no `Sunset` until a removal date is decided.
+A `/v4` route that gets a versionless equivalent will be deprecated, but still served: it sends no `Sunset` until a removal date is decided.
 
 - [Browse the API reference](/api/swagger/)
 - [Learn more about API versioning](/api/#versioning-and-lifecycle)

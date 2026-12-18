@@ -359,11 +359,13 @@ function authorizationHeader(params) {
 
 ## Versioning and lifecycle
 
-The `/v2` and `/v4` prefixes of the API name families of routes, not versions of a contract. These routes keep their paths and stay served. Routes added to the API take no version prefix, and manage the resources of an organisation under `/tenants/{id}/…`.
+In the API, the `/v2` and `/v4` prefixes name families of routes, not versions of a contract. These routes keep their paths and stay served indefinitely. A new operation on an existing `/v2` or `/v4` resource keeps its prefix.
 
-A route listed in the [API reference](/api/swagger/) is stable: it evolves through additions, such as new fields, optional parameters, or enum values. Make your clients tolerate the fields and values they don't know, so that additions don't break them.
+New resources take no version prefix: routes acting on an organisation or your personal space start with `/tenants/{id}/`.
 
-A route with a breaking change reads the `Clever-API-Version` request header, a date in the `YYYY-MM-DD` format. It answers the behavior current on that date, or its latest one without the header. An unsupported date, or a value that isn't a date, gets a `400` error. To keep a behavior while you update your code, send the date your integration was built against:
+A route listed in the [API reference](/api/swagger/) is stable, unless its description starts with *Preview*. A stable route evolves through additions, such as new fields, optional parameters, or enum values. Make your clients tolerate the fields and values they don't know, so that additions don't break them.
+
+A route with a breaking change reads the `Clever-API-Version` request header, a date in the `YYYY-MM-DD` format. It answers with the behavior in force on that date, or with its latest behavior when the header is missing. A date before its oldest behavior, or a value that isn't a date, gets a `400` error. To keep a behavior while you update your code, send the date your integration was built against:
 
 ```http
 GET /tenants/{id}/… HTTP/1.1
@@ -371,11 +373,11 @@ Host: api.clever-cloud.com
 Clever-API-Version: 2026-12-18
 ```
 
-A deprecated route or behavior says so in its answers, with these headers:
+The API reference marks deprecated routes. A response given with an older behavior says so with these headers:
 
 - `Deprecation`: the date of the deprecation, as `@` followed by a Unix timestamp
 - `Link`: the migration documentation, with `rel="deprecation"`
-- `Sunset`: the date the route stops answering, once it's decided
+- `Sunset`: the date this behavior stops being served, once it's decided
 
 For example, if a breaking change of February 1, 2027, replaced the behavior of the request above, the response would repeat the requested date and announce the end of this behavior on January 1, 2028:
 
@@ -388,5 +390,3 @@ Link: <https://www.clever.cloud/developers/changelog/…>; rel="deprecation"
 ```
 
 To read these headers, add `-i` to a [`clever curl`](#clever-curl) command, or to the `curl` command of your own requests. Log them in your clients, or alert on them, to know which calls to update before the removal date.
-
-A `/v4` route with a versionless twin is deprecated, but still served: it sends no `Sunset` until a removal date is decided.

@@ -12,6 +12,7 @@ Astro
 AstroWind
 autoscaler
 autoscaling
+Axo
 Azimutt
 backoff
 bcrypt
@@ -55,6 +56,7 @@ emSign
 eMudhra
 encryptor
 Entra
+enum
 ESLint
 etcd
 Excimer
@@ -229,6 +231,7 @@ Uploadprogress
 URIs
 uv
 Uvicorn
+versionless
 Vite
 Vlang
 VMs

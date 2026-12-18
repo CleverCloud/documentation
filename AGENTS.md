@@ -13,6 +13,7 @@ This file points coding agents to the instructions of the Clever Cloud documenta
 - Run the [checks](./CONTRIBUTING.md#check-your-change) on the files you change, and inspect the rendered HTML of the pages they affect
 - Measure the line breaks of the rendered pages you change in a browser, at about 1,050 pixels of content width
 - Check that each redirect you add resolves in the build output, when [a page moves](./contributing/authoring.md#move-merge-or-remove-a-page)
+- Ask another agent, if the person you work with sets one up, for an adversarial review, and [verify each remark](./CONTRIBUTING.md#open-a-pull-request)
 - Write the commit subject with the [commit conventions](./CONTRIBUTING.md#commit-messages)
 - Keep content and structural changes in separate commits
 - Describe a pull request or an issue [briefly](./CONTRIBUTING.md#open-a-pull-request): its main lines and what reviewers need, not every change

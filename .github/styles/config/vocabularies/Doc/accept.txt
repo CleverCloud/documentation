@@ -93,6 +93,7 @@ IPsec
 JMeter
 jq
 JSDoc
+Karpenter
 Kerberos
 Keycloak
 keyspace

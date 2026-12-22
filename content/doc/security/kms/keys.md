@@ -2,7 +2,7 @@
 type: docs
 linkTitle: Key management
 title: Key management with Transit
-description: Encrypt, decrypt, sign, verify, and generate data keys in Secret & Keys (KMS) with the Vault-compatible Transit engine
+description: Encrypt, decrypt, sign, verify, and generate data keys in Secrets & Keys (KMS) with the Vault-compatible Transit engine
 keywords:
 - kms
 - key management
@@ -17,14 +17,14 @@ keywords:
 - document signing
 ---
 
-Key management answers a different question from [secrets management](/doc/security/kms/secrets/): how do you encrypt or sign data without any application ever holding the key? Secret & Keys (KMS) provides a cryptography service compatible with Vault Transit, mounted at `transit/`. You create named keys, then call the API to encrypt, decrypt, sign, verify, compute hash-based message authentication codes (HMAC), or generate data keys.
+Key management answers a different question from [secrets management](/doc/security/kms/secrets/): how do you encrypt or sign data without any application ever holding the key? Secrets & Keys (KMS) provides a cryptography service compatible with Vault Transit, mounted at `transit/`. You create named keys, then call the API to encrypt, decrypt, sign, verify, compute hash-based message authentication codes (HMAC), or generate data keys.
 
 The key material never leaves the service. Your applications only receive ciphertexts and signatures, which you store in your own datastore, next to the data they protect. Without the KMS, a leaked database dump only contains unreadable ciphertexts.
 
 The examples read `VAULT_ADDR` and `VAULT_TOKEN` from your add-on, and send bodies with `Content-Type: application/json`. When a body carries a shell variable, the `curl` examples build it with `jq` to avoid escaped quotes.
 
-> [!NOTE] Secret & Keys (KMS) is in private access
-> [Secret & Keys (KMS)](/doc/security/kms/) explains how to get access to it.
+> [!NOTE] Secrets & Keys (KMS) is in private access
+> [Secrets & Keys (KMS)](/doc/security/kms/) explains how to get access to it.
 
 ## Create a key
 

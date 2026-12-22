@@ -1,7 +1,7 @@
 ---
 type: docs
-linkTitle: Secret & Keys
-title: Secret & Keys (KMS)
+linkTitle: Secrets & Keys
+title: Secrets & Keys (KMS)
 description: Store application secrets and manage encryption and signing keys in a managed, Vault-compatible service, replicated over three data centers in Paris
 keywords:
 - kms
@@ -24,11 +24,11 @@ aliases:
 - /doc/services/kms
 ---
 
-Secret & Keys (KMS) answers two distinct security needs from a single add-on. Secrets management keeps the values your applications need out of your code and repositories: database passwords, API tokens, or certificates. Key management keeps cryptographic keys inside the service: your applications encrypt, decrypt, sign, and verify data through an API, without ever holding a key.
+Secrets & Keys (KMS) answers two distinct security needs from a single add-on. Secrets management keeps the values your applications need out of your code and repositories: database passwords, API tokens, or certificates. Key management keeps cryptographic keys inside the service: your applications encrypt, decrypt, sign, and verify data through an API, without ever holding a key.
 
 The service speaks the [HashiCorp Vault](https://developer.hashicorp.com/vault/api-docs) HTTP API. Point any stock Vault client at your add-on, set a token, and work with the tools you already know: the `vault` CLI, [OpenBao](https://openbao.org/), Python `hvac`, Go `vault/api`, Rust `vaultrs`, or plain `curl`. Responses keep the Vault format, so your parsing code stays the same: the end of this page lists the few [differences](#differences-with-hashicorp-vault).
 
-> [!NOTE] Secret & Keys (KMS) is in private access
+> [!NOTE] Secrets & Keys (KMS) is in private access
 > Clever Cloud activates it per organisation: ask your sales representative or [Clever Cloud support](https://console.clever-cloud.com/ticket-center-choice) to activate it for yours.
 
 ## Secrets or keys: two different needs
@@ -55,7 +55,7 @@ A secrets service must stay up when everything else depends on it. Clever Cloud 
 
 As an emergency stop, an `admin` token can [seal your tenant](#seal-the-tenant-in-an-emergency): its secrets and keys then answer `503` until an `admin` token unseals it.
 
-## Create a Secret & Keys (KMS) add-on
+## Create a Secrets & Keys (KMS) add-on
 
 Create the add-on from the [Console](https://console.clever-cloud.com) or with [Clever Tools](/doc/tools/cli/install/), in the organisation where Clever Cloud enabled KMS access. Replace `orga_1a2b3c4d` with the ID or the name of your organisation:
 

@@ -638,9 +638,9 @@ PostgreSQL add-ons created with the `documentdb` option also provide these varia
 | `REDIS_PORT`     |             | Generated upon creation | ✓         |
 | `REDIS_PASSWORD` |             | Generated upon creation | ✓         |
 
-### Secret & Keys (KMS)
+### Secrets & Keys (KMS)
 
-[Secret & Keys (KMS) Documentation](/doc/security/kms)
+[Secrets & Keys (KMS) Documentation](/doc/security/kms)
 
 | Name                | Description                                                       | Default value           | Read Only |
 | ------------------- | ----------------------------------------------------------------- | ----------------------- | --------- |

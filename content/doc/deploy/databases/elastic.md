@@ -25,6 +25,9 @@ The Elastic Stack is Elasticsearch, Kibana, Beats, and Logstash (also known as t
 
 Provisioning the Elastic Stack add-on on Clever Cloud gives you an **Elasticsearch Platinum instance**. Kibana and an APM server are optional services selected when you create the add-on.
 
+> [!NOTE] ElasticSearch clustering service is in private access
+> To activate multi-node Elasticsearch clusters for your organisation, contact your sales representative, or Clever Cloud support.
+
 ## Versions
 
 The current versions supported at add-on creation are the following:

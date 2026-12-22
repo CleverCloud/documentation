@@ -157,6 +157,13 @@ pages:
     queries:
       - managed MongoDB database hosted in Europe
       - create a MongoDB database with daily backups
+  - id: documentdb
+    name: DocumentDB document database on PostgreSQL
+    page: /doc/deploy/databases/documentdb
+    queries:
+      - document database compatible with MongoDB drivers hosted in Europe
+      - store JSON documents in a managed PostgreSQL database
+      - vector search in a document database
   - id: redis
     name: Managed Redis
     page: /doc/deploy/databases/redis

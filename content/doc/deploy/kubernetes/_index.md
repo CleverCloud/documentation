@@ -16,6 +16,7 @@ keywords:
 - distributed
 - node group
 - autoscaling
+- karpenter
 - csi
 - persistent storage
 - kubeconfig
@@ -59,9 +60,9 @@ sequenceDiagram
   Platform->>Old: Delete VM
 ```
 
-### On-demand autoscaling
+### Node auto-provisioning with Karpenter
 
-The cluster autoscaler is opt-in, per node group. Leave it disabled for stable workloads and predictable billing, or enable it when your workloads need elasticity (`--autoscaling --min N --max N`). The autoscaler reacts to node-level resource pressure (CPU and memory load on the worker VMs) and resizes the node group within the bounds you define, up or down. See [Manage node groups](#manage-node-groups) for commands.
+Node auto-provisioning is opt-in, per cluster. Leave it disabled for predictable billing, or [enable it](#node-auto-provisioning) when your workloads need elasticity. [Karpenter](https://karpenter.sh/) then creates and deletes worker nodes to fit the pods that wait for one.
 
 ### 3 datacenters in Paris and dedicated load balancer IPs
 
@@ -77,7 +78,7 @@ The cluster state store is Materia etcd, our **serverless** implementation of th
 
 ### Simple deployment and version management
 
-Create a cluster in one command, follow its rollout with `--watch`, upgrade Kubernetes with `clever k8s version update`, audit deployment events with `clever k8s activity`. The full cluster and node group lifecycle is exposed in the API and in [Clever Tools 4.9+](/doc/tools/cli/kubernetes/) (Console support coming soon). Persistent storage is available as an opt-in through a CSI driver backed by Ceph; pods consume it via standard `PersistentVolumeClaim` resources.
+Create a cluster in one command, follow its rollout with `--watch`, upgrade Kubernetes with `clever k8s version update`, audit deployment events with `clever k8s activity`. The full cluster and node group lifecycle is exposed in the API and in [Clever Tools](/doc/tools/cli/kubernetes/). Persistent storage is available as an opt-in through a CSI driver backed by Ceph; pods consume it via standard `PersistentVolumeClaim` resources.
 
 A control plane replication factor greater than `1` smooths upgrades and incident windows: VMs are rotated one at a time, so the apiserver stays reachable while the platform replaces the others. The same applies to multi-node node groups during rolling upgrades — your workloads keep running on the remaining nodes while one is being replaced.
 
@@ -158,7 +159,7 @@ flowchart LR
   Dapi --> Dng3
 ```
 
-Topology and replication factor are immutable after creation. Flavor is bound to the topology — changing it means recreating the cluster.
+You can change the control plane of an `ACTIVE` cluster: its replication factor, flavor, and topology, between `ALL_IN_ONE` and `DEDICATED_COMPUTE`. A new replication factor adds or removes machines, and a new flavor or topology replaces them all, while worker nodes stay. Leaving `ALL_IN_ONE` needs at least one ready worker node: see [Update a cluster](/doc/tools/cli/kubernetes/#update-a-cluster).
 
 ## Prerequisites
 
@@ -170,13 +171,13 @@ clever features enable k8s
 
 You also need:
 
-- [Clever Tools](/doc/tools/cli/) 4.9 or later installed (recommended for the full Kubernetes command set)
+- [Clever Tools](/doc/tools/cli/) 5.8 or later installed, for the full Kubernetes command set
 - `kubectl` installed ([installation guide](https://kubernetes.io/docs/tasks/tools/#kubectl))
 
 Verify your setup by listing the clusters of your organisation:
 
 ```bash
-clever k8s list --org <your_org_id>
+clever k8s list --org my-organisation
 ```
 
 - [Learn more about Clever Tools k8s command](/doc/tools/cli/kubernetes/)
@@ -186,13 +187,13 @@ clever k8s list --org <your_org_id>
 The fastest way to create a cluster is to provide only a name. The platform picks `ALL_IN_ONE` as the default topology, the minimum flavor available for it (`S`) and a replication factor of `1`:
 
 ```bash
-clever k8s create clusterName --org <your_org_id>
+clever k8s create clusterName --org my-organisation
 ```
 
 The cluster is created immediately and starts its deployment. It takes approximately one minute to provision the underlying infrastructure. To follow progress until the cluster reaches the `ACTIVE` state, add `--watch`:
 
 ```bash
-clever k8s create clusterName --org <your_org_id> --watch
+clever k8s create clusterName --org my-organisation --watch
 ```
 
 When you need a specific shape, combine topology, flavor and replication factor:
@@ -203,17 +204,17 @@ clever k8s create myCluster \
   --cluster-version 1.36 \
   --description "Production cluster" \
   --tag env:prod --tag team:platform \
-  --autoscaling \
+  --node-autoprovisioning \
   --persistent-storage \
   --nodegroup M:3
 ```
 
-The `--nodegroup <flavor>:<count>` option provisions an initial node group named `default` at creation time, so the cluster is ready to schedule workloads as soon as it reaches `ACTIVE`. It is the typical pattern for `DEDICATED_COMPUTE` and `DISTRIBUTED`. `ALL_IN_ONE` clusters already include an integrated worker node on each bundle VM; if you still pass `--nodegroup` on an `ALL_IN_ONE` cluster, Clever Tools warns you and prompts for confirmation before adding the extra pool.
+The `--nodegroup <flavor>:<count>` option provisions an initial node group named `default`, ready to schedule workloads once the cluster is `ACTIVE`. It's the typical pattern for `DEDICATED_COMPUTE` and `DISTRIBUTED`. `ALL_IN_ONE` clusters already include an integrated worker node on each bundle VM: if you still pass `--nodegroup` on one, Clever Tools adds the extra pool and warns you that it's usually unnecessary.
 
 List your clusters at any time:
 
 ```bash
-clever k8s list --org <your_org_id>
+clever k8s list --org my-organisation
 ```
 
 > [!TIP]
@@ -243,13 +244,11 @@ clever k8s nodegroups list myCluster
 clever k8s nodegroups get myCluster workers
 ```
 
-To scale, toggle autoscaling, or change metadata, use `update`:
+To scale or change metadata, use `update`:
 
 ```bash
 clever k8s nodegroups update myCluster workers --count 5
-clever k8s nodegroups update myCluster workers --autoscaling --min 2 --max 10
-clever k8s nodegroups update myCluster workers --disable-autoscaling
-clever k8s nodegroups update myCluster workers --description "GPU-intensive workers"
+clever k8s nodegroups update myCluster workers --description "Batch jobs"
 ```
 
 Deleting a node group drains its nodes and removes the underlying VMs:
@@ -299,48 +298,39 @@ To scale with `kubectl`, use the standard `scale` verb:
 kubectl scale nodegroup example-nodegroup --replicas=4
 ```
 
-### Autoscaling on demand
+## Node auto-provisioning
 
-The cluster autoscaler is not active by default. Enable it once at cluster level (at creation with `--autoscaling`, later with `clever k8s update <cluster> --autoscaling`), then set the bounds per node group:
+Node auto-provisioning is off by default. Once enabled, Karpenter creates and deletes nodes for the pods that wait for one, starting with a default `NodePool`, `clever-general-purpose`. Enable it at creation with `--node-autoprovisioning`, or on an `ACTIVE` cluster:
 
 ```bash
-clever k8s nodegroups update myCluster workers --autoscaling --min 2 --max 10
+clever k8s update myCluster --enable-node-autoprovisioning
 ```
 
-Once enabled, the autoscaler reacts to node-level resource pressure (CPU and memory load on the worker VMs) and resizes the node group within the `--min` and `--max` bounds you defined. Switch it off with `--disable-autoscaling` on the node group when you want a fixed-size pool, or at cluster level to stop the autoscaler altogether.
+Once the cluster is `ACTIVE`, list its pools with `kubectl get nodepools,clevernodeclasses`, through its [kubeconfig](#get-the-kubeconfig-file). Disabling it uninstalls Karpenter, and deletes every `NodePool`, `NodeOverlay`, and `CleverNodeClass` of the cluster, including yours. To add pools of your own, or disable node auto-provisioning, see [Node auto-provisioning in Clever Tools](/doc/tools/cli/kubernetes/#node-auto-provisioning).
 
 ## Add persistent storage (CSI)
 
-You can use Clever Cloud block storage to attach a persistent volume to a cluster through a CSI (Container Storage Interface). Enable persistent storage at creation with `--persistent-storage`, or on an existing cluster:
+You can use Clever Cloud block storage to attach a persistent volume to a cluster through a CSI (Container Storage Interface). Enable persistent storage at creation with `--persistent-storage`, or on an `ACTIVE` cluster:
 
 ```bash
-clever k8s add-persistent-storage clusterNameOrId --org <your_org_id>
+clever k8s update clusterNameOrId --enable-persistent-storage --org my-organisation
 ```
 
-Persistent storage is currently a one-way toggle: once enabled, it cannot be removed from a running cluster. Create a new cluster without `--persistent-storage` if you no longer need it.
+To disable it, the cluster must hold no volume or snapshot. Then use `--disable-persistent-storage`.
 
 ## Get the kubeconfig file
 
-Get the kubeconfig file to interact with your cluster:
+Get the kubeconfig file to interact with your cluster. Each call creates a new kubeconfig, with a cluster-admin certificate: keep the file secret.
 
 ```bash
-clever k8s get-kubeconfig clusterNameOrId --org <your_org_id>
-```
-
-You can directly save it as your local kubeconfig file:
-
-```bash
-clever k8s get-kubeconfig clusterNameOrId --org <your_org_id> > ~/.kube/config
+(umask 077 && clever k8s get-kubeconfig clusterNameOrId --org my-organisation > kubeconfig.yaml)
+export KUBECONFIG="$PWD/kubeconfig.yaml"
 ```
 
 Check everything is working by listing the nodes of your cluster. With `ALL_IN_ONE`, the integrated worker on each bundle VM appears immediately. With `DEDICATED_COMPUTE` or `DISTRIBUTED`, the list stays empty until you provision a node group:
 
 ```bash
-# With the default kubeconfig file:
 kubectl get nodes
-
-# To target a specific kubeconfig file:
-kubectl get nodes --kubeconfig=kubeconfig.yaml
 ```
 
 ## Pull images from authenticated registries

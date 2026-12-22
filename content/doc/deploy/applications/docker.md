@@ -45,7 +45,6 @@ Thus, features that rely on the application environment of other runtimes don't 
 
 - [Workers](/doc/manage/workers/): start your background processes from your image
 - [CRON jobs](/doc/manage/cron/) of a `clevercloud/cron.json` file: run a scheduler within your container
-- [Request Flow](/doc/manage/request-flow/) middleware, such as Varnish or Redirection.io: run them in your container
 - [Deployment hooks](/doc/manage/build-hooks/), except `CC_RUN_SUCCEEDED_HOOK`, which runs inside the container: put the build steps in your Dockerfile
 
 Docker applications don't support [FS Buckets](/doc/deploy/storage/fs-bucket/) and [Docker Compose](https://docs.docker.com/compose/): each instance runs one application container. For several containers working together or persistent volumes, use [Clever Kubernetes Engine](/doc/deploy/kubernetes/), and manage your add-ons with the [Clever Kubernetes Operator](/doc/deploy/kubernetes/operator/).
@@ -195,7 +194,9 @@ The container receives HTTP traffic on port `8080`, and the traffic of [TCP redi
 
 If your container needs to map ports `8080` and `4040` of the instance to other ports, set them in `CC_DOCKER_EXPOSED_HTTP_PORT` and `CC_DOCKER_EXPOSED_TCP_PORT`. Docker then uses `-p 8080:<http_port>` and `-p 4040:<tcp_port>`, and the container doesn't share the network of the instance anymore. In such a configuration, the other ports of the container are unreachable, even from a Network Group.
 
-In both cases, your container reaches other Network Group members by their domain name: `<member_id>.m.<ng_id>.cc-ng.cloud`.
+[Request Flow](/doc/manage/request-flow/) middleware, such as Varnish or Redirection.io, run on the instance, in front of your container. The first one receives the traffic of port `8080`, and the last one forwards it to port `9000`. Docker then uses `-p 9000:<http_port>`: your container keeps listening on the same port, but no longer shares the network of the instance. A `clevercloud/varnish.vcl` file in your repository enables Varnish, and a custom middleware runs on the instance, not in your container.
+
+In all cases, your container reaches other Network Group members by their domain name: `<member_id>.m.<ng_id>.cc-ng.cloud`.
 
 The `PORT` environment variable still holds `8080`, even with an `ENV PORT` instruction in your Dockerfile. If your application reads it, set `PORT` in the environment variables of your application, to the value of `CC_DOCKER_EXPOSED_HTTP_PORT`.
 

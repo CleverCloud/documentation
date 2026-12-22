@@ -349,17 +349,17 @@ To use our public API, you need to be authenticated for most endpoints. If you'r
 
 ## tokens
 
-You can query [Clever Cloud public API](/api/) with a bearer token thanks to the Auth Bridge. To create a token, use:
+You can query the [Clever Cloud public API](/api/) with an API token, sent as a bearer token. To create a token, use:
 
 ```console
 clever tokens create myTokenName
 clever tokens create myTokenName --expiration 2w --format json
 ```
 
-Once created, you can use it replacing the API endpoint with `https://api-bridge.clever-cloud.com`. For example:
+Once created, send it in the `Authorization` header of your requests to `https://api.clever-cloud.com`. For example:
 
 ```console
-curl https://api-bridge.clever-cloud.com/v2/self -H "Authorization: Bearer myToken"
+curl https://api.clever-cloud.com/v2/self -H "Authorization: Bearer myToken"
 ```
 
 To list all your tokens, use:

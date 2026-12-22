@@ -246,7 +246,7 @@ Use these to define [commands to run](/doc/manage/build-hooks) between various s
 | `CC_GRADLE_VERSION`        | Choose the major version of Gradle, `8` or `9`, for a project without the Gradle Wrapper                       |               |
 | `CC_JAR_ARGS`              | Define arguments to pass to the launched JAR                                                                   |               |
 | `CC_JAR_PATH`              | Define the path to your JAR                                                                                    |               |
-| `CC_JAVA_VERSION`          | Choose the version of Java, or `graalvm-ce` for GraalVM                                                        | 21            |
+| `CC_JAVA_VERSION`          | Choose the version of Java, or `graalvm-ce` and `graalvm-ce-25` for GraalVM                                    | 21            |
 | `CC_MAVEN_BUILD_GOAL`      | Define which Maven goals to run during build                                                                   | `package`     |
 | `CC_MAVEN_DEPLOY_GOAL`     | Define which Maven goals run your application. Alias: `MAVEN_DEPLOY_GOAL`                                      |               |
 | `CC_MAVEN_PROFILES`        | Define which Maven profile to use during default build                                                         |               |
@@ -551,6 +551,19 @@ When your Python application doesn't use uv nor one of the supported backends, w
 | `CC_PGPOOL_CACHE_SAFE_MEMQCACHE_TABLE_LIST`                   | Comma separated list of table names to memcache that don't write to database (regexp are accepted)                                                                                                | ' '                  |
 | `CC_PGPOOL_CACHE_UNSAFE_MEMQCACHE_TABLE_LIST`                 | Comma separated list of table names not to memcache that don't write to database (regexp are accepted)                                                                                            | ' '                  |
 
+### DocumentDB
+
+[DocumentDB Documentation](/doc/deploy/databases/documentdb)
+
+PostgreSQL add-ons created with the `documentdb` option also provide these variables:
+
+| Name                        | Description                                                                | Default value           | Read Only |
+| --------------------------- | -------------------------------------------------------------------------- | ----------------------- | --------- |
+| `DOCUMENTDB_ADDON_URI`      | Complete URI to connect to the DocumentDB gateway, without the TLS options | Generated upon creation | ✓         |
+| `DOCUMENTDB_ADDON_HOST`     |                                                                            | Generated upon creation | ✓         |
+| `DOCUMENTDB_ADDON_HOSTNAME` | Same value as `DOCUMENTDB_ADDON_HOST`                                      | Generated upon creation | ✓         |
+| `DOCUMENTDB_ADDON_PORT`     |                                                                            | Generated upon creation | ✓         |
+
 ### Elastic Stack
 
 [Elastic Stack Documentation](/doc/deploy/databases/elastic)
@@ -625,9 +638,9 @@ When your Python application doesn't use uv nor one of the supported backends, w
 | `REDIS_PORT`     |             | Generated upon creation | ✓         |
 | `REDIS_PASSWORD` |             | Generated upon creation | ✓         |
 
-### Secret & Keys (KMS)
+### Secrets & Keys (KMS)
 
-[Secret & Keys (KMS) Documentation](/doc/security/kms)
+[Secrets & Keys (KMS) Documentation](/doc/security/kms)
 
 | Name                | Description                                                       | Default value           | Read Only |
 | ------------------- | ----------------------------------------------------------------- | ----------------------- | --------- |

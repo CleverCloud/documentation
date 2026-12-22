@@ -1,8 +1,8 @@
 ---
 type: docs
 linkTitle: Tokens
-title: Secret & Keys (KMS) tokens
-description: Check, restrict, and validate the tokens of Secret & Keys (KMS), and understand the rights of each grant
+title: Secrets & Keys (KMS) tokens
+description: Check, restrict, and validate the tokens of Secrets & Keys (KMS), and understand the rights of each grant
 keywords:
 - kms
 - token rights
@@ -11,10 +11,10 @@ keywords:
 - lookup-self
 ---
 
-The tokens of Secret & Keys (KMS) are [Eclipse Biscuit](https://doc.biscuitsec.org/) tokens: authorization lives inside the token. The add-on provides them as [credentials](/doc/security/kms/#manage-credentials). This page lists the rights of each grant, and shows how to check a token, restrict it, and validate it in your CI pipeline.
+The tokens of Secrets & Keys (KMS) are [Eclipse Biscuit](https://doc.biscuitsec.org/) tokens: authorization lives inside the token. The add-on provides them as [credentials](/doc/security/kms/#manage-credentials). This page lists the rights of each grant, and shows how to check a token, restrict it, and validate it in your CI pipeline.
 
-> [!NOTE] Secret & Keys (KMS) is in private access
-> [Secret & Keys (KMS)](/doc/security/kms/) explains how to get access to it.
+> [!NOTE] Secrets & Keys (KMS) is in private access
+> [Secrets & Keys (KMS)](/doc/security/kms/) explains how to get access to it.
 
 ## Token rights
 

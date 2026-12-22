@@ -43,7 +43,7 @@ The `vcl 4.1;` declaration and backend section are not necessary as they are alr
 
 ## Listen on the right port
 
-Varnish is managed through [Request Flow](/doc/manage/request-flow/), which places it, and any other configured middleware, between the public port (`8080`) and your application. Once Varnish is enabled, an application running its own HTTP server must listen on port `9000`: set `PORT=9000`. In runtimes where Clever Cloud manages the web server (FrankenPHP, Java, PHP, Python with its supported backends, Ruby, Static), this is handled transparently. [Learn more about the port of your application](/doc/manage/#listen-on-the-right-port).
+[Request Flow](/doc/manage/request-flow/) places Varnish, and any other configured middleware, between the public port (`8080`) and your application. Once Varnish is enabled, an application running its own HTTP server must listen on port `9000`: set `PORT=9000`, except [with Docker](/doc/manage/request-flow/#port-management). In runtimes where Clever Cloud manages the web server (FrankenPHP, Java, PHP, Python with its supported backends, Ruby, Static), Clever Cloud handles it. [Learn more about the port of your application](/doc/manage/#listen-on-the-right-port).
 
 ## Client address
 

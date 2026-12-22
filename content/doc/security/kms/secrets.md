@@ -2,7 +2,7 @@
 type: docs
 linkTitle: Secrets management
 title: Secrets management with KV v2
-description: Store, version, recover, and destroy application secrets in Secret & Keys (KMS) with the Vault-compatible KV v2 engine
+description: Store, version, recover, and destroy application secrets in Secrets & Keys (KMS) with the Vault-compatible KV v2 engine
 keywords:
 - kms
 - secrets management
@@ -13,14 +13,14 @@ keywords:
 - credential rotation
 ---
 
-Secrets management answers a simple question: where do your applications read the credentials they need? Database passwords, third-party API tokens, signing certificates, or webhook secrets don't belong in your code, your repositories, or your CI logs. Secret & Keys (KMS) stores them in a versioned key-value engine compatible with Vault KV v2, mounted at `secret/`.
+Secrets management answers a simple question: where do your applications read the credentials they need? Database passwords, third-party API tokens, signing certificates, or webhook secrets don't belong in your code, your repositories, or your CI logs. Secrets & Keys (KMS) stores them in a versioned key-value engine compatible with Vault KV v2, mounted at `secret/`.
 
 Unlike [key management](/doc/security/kms/keys/), this engine returns the value you stored: your application needs the actual password to open its database connection. Each secret is a JSON object stored under a path, such as `app/db`, and every write creates a new numbered version. You keep the full history, recover a previous value, or destroy it for good.
 
 The examples read `VAULT_ADDR` and `VAULT_TOKEN` from your add-on, and send bodies with `Content-Type: application/json`.
 
-> [!NOTE] Secret & Keys (KMS) is in private access
-> [Secret & Keys (KMS)](/doc/security/kms/) explains how to get access to it.
+> [!NOTE] Secrets & Keys (KMS) is in private access
+> [Secrets & Keys (KMS)](/doc/security/kms/) explains how to get access to it.
 
 ## Write and read a secret
 

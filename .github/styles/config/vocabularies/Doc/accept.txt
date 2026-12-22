@@ -12,6 +12,7 @@ Astro
 AstroWind
 autoscaler
 autoscaling
+Axo
 Azimutt
 backoff
 bcrypt
@@ -55,6 +56,7 @@ emSign
 eMudhra
 encryptor
 Entra
+enum
 ESLint
 etcd
 Excimer
@@ -91,6 +93,8 @@ IPsec
 JMeter
 jq
 JSDoc
+Karpenter
+Kerberos
 Keycloak
 keyspace
 Kibana
@@ -125,6 +129,7 @@ Monolog
 monorepo
 Moodle
 Mosquitto
+multibyte
 namespace
 namespaces
 nano
@@ -227,6 +232,7 @@ Uploadprogress
 URIs
 uv
 Uvicorn
+versionless
 Vite
 Vlang
 VMs

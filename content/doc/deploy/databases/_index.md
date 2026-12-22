@@ -8,6 +8,7 @@ keywords:
 - managed databases
 - sql
 - nosql
+- document database
 - key-value
 - search
 aliases:
@@ -45,6 +46,7 @@ Keep sessions, caches, and counters: in memory with Redis, or in Materia KV, a s
 Store JSON documents, index text for search and logs, or record metrics over time.
 
 {{< cards >}}
+  {{< card link="/developers/doc/deploy/databases/documentdb" title="DocumentDB" subtitle="Document database on PostgreSQL, compatible with the MongoDB API" icon="document-text" >}}
   {{< card link="/developers/doc/deploy/databases/mongodb" title="MongoDB" subtitle="Managed NoSQL document database" icon="simple:mongodb" >}}
   {{< card link="/developers/doc/deploy/databases/elastic" title="Elastic Stack" subtitle="Managed search and analytics engine" icon="elastic" >}}
   {{< card link="/developers/doc/deploy/databases/materia-ts" title="Materia TS" subtitle="Serverless distributed time-series database" icon="materia" tag="Private access" >}}

@@ -2,7 +2,7 @@
 type: docs
 linkTitle: Post-quantum keys
 title: Post-quantum keys with ML-KEM
-description: Encrypt data with ML-KEM and hybrid post-quantum keys in Secret & Keys (KMS), let third parties encrypt for you, and protect long-term archives
+description: Encrypt data with ML-KEM and hybrid post-quantum keys in Secrets & Keys (KMS), let third parties encrypt for you, and protect long-term archives
 keywords:
 - kms
 - post-quantum
@@ -11,14 +11,14 @@ keywords:
 - x-wing
 ---
 
-Secret & Keys (KMS) extends the Vault key types with post-quantum encryption keys. They rely on the Module-Lattice-Based Key-Encapsulation Mechanism (ML-KEM), which the Federal Information Processing Standard (FIPS) 203 defines. Hybrid keys combine it with an elliptic curve.
+Secrets & Keys (KMS) extends the Vault key types with post-quantum encryption keys. They rely on the Module-Lattice-Based Key-Encapsulation Mechanism (ML-KEM), which the Federal Information Processing Standard (FIPS) 203 defines. Hybrid keys combine it with an elliptic curve.
 
 A party without KMS credentials can encrypt data for you with the public key only and standard primitives, while decryption stays in the KMS. These keys also protect stored ciphertexts against an attacker who records them now to decrypt them with a quantum computer later.
 
 Choosing these keys is a one-way decision: the Transit engines of HashiCorp Vault and OpenBao have no ML-KEM keys. If you move to one of them later, it can't read these keys, or any ciphertext made with them.
 
-> [!NOTE] Secret & Keys (KMS) is in private access
-> [Secret & Keys (KMS)](/doc/security/kms/) explains how to get access to it.
+> [!NOTE] Secrets & Keys (KMS) is in private access
+> [Secrets & Keys (KMS)](/doc/security/kms/) explains how to get access to it.
 
 ## Create a post-quantum key
 

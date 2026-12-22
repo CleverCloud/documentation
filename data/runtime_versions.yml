@@ -50,7 +50,7 @@ frankenphp:
 go:
   eol_source: https://go.dev/doc/devel/release
   default:
-    - "1.27.4"
+    - "1.27.5"
 
 gradle:
   eol_source: https://gradle.org/releases/
@@ -80,11 +80,12 @@ java:
     - 11
     - 8
     - graalvm-ce
+    - graalvm-ce-25
 
 node:
   eol_source: https://nodejs.org/en/about/releases/
   default:
-    - 26.13.1 (npm 11.20.0)
+    - 26.15.1 (npm 11.21.3)
 
 php:
   eol_source: https://www.php.net/supported-versions.php

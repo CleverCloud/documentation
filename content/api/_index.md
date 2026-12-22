@@ -43,7 +43,7 @@ The [API Reference](/api/swagger/) lists the endpoints with their parameters, re
 
 Clever Cloud's REST API offers two authentication mechanisms to meet different integration needs:
 
-- **API tokens** provide a straightforward way to authenticate requests on behalf of a specific user. These tokens operate similarly to passwords and should be handled with appropriate security measures. API tokens are ideal for personal scripts, CLI tools, and scenarios where you're accessing your own resources. Use them to request the API Bridge: <https://api-bridge.clever-cloud.com>
+- **API tokens** authenticate requests on behalf of a specific user. These tokens operate similarly to passwords and should be handled with appropriate security measures. API tokens are ideal for personal scripts, CLI tools, and scenarios where you're accessing your own resources. Send them to `https://api.clever-cloud.com`, like any other request.
 
 - **OAuth 1** is designed for third-party applications that need to access Clever Cloud resources on behalf of their users. This authentication flow allows applications to request permissions from users without requiring direct access to their credentials. OAuth 1 is recommended for public applications, services that integrate with multiple user accounts, or any scenario where user delegation is required.
 
@@ -71,11 +71,13 @@ clever tokens -F json
 clever tokens revoke api_tokens_xxx
 ```
 
-Once created, API tokens must be used through the bridge URL:
+Once created, send an API token as a bearer token in the `Authorization` header of your requests:
 
 ```bash
-curl https://api-bridge.clever-cloud.com/v2/self -H "Authorization: Bearer [API_TOKEN]"
+curl https://api.clever-cloud.com/v2/self -H "Authorization: Bearer [API_TOKEN]"
 ```
+
+The API Bridge, `https://api-bridge.clever-cloud.com`, also accepts API tokens, but it's deprecated: use `api.clever-cloud.com`.
 
 ### clever curl
 
@@ -356,3 +358,37 @@ function authorizationHeader(params) {
   return "OAuth " + pairs;
 }
 ```
+
+## Versioning and lifecycle
+
+In the API, the `/v2` and `/v4` prefixes name families of routes, not versions of a contract. These routes keep their paths and stay served indefinitely. A new operation on an existing `/v2` or `/v4` resource keeps its prefix.
+
+New resources take no version prefix: routes acting on an organisation or your personal space start with `/tenants/{id}/`.
+
+A route listed in the [API reference](/api/swagger/) is stable, unless its description starts with *Preview*. A stable route evolves through additions, such as new fields, optional parameters, or enum values. Make your clients tolerate the fields and values they don't know, so that additions don't break them.
+
+A route with a breaking change reads the `Clever-API-Version` request header, a date in the `YYYY-MM-DD` format. It answers with the behavior in force on that date, or with its latest behavior when the header is missing. A date before its oldest behavior, or a value that isn't a date, gets a `400` error. To keep a behavior while you update your code, send the date your integration was built against:
+
+```http
+GET /tenants/{id}/… HTTP/1.1
+Host: api.clever-cloud.com
+Clever-API-Version: 2026-12-18
+```
+
+The API reference marks deprecated routes. A response given with an older behavior says so with these headers:
+
+- `Deprecation`: the date of the deprecation, as `@` followed by a Unix timestamp
+- `Link`: the migration documentation, with `rel="deprecation"`
+- `Sunset`: the date this behavior stops being served, once it's decided
+
+For example, if a breaking change of February 1, 2027, replaced the behavior of the request above, the response would repeat the requested date and announce the end of this behavior on January 1, 2028:
+
+```http
+HTTP/1.1 200 OK
+Clever-API-Version: 2026-12-18
+Deprecation: @1801440000
+Sunset: Sat, 01 Jan 2028 00:00:00 GMT
+Link: <https://www.clever.cloud/developers/changelog/…>; rel="deprecation"
+```
+
+To read these headers, add `-i` to a [`clever curl`](#clever-curl) command, or to the `curl` command of your own requests. Log them in your clients, or alert on them, to know which calls to update before the removal date.

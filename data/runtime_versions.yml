@@ -1,7 +1,7 @@
 bun:
   eol_source: https://github.com/oven-sh/bun/releases
   default:
-    - 1.4.5
+    - 1.5.0
 
 caddy:
   eol_source: https://github.com/caddyserver/caddy/releases
@@ -66,6 +66,9 @@ hugo:
     - "0.169"
   accepted:
     - "0.168"
+    - "0.170"
+    - "0.171"
+    - "0.172"
 
 java:
   eol_source: https://adoptium.net/fr/support/
@@ -121,7 +124,7 @@ play1:
 sws:
   eol_source: https://github.com/static-web-server/static-web-server/releases
   default:
-    - "2.44.3"
+    - "2.44.4"
 
 varnish:
   eol_source: https://www.varnish.org/releases/

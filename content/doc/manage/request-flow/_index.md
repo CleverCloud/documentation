@@ -108,7 +108,9 @@ With `block` enabled, the deployment health check only verifies that the blockin
 
 ## Custom middleware
 
-To insert a custom reverse proxy in the chain, add `custom` to `CC_REQUEST_FLOW` and define the command with `CC_REQUEST_FLOW_CUSTOM`. The deployment process replaces `@@LISTEN_PORT@@` and `@@FORWARD_PORT@@` placeholders with the actual allocated ports:
+A custom middleware runs the reverse proxy of your choice in the chain. For example, Caddy can [filter requests by client address](/guides/security/caddy-client-addresses/), or [only accept those from your dedicated load balancers](/guides/security/caddy-dedicated-load-balancers/).
+
+To add one, include `custom` in `CC_REQUEST_FLOW` and define the command with `CC_REQUEST_FLOW_CUSTOM`. The deployment process replaces `@@LISTEN_PORT@@` and `@@FORWARD_PORT@@` placeholders with the actual allocated ports:
 
 ```bash
 CC_REQUEST_FLOW="redirectionio,custom,varnish"

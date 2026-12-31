@@ -80,7 +80,7 @@ A client can send its own `X-Forwarded-For` and `Forwarded` headers: the load ba
 
 Behind Varnish, this position changes when NGINX runs in front of Puma in Ruby, or of Daphne, Gunicorn, Uvicorn, or a `CC_RUN_COMMAND` with pip in Python. NGINX then adds `127.0.0.1` at the end of `X-Forwarded-For`: the client is the third to last. NGINX also sets `X-Real-IP` to the address it receives the request from, a load balancer or `127.0.0.1`, never the client.
 
-With other middleware, start from the end of the list. Skip the addresses of the proxies you trust: the next one is the address of the client. The `for` parameter of the last element of `Forwarded` also holds the address of the client, with its port, and Varnish doesn't change this header.
+With other middleware, start from the end of the list. Skip the addresses of the proxies you trust: the next one is the address of the client. The `for` parameter of the last element of `Forwarded` also holds the address of the client, with its port, and Varnish doesn't change this header. To only let some clients reach your application, [filter requests by client address with Caddy](/guides/security/caddy-client-addresses/).
 
 Many frameworks, such as [Rails](/doc/deploy/applications/ruby/#client-address-with-rails) or Symfony, read these headers from the proxies you declare as trusted. The `CC_REVERSE_PROXY_IPS` [environment variable](/doc/manage/environment-variables/reference/) lists the addresses of the load balancers: declare them, and add `127.0.0.1` for NGINX and Request Flow middleware.
 
@@ -126,4 +126,4 @@ Two configurations are available, the second one for critical architectures:
 - **Single load balancer**: one load balancer dedicated to your organisation
 - **High availability**: two dedicated load balancers, so that your entry point doesn't depend on one of them
 
-They're a quote-based option: contact your sales representative or [Clever Cloud support](https://console.clever-cloud.com/ticket-center-choice) with your use case and region.
+They're a quote-based option: contact your sales representative or [Clever Cloud support](https://console.clever-cloud.com/ticket-center-choice) with your use case and region. Your applications stay reachable through other load balancers, unless you [only accept requests from the dedicated ones](/guides/security/caddy-dedicated-load-balancers/).

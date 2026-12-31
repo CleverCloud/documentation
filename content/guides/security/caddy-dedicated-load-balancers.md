@@ -70,18 +70,7 @@ clever env set LOAD_BALANCER_IPS "192.0.2.10 192.0.2.11"
 
 You can skip this variable if `CC_REVERSE_PROXY_IPS` only holds your dedicated load balancers. Check its value in your application first: Caddy accepts the requests of every load balancer in this list.
 
-Then enable the custom middleware. Request Flow replaces `@@LISTEN_PORT@@` and `@@FORWARD_PORT@@` with the ports it allocates:
-
-```bash
-clever env set CC_REQUEST_FLOW custom
-clever env set CC_REQUEST_FLOW_CUSTOM "sh clevercloud/caddy.sh @@LISTEN_PORT@@ @@FORWARD_PORT@@"
-```
-
-Caddy takes the public port `8080`, and forwards requests to port `9000`. Your application must listen on the port set in `PORT`:
-
-```bash
-clever env set PORT 9000
-```
+{{% include "shared/caddy-request-flow" %}}
 
 ## Deploy and test
 
@@ -104,12 +93,9 @@ Your domain answers as before. The `cleverapps.io` domain, which has its own loa
 
 ## Troubleshooting
 
-If your own domain answers `403` too, check that it points to your dedicated load balancers, and that the list Caddy uses holds the addresses they connect from. When the deployment fails, its logs tell which server doesn't listen:
+If your own domain answers `403` too, check that it points to your dedicated load balancers, and that the list Caddy uses holds the addresses they connect from.
 
-| Message                                             | Cause                                                         |
-| --------------------------------------------------- | ------------------------------------------------------------- |
-| `Some software are not listening as expected: 9000` | Caddy runs, your application doesn't listen on port `9000`    |
-| `Your application is not listening on 8080`         | Caddy failed to start: the preceding logs hold the reason     |
+{{% include "shared/caddy-troubleshooting" %}}
 
 ## Learn more
 

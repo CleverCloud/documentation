@@ -78,18 +78,7 @@ Set the addresses or ranges of the clients to allow, separated by spaces:
 clever env set CLIENT_IPS "198.51.100.0/24 203.0.113.25"
 ```
 
-Then enable the custom middleware. Request Flow replaces `@@LISTEN_PORT@@` and `@@FORWARD_PORT@@` with the ports it allocates:
-
-```bash
-clever env set CC_REQUEST_FLOW custom
-clever env set CC_REQUEST_FLOW_CUSTOM "sh clevercloud/caddy.sh @@LISTEN_PORT@@ @@FORWARD_PORT@@"
-```
-
-Caddy takes the public port `8080`, and forwards requests to port `9000`. Your application must listen on the port set in `PORT`:
-
-```bash
-clever env set PORT 9000
-```
+{{% include "shared/caddy-request-flow" %}}
 
 ## Deploy and test
 
@@ -128,12 +117,9 @@ trusted_proxies static {$LOAD_BALANCER_IPS} {$PROXY_IPS}
 
 ## Troubleshooting
 
-If a client you allow gets a `403`, check the public address it uses, and that the addresses of your load balancers are in the list Caddy trusts. When the deployment fails, its logs tell which server doesn't listen:
+If a client you allow gets a `403`, check the public address it uses, and that the addresses of your load balancers are in the list Caddy trusts.
 
-| Message                                             | Cause                                                      |
-| --------------------------------------------------- | ---------------------------------------------------------- |
-| `Some software are not listening as expected: 9000` | Caddy runs, your application doesn't listen on port `9000` |
-| `Your application is not listening on 8080`         | Caddy failed to start: the preceding logs hold the reason  |
+{{% include "shared/caddy-troubleshooting" %}}
 
 ## Learn more
 

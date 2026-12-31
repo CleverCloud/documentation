@@ -249,11 +249,14 @@ The clever-tools CLI comes with a comprehensive auto-completion system. Some ins
 clever --bash-autocomplete-script $(which clever) | sudo tee /usr/share/bash-completion/completions/clever
 ```
 
-or that for zsh:
+For zsh, run `print -l -- $fpath` to list the directories zsh searches for completions. If `/usr/share/zsh/vendor-completions` is missing or isn't on that list, use an existing system directory from the list. Keep the file name `_clever`.
 
-```bash
-clever --zsh-autocomplete-script $(which clever) | sudo tee /usr/share/zsh/site-functions
+```zsh
+completion=$(clever --zsh-autocomplete-script clever) && [ -n "$completion" ] &&
+  printf '%s\n' "$completion" | sudo tee "/usr/share/zsh/vendor-completions/_clever" > /dev/null
 ```
+
+Start a new zsh session with [`compinit`](https://zsh.sourceforge.io/Doc/Release/Completion-System.html#Use-of-compinit) enabled to load `_clever`.
 
 ## Use Clever Tools from an AI assistant
 

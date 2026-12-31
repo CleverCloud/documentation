@@ -1075,7 +1075,24 @@ This policy denies the reads, writes, and listings that don't come from `203.0.1
 
 Cellar doesn't create other users for an add-on. To give a person or an application limited access to a bucket, create a second Cellar add-on and give them its credentials. Then grant access to this second add-on in a policy on your bucket.
 
-The policy names the second add-on by its ID, which starts with `cellar_`. Clever Tools shows it as `Real ID` when it creates the add-on, and `clever addon list --format json` returns it as `realId`. This policy grants read-only access to `my-bucket`:
+The policy identifies the second add-on by its canonical S3 user ID, which starts with `storage_`. This differs from its Cellar real ID, which starts with `cellar_`. To retrieve the canonical user ID, call `ListBuckets` with the second add-on's credentials:
+
+```bash
+aws s3api list-buckets --query 'Owner' --output json
+```
+
+The `ID` field contains the value to use in the policy. The `DisplayName` field contains the Cellar real ID. Clever Tools shows this value as `Real ID` when it creates the add-on, and `clever addon list --format json` returns it as `realId`:
+
+```json
+{
+  "ID": "storage_xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx",
+  "DisplayName": "cellar_xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
+}
+```
+
+With Terraform, use the AWS provider's [`aws_canonical_user_id`](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/data-sources/canonical_user_id) data source with a provider configured with the second add-on's credentials. Its `id` attribute returns the same canonical user ID.
+
+This policy grants read-only access to `my-bucket`:
 
 ```json {filename="read-only-policy.json",hl_lines=[6,8]}
 {
@@ -1083,7 +1100,7 @@ The policy names the second add-on by its ID, which starts with `cellar_`. Cleve
   "Statement": [
     {
       "Effect": "Allow",
-      "Principal": { "AWS": "arn:aws:iam:::user/cellar_xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" },
+      "Principal": { "AWS": "arn:aws:iam:::user/storage_xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" },
       "Action": ["s3:GetObject", "s3:ListBucket"],
       "Resource": ["arn:aws:s3:::my-bucket", "arn:aws:s3:::my-bucket/*"]
     }

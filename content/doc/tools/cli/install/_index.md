@@ -252,8 +252,11 @@ clever --bash-autocomplete-script $(which clever) | sudo tee /usr/share/bash-com
 or that for zsh:
 
 ```bash
-clever --zsh-autocomplete-script $(which clever) | sudo tee /usr/share/zsh/site-functions
+sudo mkdir -p /usr/local/share/zsh/site-functions
+clever --zsh-autocomplete-script $(which clever) | sudo tee /usr/local/share/zsh/site-functions/_clever > /dev/null
 ```
+
+Then open a new terminal. If completion still fails, enable it in `~/.zshrc` with `autoload -U compinit && compinit`.
 
 ## Use Clever Tools from an AI assistant
 

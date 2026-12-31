@@ -45,8 +45,8 @@ In the `clevercloud/` folder of the application, create a `Caddyfile`, the confi
             remote_ip {$LOAD_BALANCER_IPS}
             client_ip {$CLIENT_IPS}
         }
-        # Let the deployment health check through
-        not expression `{http.request.remote.host} == {http.request.local.host}`
+        # Let the deployment health check through, but not another middleware
+        not expression `{http.request.remote.host} == {http.request.local.host} && {http.request.remote.host} != "127.0.0.1"`
     }
     respond @blocked 403
 
@@ -54,7 +54,9 @@ In the `clevercloud/` folder of the application, create a `Caddyfile`, the confi
 }
 ```
 
-`remote_ip` checks that the connection comes from a load balancer, and `client_ip` checks the last address of `X-Forwarded-For` that isn't a load balancer. The last condition is for the deployment health check, sent by the instance itself.
+`remote_ip` checks that the connection comes from a load balancer, and `client_ip` checks the last address of `X-Forwarded-For` that isn't a load balancer. The last condition lets the deployment health check through: the instance sends it from its own address, not from `127.0.0.1`.
+
+Caddy adds the address of the load balancer at the end of `X-Forwarded-For`. To read the address of the client, [skip the proxies you trust](/doc/network/load-balancers/#get-the-address-of-the-client).
 
 In the same folder, create the script that starts Caddy with the addresses of the load balancers:
 
@@ -63,12 +65,13 @@ In the same folder, create the script that starts Caddy with the addresses of th
 # CC_REVERSE_PROXY_IPS separates addresses with commas, Caddy with spaces
 : "${LOAD_BALANCER_IPS:=$(echo "$CC_REVERSE_PROXY_IPS" | tr ',' ' ')}"
 : "${LOAD_BALANCER_IPS:?no load balancer address}"
+: "${CLIENT_IPS:?no client address}"
 export LOAD_BALANCER_IPS LISTEN_PORT="$1" FORWARD_PORT="$2"
 
 exec caddy run --config clevercloud/Caddyfile
 ```
 
-Clever Cloud lists the load balancers in `CC_REVERSE_PROXY_IPS`. To trust other addresses, set them in `LOAD_BALANCER_IPS`, separated by spaces: the script then uses them instead. Without any address, it stops, and the deployment fails.
+Clever Cloud lists the load balancers in `CC_REVERSE_PROXY_IPS`. To trust other addresses, set them in `LOAD_BALANCER_IPS`, separated by spaces: the script then uses them instead. Without the addresses of the load balancers or of the clients, it stops, and the deployment fails.
 
 ## Configure Request Flow
 
@@ -106,7 +109,13 @@ Caddy answers `403`: the load balancer adds the real address after the forged on
 
 ## Add a proxy in front of the load balancers
 
-When clients go through a proxy you manage before the load balancers, Caddy sees the address of this proxy as the client. To filter the clients behind it, set its addresses in a `PROXY_IPS` variable, and trust them in the `Caddyfile`:
+When clients go through a proxy you manage before the load balancers, Caddy sees the address of this proxy as the client. To filter the clients behind it, set its addresses, separated by spaces:
+
+```bash
+clever env set PROXY_IPS "192.0.2.50"
+```
+
+In the `Caddyfile`, replace the `trusted_proxies` line with this one, then commit and deploy the change:
 
 ```caddyfile {filename="clevercloud/Caddyfile"}
 trusted_proxies static {$LOAD_BALANCER_IPS} {$PROXY_IPS}

@@ -28,37 +28,38 @@ You need [Git](https://git-scm.com/downloads), [Clever Tools](/doc/tools/cli/), 
 In the `clevercloud/` folder of the application, create a `Caddyfile`, the configuration file of Caddy:
 
 ```caddyfile {filename="clevercloud/Caddyfile"}
-# caddy.sh sets LOAD_BALANCER_IPS, from CC_REVERSE_PROXY_IPS by default
+# LOAD_BALANCER_IPS holds the addresses of your dedicated load balancers
 :{$LISTEN_PORT} {
     @blocked {
         not remote_ip {$LOAD_BALANCER_IPS}
-        # Let the deployment health check through
-        not expression `{http.request.remote.host} == {http.request.local.host}`
+        # Let the deployment health check through, but not another middleware
+        not expression `{http.request.remote.host} == {http.request.local.host} && {http.request.remote.host} != "127.0.0.1"`
     }
     respond @blocked 403
 
     reverse_proxy 127.0.0.1:{$FORWARD_PORT} {
         # Keep the headers of the load balancers
-        trusted_proxies 0.0.0.0/0
+        trusted_proxies {$LOAD_BALANCER_IPS}
     }
 }
 ```
 
-`remote_ip` reads the address of the connection, not the `X-Forwarded-For` header, which a client can forge. The deployment health check connects from the instance itself, so the second condition lets it through.
+`remote_ip` reads the address of the connection, not the `X-Forwarded-For` header, which a client can forge. The second condition lets the deployment health check through: the instance sends it from its own address, not from `127.0.0.1`.
 
-In the same folder, create the script that starts Caddy with the addresses of the load balancers:
+Caddy adds the address of the load balancer at the end of `X-Forwarded-For`. To read the address of the client, [skip the proxies you trust](/doc/network/load-balancers/#get-the-address-of-the-client).
+
+In the same folder, create the script that starts Caddy with the ports of Request Flow:
 
 ```sh {filename="clevercloud/caddy.sh"}
 #!/bin/sh
-# CC_REVERSE_PROXY_IPS separates addresses with commas, Caddy with spaces
-: "${LOAD_BALANCER_IPS:=$(echo "$CC_REVERSE_PROXY_IPS" | tr ',' ' ')}"
+# Don't start without the addresses of the load balancers
 : "${LOAD_BALANCER_IPS:?no load balancer address}"
-export LOAD_BALANCER_IPS LISTEN_PORT="$1" FORWARD_PORT="$2"
+export LISTEN_PORT="$1" FORWARD_PORT="$2"
 
 exec caddy run --config clevercloud/Caddyfile
 ```
 
-The script reads the addresses in `LOAD_BALANCER_IPS`. Without this variable, it uses `CC_REVERSE_PROXY_IPS`, where Clever Cloud lists the load balancers. Without any address, it stops, and the deployment fails.
+Without the addresses of your load balancers in `LOAD_BALANCER_IPS`, the script stops, and the deployment fails.
 
 ## Configure Request Flow
 
@@ -68,7 +69,7 @@ Set the addresses of your dedicated load balancers, separated by spaces:
 clever env set LOAD_BALANCER_IPS "192.0.2.10 192.0.2.11"
 ```
 
-You can skip this variable if `CC_REVERSE_PROXY_IPS` only holds your dedicated load balancers. Check its value in your application first: Caddy accepts the requests of every load balancer in this list.
+Don't copy the value of `CC_REVERSE_PROXY_IPS`: this list can hold shared load balancers, such as those of the `cleverapps.io` domains, and Caddy would accept their requests.
 
 {{% include "shared/caddy-request-flow" %}}
 
@@ -89,17 +90,18 @@ curl -I https://www.example.com
 curl -I https://app-xxx.cleverapps.io
 ```
 
-Your domain answers as before. The `cleverapps.io` domain, which has its own load balancers, answers `403`. If it doesn't, the list holds other load balancers: set `LOAD_BALANCER_IPS`.
+Your domain answers as before. The `cleverapps.io` domain, which has its own load balancers, answers `403`. If it doesn't, check that `LOAD_BALANCER_IPS` only holds your dedicated load balancers.
 
 ## Troubleshooting
 
-If your own domain answers `403` too, check that it points to your dedicated load balancers, and that the list Caddy uses holds the addresses they connect from.
+If your own domain answers `403` too, check its DNS records, and the addresses of your load balancers in `LOAD_BALANCER_IPS`.
 
 {{% include "shared/caddy-troubleshooting" %}}
 
 ## Learn more
 
 {{< cards >}}
+  {{< card link="/developers/guides/security/caddy-client-addresses" title="Client address filter with Caddy" subtitle="Choose which clients reach your application, despite forged headers" icon="simple:caddy" >}}
   {{< card link="/developers/doc/manage/request-flow" title="Request Flow" subtitle="Chain middleware in front of your application" icon="traffic-light" >}}
   {{< card link="/developers/doc/network/load-balancers" title="Load balancers" subtitle="Find the address of the client, and request dedicated load balancers" icon="server-stack" >}}
   {{< card link="/developers/doc/deploy/applications/nodejs" title="Node.js applications" subtitle="Configure the runtime of this guide" icon="simple:nodedotjs" >}}

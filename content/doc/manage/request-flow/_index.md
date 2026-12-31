@@ -106,7 +106,9 @@ With `block` enabled, the deployment health check only verifies that the blockin
 
 ## Custom middleware
 
-To insert a custom reverse proxy in the chain, add `custom` to `CC_REQUEST_FLOW` and define the command with `CC_REQUEST_FLOW_CUSTOM`. The deployment process replaces `@@LISTEN_PORT@@` and `@@FORWARD_PORT@@` placeholders with the actual allocated ports:
+A custom middleware runs the reverse proxy of your choice in the chain. For example, Caddy can [filter requests by client address](/guides/security/caddy-client-addresses/), or [only accept those from your dedicated load balancers](/guides/security/caddy-dedicated-load-balancers/).
+
+To add one, include `custom` in `CC_REQUEST_FLOW` and define the command with `CC_REQUEST_FLOW_CUSTOM`. The deployment process replaces `@@LISTEN_PORT@@` and `@@FORWARD_PORT@@` placeholders with the actual allocated ports:
 
 ```bash
 CC_REQUEST_FLOW="redirectionio,custom,varnish"
@@ -118,8 +120,6 @@ For an application that manages its own HTTP server, this example produces the f
 - Redirection.io listens on `8080`, forwards to custom middleware on `8081`
 - Custom middleware listens on `8081`, forwards to Varnish on `8082`
 - Varnish listens on `8082`, forwards to the application on `9000`
-
-For examples with Caddy, [filter requests by client address](/guides/security/caddy-client-addresses/), or [only accept your dedicated load balancers](/guides/security/caddy-dedicated-load-balancers/).
 
 ## Environment variables reference
 

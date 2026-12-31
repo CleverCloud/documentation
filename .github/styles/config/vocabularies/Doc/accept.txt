@@ -38,6 +38,7 @@ Coraza
 Corepack
 CRDs
 cron
+cronie
 crontab
 cryptsetup
 CVE
